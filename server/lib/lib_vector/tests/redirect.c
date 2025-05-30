@@ -28,7 +28,7 @@ void assert_char_arrays(char **actual, char **expected)
 {
     cr_assert(my_arraylen(CONST_A(actual)) == my_arraylen(CONST_A(actual)));
     for (int i = 0; actual[i] != NULL; i++) {
-        cr_assert_strings_eq(actual[i], expected[i]);
+        cr_assert_str_eq(actual[i], expected[i]);
     }
 }
 
