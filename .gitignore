@@ -14,7 +14,6 @@ compile_commands.txt
 zappy*
 compile_flags.txt
 build
-test*
 vgcore*
 .clang-format
 *.log
