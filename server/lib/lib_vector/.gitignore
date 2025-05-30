@@ -1,0 +1,7 @@
+main.c
+*.o
+*.gcda
+*.gcno
+unit_tests
+.vscode
+a.out
