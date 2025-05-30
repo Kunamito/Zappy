@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: build lib
-        run: pwd && make
+        run: ls && make
 
   test:
     runs-on: ubuntu-latest
