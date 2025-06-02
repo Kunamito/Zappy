@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: build lib
-        run: mkdir build && cd build && cmake .. && cd .. && cmake --build build
+        run: make
 
   test:
     runs-on: ubuntu-latest
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: build and run tests
-        run: mkdir build && cd build && cmake .. && cd .. && cmake --build build && ./lib_vector_tests
+        run: make tests_run
 
   # asan_tests:
   #   runs-on: ubuntu-latest

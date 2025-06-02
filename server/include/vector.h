@@ -5,7 +5,8 @@
 ** vectors
 */
 
-#pragma once
+#ifndef VECTOR_HPP
+#define VECTOR_HPP
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -44,3 +45,5 @@ bool _compare_bytes(char *first, char *second, size_t n);
 
 
 static const size_t INIT_SIZE = 5;
+
+#endif

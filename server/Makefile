@@ -15,11 +15,11 @@ SRC_TO_TEST	=	$(filter-out src/main.c, $(SRC))
 
 CPPFLAGS	=	-iquote./include
 
-CFLAGS	+=	-Wall -Wextra -lvector
+CFLAGS	+=	-Wall -Wextra
 
-TEST_FLAGS	=	--Coverage
+TEST_FLAGS	=	--coverage
 
-LDFLAGS =	-L./lib
+LDFLAGS =	-L./lib -lvector
 
 TEST_LIB	=	-lcriterion
 
@@ -33,13 +33,13 @@ NAME	=	zappy_server
 
 TEST_NAME	=	unit_tests
 
-all: $(NAME) libs
+all: libs $(NAME)
 
 $(NAME):	$(OBJ)
-	$(CC) -o $@ $^
+	$(CC) -o $@ $^ $(LDFLAGS)
 
 libs:
-	make -C lib/lib_vector
+	make project -C lib/lib_vector
 
 clean:	libs_clean
 	$(RM)  $(OBJ)
@@ -62,13 +62,14 @@ debug: re
 asan: CC = clang -fsanitize=address
 asan: re
 
-$(TEST_NAME): $(OBJ_TEST)
+$(TEST_NAME): libs $(OBJ_TEST)
 	$(CC) -o $(TEST_NAME) $(CFLAGS) $(CPPFLAGS)	\
 	$(OBJ_TEST) $(SRC_TO_TEST) $(LDFLAGS) $(LDLIB)	\
 	$(TEST_FLAGS) $(TEST_LIB)
 
 tests_run:	$(TEST_NAME)
 	./$(TEST_NAME)
+	make $@ -C lib/lib_vector
 
 tests_clean:
 	$(RM) *.gcda
