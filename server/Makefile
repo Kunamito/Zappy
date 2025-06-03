@@ -7,6 +7,16 @@
 
 SRC	=	$(addprefix src/,\
 			main.c	\
+			zappy.c	\
+			$(addprefix utils/,\
+				integer_conversion.c	\
+			)	\
+			$(addprefix argument_manager/,\
+				fill_args.c	\
+				fill_default.c	\
+				map_flags.c	\
+				server_flags.c	\
+			)	\
 		)	\
 
 SRC_TEST	=
@@ -19,7 +29,7 @@ CFLAGS	+=	-Wall -Wextra
 
 TEST_FLAGS	=	--coverage
 
-LDFLAGS =	-L./lib -lvector
+LDFLAGS =	-L./lib -lvector -llinked_lists
 
 TEST_LIB	=	-lcriterion
 
@@ -40,18 +50,21 @@ $(NAME):	$(OBJ)
 
 libs:
 	make project -C lib/lib_vector
+	make project -C lib/lib_linked_lists
 
 clean:	libs_clean
 	$(RM)  $(OBJ)
 
 libs_clean:
 	make clean -C lib/lib_vector
+	make clean -C lib/lib_linked_lists
 
 fclean:	clean  tests_clean libs_fclean
 	$(RM) $(NAME)
 
 libs_fclean:
 	make fclean -C lib/lib_vector
+	make fclean -C lib/lib_linked_lists
 
 
 re:	fclean all
@@ -70,6 +83,7 @@ $(TEST_NAME): libs $(OBJ_TEST)
 tests_run:	$(TEST_NAME)
 	./$(TEST_NAME)
 	make $@ -C lib/lib_vector
+	make $@ -C lib/lib_linked_lists
 
 tests_clean:
 	$(RM) *.gcda
