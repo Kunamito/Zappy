@@ -21,15 +21,16 @@ typedef struct vector_s {
 
 // functions
 void *init_vector(size_t size);
-void free_vector(void *vector);
+void *init_vector_length(size_t size, size_t lenght);
+void free_vector(void *vector, void (*)(void *));
 void *push_back_vector(void *vector, void *data);
 vector_t *resize_vector(vector_t *vector, size_t new_size);
-void popback_vector(void *vector);
+void popback_vector(void *vector, void (*)(void *));
 size_t vector_size(void *vector);
 void *push_front_vector(void *vector, void *data);
 void *push_index_vector(void *vector, size_t index, void *data);
-void popfront_vector(void *vector);
-void pop_index_vector(void *vector, size_t index);
+void popfront_vector(void *vector, void (*)(void *));
+void pop_index_vector(void *vector, size_t index, void (*)(void *));
 void *concat_vector(int nb_of_vectors, ...);
 void quick_sort_vector(void *vector,
     int (*function)(void *first, void *second));

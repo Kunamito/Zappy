@@ -32,7 +32,7 @@ Test(simple_push_back, int_vector)
 
     array = push_back_vector(array, &i);
     cr_assert(int_vector_equal(array, soluce));
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_pop_back, int_vector)
@@ -43,9 +43,9 @@ Test(simple_pop_back, int_vector)
 
     for (int i = 0; tmp[i] != 0; i++)
         array = push_back_vector(array, &tmp[i]);
-    popback_vector(array);
+    popback_vector(array, NULL);
     int_vector_equal(array, soluce);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_size, int_vector)
@@ -57,10 +57,10 @@ Test(simple_size, int_vector)
     for (int i = 0; i < added; i++)
         array = push_back_vector(array, &i);
     for (int i = 0; i < removed; i++) {
-        popback_vector(array);
+        popback_vector(array, NULL);
     }
     cr_assert_eq((int)vector_size(array), added - removed);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_push_front, int_vector)
@@ -72,7 +72,7 @@ Test(simple_push_front, int_vector)
     for (int i = 0; tmp[i] != 0; i++)
         array = push_front_vector(array, &tmp[i]);
     int_vector_equal(array, soluce);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_push_index, int_vector)
@@ -86,7 +86,7 @@ Test(simple_push_index, int_vector)
         array = push_front_vector(array, &tmp[i]);
     array = push_index_vector(array, 3, &special);
     int_vector_equal(array, reference);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_push_index_bigger_index, int_vector)
@@ -100,7 +100,7 @@ Test(simple_push_index_bigger_index, int_vector)
         array = push_back_vector(array, &tmp[i]);
     array = push_index_vector(array, 20, &special);
     int_vector_equal(array, soluce);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_pop_front, int_vector)
@@ -111,9 +111,9 @@ Test(simple_pop_front, int_vector)
 
     for (int i = 0; i < 3; i++)
         array = push_back_vector(array, &tmp[i]);
-    popfront_vector(array);
+    popfront_vector(array, NULL);
     int_vector_equal(array, compare);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_pop_index, int_vector)
@@ -124,9 +124,9 @@ Test(simple_pop_index, int_vector)
 
     for (int i = 0; i < 5; i++)
         array = push_back_vector(array, &tmp[i]);
-    pop_index_vector(array, 3);
+    pop_index_vector(array, 3, NULL);
     int_vector_equal(array, compare);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_concat, int_vector)
@@ -144,9 +144,9 @@ Test(simple_concat, int_vector)
     }
     final_vector = concat_vector(2, first_vector, second_vector);
     int_vector_equal(final_vector, compare);
-    free_vector(first_vector);
-    free_vector(second_vector);
-    free_vector(final_vector);
+    free_vector(first_vector, NULL);
+    free_vector(second_vector, NULL);
+    free_vector(final_vector, NULL);
 }
 
 Test(multiple_concat, int_vector)
@@ -161,8 +161,8 @@ Test(multiple_concat, int_vector)
     }
     final_vector = concat_vector(4, first_vector, first_vector, first_vector, first_vector);
     int_vector_equal(final_vector, compare);
-    free_vector(first_vector);
-    free_vector(final_vector);
+    free_vector(first_vector, NULL);
+    free_vector(final_vector, NULL);
 }
 
 int int_sort(void *a, void *b)
@@ -181,7 +181,7 @@ Test(simple_sort, int_vector)
     }
     quick_sort_vector(vector, int_sort);
     int_vector_equal(vector, soluce);
-    free_vector(vector);
+    free_vector(vector, NULL);
 }
 
 Test(complex_sort, int_vector)
@@ -195,7 +195,7 @@ Test(complex_sort, int_vector)
     }
     quick_sort_vector(vector, int_sort);
     int_vector_equal(vector, soluce);
-    free_vector(vector);
+    free_vector(vector, NULL);
 }
 
 Test(index_of, int_vector)
@@ -209,7 +209,7 @@ Test(index_of, int_vector)
     }
     cr_assert_eq(index_of_vector(vector, &vector[1]), 1);
     cr_assert_eq(index_of_vector(vector, &not_here), -1);
-    free_vector(vector);
+    free_vector(vector, NULL);
 }
 
 bool keep_even(void *n)
@@ -228,6 +228,6 @@ Test(filter, int_vector)
     }
     char *new_vector = filter_vector(vector, keep_even);
     int_vector_equal(new_vector, soluce);
-    free_vector(vector);
-    free_vector(new_vector);
+    free_vector(vector, NULL);
+    free_vector(new_vector, NULL);
 }
