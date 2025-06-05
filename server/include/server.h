@@ -13,7 +13,6 @@
     #include <uuid/uuid.h>
     #include "arguments.h"
     #define BUFFER_SIZE 4096
-    #define READ_ERROR ((void *)-1)
     #define MAX_QUEUE 100
 
 typedef enum client_type_t_s {
