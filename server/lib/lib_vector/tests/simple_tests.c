@@ -189,7 +189,7 @@ Test(multiple_concat, vector)
     free_vector(final_vector, NULL);
 }
 
-int sort(void *a, void *b)
+int _sort(void *a, void *b)
 {
     return *(char *)b - *(char *)a;
 }
@@ -203,7 +203,7 @@ Test(simple_sort, vector)
     for (int i = 0; to_fill[i]; i++) {
         vector = push_back_vector(vector, &to_fill[i]);
     }
-    quick_sort_vector(vector, sort);
+    quick_sort_vector(vector, _sort);
     vector = push_back_vector(vector, &end);
     cr_assert_str_eq(vector, "aertyz");
     free_vector(vector, NULL);
@@ -218,7 +218,7 @@ Test(complex_sort, vector)
     for (int i = 0; to_fill[i]; i++) {
         vector = push_back_vector(vector, &to_fill[i]);
     }
-    quick_sort_vector(vector, sort);
+    quick_sort_vector(vector, _sort);
     vector = push_back_vector(vector, &end);
     cr_assert_str_eq(vector, "abcdefghijklmnopqrstuvwxyz");
     free_vector(vector, NULL);
