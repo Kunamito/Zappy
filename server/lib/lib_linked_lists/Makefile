@@ -11,6 +11,7 @@ SRC	=	$(addprefix src/,\
 			ll_pop_front.c \
 			ll_push_back.c \
 			ll_push_front.c \
+			ll_size.c	\
 		)
 
 OBJ	=	$(SRC:.c=.o)

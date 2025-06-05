@@ -14,7 +14,7 @@
 
 static bool int_vector_equal(void *vector, int *comparaison)
 {
-    vector_t *vect = _get_vector_struct(vector);
+    vector_t *vect = get_vector_struct(vector);
     int *int_vector = (int *)vector;
 
     for (size_t i = 0; i < vect->stored; i++) {

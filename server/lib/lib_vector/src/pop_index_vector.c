@@ -11,7 +11,7 @@
 
 void pop_index_vector(void *vector, size_t index, void (*f)(void *))
 {
-    vector_t *vect = _get_vector_struct(vector);
+    vector_t *vect = get_vector_struct(vector);
     char null_value = 0;
 
     if (vect->stored == 0 || index > vect->stored)
@@ -29,5 +29,5 @@ void pop_index_vector(void *vector, size_t index, void (*f)(void *))
         memcpy((((void *)vect) + sizeof(vector_t)) + i,
             &null_value, 1);
         }
-    vect->stored -=1;
+    vect->stored -= 1;
 }

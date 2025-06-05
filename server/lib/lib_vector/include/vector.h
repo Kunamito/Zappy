@@ -6,12 +6,12 @@
 */
 
 #ifndef VECTOR_HPP
-#define VECTOR_HPP
+    #define VECTOR_HPP
 
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdarg.h>
-#include <unistd.h>
+    #include <stdbool.h>
+    #include <stddef.h>
+    #include <stdarg.h>
+    #include <unistd.h>
 
 typedef struct vector_s {
     size_t capacity;
@@ -39,10 +39,10 @@ void *filter_vector(void *vector, bool (*function)(void *value));
 void *rem_duplicates_vector(void *vector);
 
 // internal used functions
-vector_t *_get_vector_struct(void *vector);
-bool _sort(vector_t *vect, int low, int high,
+vector_t *get_vector_struct(void *vector);
+bool sort(vector_t *vect, int low, int high,
     int (*function)(void *first, void *second));
-bool _compare_bytes(char *first, char *second, size_t n);
+bool compare_bytes(char *first, char *second, size_t n);
 
 
 static const size_t INIT_SIZE = 5;

@@ -6,11 +6,11 @@
 */
 
 #ifndef ARGS_H
-#define ARGS_H
+    #define ARGS_H
 
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdio.h>
+    #include <stdbool.h>
+    #include <stddef.h>
+    #include <stdio.h>
 
 typedef struct arguments_s {
     char **name_vector;

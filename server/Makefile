@@ -17,6 +17,25 @@ SRC	=	$(addprefix src/,\
 				map_flags.c	\
 				server_flags.c	\
 			)	\
+			$(addprefix server/,\
+				$(addprefix init/,\
+					bind_server.c 	\
+					close_client.c	\
+					close_server.c	\
+					init_client.c 	\
+					init_server.c 	\
+				)	\
+				$(addprefix managers/,\
+					read_client.c	\
+					remove_client.c	\
+					write_client.c	\
+				)	\
+				$(addprefix simulation/,\
+					simulation.c	\
+				)	\
+				client_handling.c	\
+				start.c	\
+			)	\
 		)	\
 
 SRC_TEST	=
@@ -29,7 +48,7 @@ CFLAGS	+=	-Wall -Wextra
 
 TEST_FLAGS	=	--coverage
 
-LDFLAGS =	-L./lib -lvector -llinked_lists
+LDFLAGS =	-L./lib -lvector -llinked_lists -luuid
 
 TEST_LIB	=	-lcriterion
 

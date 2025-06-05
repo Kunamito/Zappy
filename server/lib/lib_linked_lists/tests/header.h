@@ -6,9 +6,9 @@
 */
 
 #ifndef TEST_H
-#define TEST_H
+    #define TEST_H
 
-#define CONST_A(a) ((char const *const *const)(a))
+    #define CONST_A(a) ((char const *const *const)(a))
 
 typedef struct test_struct_s {
     struct test_struct_s *next;

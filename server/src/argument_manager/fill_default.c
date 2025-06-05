@@ -9,7 +9,8 @@
 #include "arguments.h"
 #include "vector.h"
 
-bool fill_default(arguments_t *args) {
+bool fill_default(arguments_t *args)
+{
     args->name_vector = init_vector(sizeof(char *));
     if (!args->name_vector) {
         perror("init vector");

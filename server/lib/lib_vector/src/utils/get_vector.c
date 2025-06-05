@@ -7,6 +7,7 @@
 
 #include "vector.h"
 
-vector_t * _get_vector_struct(void *vector) {
+vector_t *get_vector_struct(void *vector)
+{
     return vector - sizeof(vector_t);
 }

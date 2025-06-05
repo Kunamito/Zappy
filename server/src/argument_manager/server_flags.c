@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "arguments.h"
 #include "utils.h"
 #include "vector.h"
@@ -25,19 +26,33 @@ bool get_client_number(arguments_t *args, char const *const **const argv)
     return true;
 }
 
-bool get_client_names(arguments_t *args, char const *const **const argv)
+bool set_client_names(arguments_t *args, char const *const **const argv)
 {
     char *tmp = NULL;
 
+    if (strcmp(**argv, "GRAPHIC") == 0) {
+        dprintf(STDERR_FILENO,
+            "GRAPHIC team is reserved for gui clients: skipping.\n");
+        return true;
+    }
+    tmp = strdup(**argv);
+    if (!tmp) {
+        perror("strdup");
+        return false;
+    }
+    args->name_vector = push_back_vector(args->name_vector, &tmp);
+    if (!args->name_vector) {
+        perror("push_back_vector");
+        return false;
+    }
+    return true;
+}
+
+bool get_client_names(arguments_t *args, char const *const **const argv)
+{
     while (**argv && ***argv != '-') {
-        tmp = strdup(**argv);
-        if (!tmp) {
-            perror("strdup");
+        if (!set_client_names(args, argv)) {
             return false;
-        }
-        args->name_vector = push_back_vector(args->name_vector, &tmp);
-        if (!args->name_vector) {
-            perror("push_back_vector");
         }
         *argv += 1;
     }
@@ -56,6 +71,7 @@ bool get_port(arguments_t *args, char const *const **const argv)
     *argv += 1;
     return true;
 }
+
 bool get_frequency(arguments_t *args, char const *const **const argv)
 {
     double nb = get_positive_double(**argv);

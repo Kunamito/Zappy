@@ -21,7 +21,6 @@ void *init_vector_length(size_t size, size_t length)
     return (void *)(vect + 1);
 }
 
-
 void *init_vector(size_t size)
 {
     return init_vector_length(size, INIT_SIZE);

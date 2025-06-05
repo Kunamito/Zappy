@@ -181,7 +181,8 @@ Test(multiple_concat, vector)
     for (int i = 0; first[i]; ++i) {
         push_back_vector(first_vector, &first[i]);
     }
-    final_vector = concat_vector(4, first_vector, first_vector, first_vector, first_vector);
+    final_vector = concat_vector(4, first_vector,
+        first_vector, first_vector, first_vector);
     final_vector = push_back_vector(final_vector, &end);
     cr_assert_str_eq(final_vector, "abcabcabcabc");
     free_vector(first_vector, NULL);

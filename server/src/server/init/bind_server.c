@@ -48,7 +48,8 @@ bool bind_server(server_t *server, const arguments_t *args)
         return false;
     }
     fill_addr(&addr, args->port, "127.0.0.1");
-    if (bind(server->server->fd, (struct sockaddr *)&addr, sizeof(addr)) == -1) {
+    if (bind(server->server->fd,
+        (struct sockaddr *)&addr, sizeof(addr)) == -1) {
         perror("Error creating socket");
         return false;
     }
