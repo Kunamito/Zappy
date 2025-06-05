@@ -42,33 +42,34 @@ static ssize_t get_command_lenght(buffer_t *buffer)
     return -1;
 }
 
-static char *dup_command(buffer_t *buffer)
+static int dup_command(char **str, buffer_t *buffer)
 {
     ssize_t lenght = get_command_lenght(buffer);
-    char *str = NULL;
 
     if (lenght == -1) {
-        return NULL;
+        return 0;
     }
-    str = calloc((lenght + 1), sizeof(char));
-    if (!str) {
+    *str = calloc((lenght + 2), sizeof(char));
+    if (!*str) {
         perror("calloc");
-        return READ_ERROR;
+        return -1;
     }
     for (size_t i = 0; i < (size_t)lenght; i++) {
-        str[i] = *(buffer->buffer + ((buffer->read + i) % BUFFER_SIZE));
+        (*str)[i] = *(buffer->buffer + ((buffer->read + i) % BUFFER_SIZE));
     }
+    (*str)[lenght] = '\n';
     buffer->buffer[(buffer->read + lenght) % BUFFER_SIZE] = '\0';
     buffer->read = (buffer->read + lenght + 1) % BUFFER_SIZE;
-    return str;
+    return 1;
 }
 
 static bool extract_command(server_t *server, size_t index)
 {
-    char *command = dup_command(&server->client_infos[index].buffer_handler);
+    char *command = NULL;
     command_queue_t *node = NULL;
 
-    if (command == READ_ERROR)
+    if (dup_command(&command,
+        &server->client_infos[index].buffer_handler) == -1)
         return false;
     if (!command)
         return true;
@@ -78,7 +79,7 @@ static bool extract_command(server_t *server, size_t index)
     }
     node = calloc(1, sizeof(command_queue_t));
     if (!node)
-        return READ_ERROR;
+        return -1;
     node->command = command;
     ll_push_back(&server->client_infos[index].to_execute, node);
     return extract_command(server, index);
