@@ -21,7 +21,7 @@ Test(simple_push_back, vector)
     str = push_back_vector(str, &c);
     str = push_back_vector(str, &end);
     cr_assert_str_eq(str, "a");
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(simple_pop_back, vector)
@@ -32,10 +32,10 @@ Test(simple_pop_back, vector)
 
     for (int i = 0; tmp[i] != '\0'; i++)
         str = push_back_vector(str, &tmp[i]);
-    popback_vector(str);
+    popback_vector(str, NULL);
     str = push_back_vector(str, &end);
     cr_assert_str_eq(str, "abcdefg");
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(simple_size, vector)
@@ -47,10 +47,10 @@ Test(simple_size, vector)
     for (int i = 0; i < added; i++)
         array = push_back_vector(array, &i);
     for (int i = 0; i < removed; i++) {
-        popback_vector(array);
+        popback_vector(array, NULL);
     }
     cr_assert_eq((int)vector_size(array), added - removed);
-    free_vector(array);
+    free_vector(array, NULL);
 }
 
 Test(simple_push_front, vector)
@@ -63,7 +63,7 @@ Test(simple_push_front, vector)
         str = push_front_vector(str, &tmp[i]);
     str = push_back_vector(str, &end);
     cr_assert_str_eq(str, "hgfedcba");
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(simple_push_index, vector)
@@ -78,7 +78,7 @@ Test(simple_push_index, vector)
     str = push_index_vector(str, 3, &special);
     str = push_back_vector(str, &end);
     cr_assert_str_eq(str, "hgf@edcba");
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(simple_push_index_bigger_index, vector)
@@ -98,7 +98,7 @@ Test(simple_push_index_bigger_index, vector)
             cr_assert_eq(str[i], soluce[i]);
         }
     }
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(pop_back_push_index_bigger_index, vector)
@@ -119,7 +119,7 @@ Test(pop_back_push_index_bigger_index, vector)
             cr_assert_eq(str[i], soluce[i]);
         }
     }
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(simple_pop_front, vector)
@@ -130,10 +130,10 @@ Test(simple_pop_front, vector)
 
     for (int i = 0; tmp[i] != '\0'; i++)
         str = push_back_vector(str, &tmp[i]);
-    popfront_vector(str);
+    popfront_vector(str, NULL);
     str = push_back_vector(str, &end);
     cr_assert_str_eq(str, "bcdefgh");
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(simple_pop_index, vector)
@@ -144,10 +144,10 @@ Test(simple_pop_index, vector)
 
     for (int i = 0; tmp[i] != '\0'; i++)
         str = push_back_vector(str, &tmp[i]);
-    pop_index_vector(str, 3);
+    pop_index_vector(str, 3, NULL);
     str = push_back_vector(str, &end);
     cr_assert_str_eq(str, "abcefgh");
-    free_vector(str);
+    free_vector(str, NULL);
 }
 
 Test(simple_concat, vector)
@@ -166,9 +166,9 @@ Test(simple_concat, vector)
     second_vector = push_back_vector(second_vector, &end);
     final_vector = concat_vector(2, first_vector, second_vector);
     cr_assert_str_eq(final_vector, "abcdef");
-    free_vector(first_vector);
-    free_vector(second_vector);
-    free_vector(final_vector);
+    free_vector(first_vector, NULL);
+    free_vector(second_vector, NULL);
+    free_vector(final_vector, NULL);
 }
 
 Test(multiple_concat, vector)
@@ -181,14 +181,15 @@ Test(multiple_concat, vector)
     for (int i = 0; first[i]; ++i) {
         push_back_vector(first_vector, &first[i]);
     }
-    final_vector = concat_vector(4, first_vector, first_vector, first_vector, first_vector);
+    final_vector = concat_vector(4, first_vector,
+        first_vector, first_vector, first_vector);
     final_vector = push_back_vector(final_vector, &end);
     cr_assert_str_eq(final_vector, "abcabcabcabc");
-    free_vector(first_vector);
-    free_vector(final_vector);
+    free_vector(first_vector, NULL);
+    free_vector(final_vector, NULL);
 }
 
-int sort(void *a, void *b)
+int _sort(void *a, void *b)
 {
     return *(char *)b - *(char *)a;
 }
@@ -202,10 +203,10 @@ Test(simple_sort, vector)
     for (int i = 0; to_fill[i]; i++) {
         vector = push_back_vector(vector, &to_fill[i]);
     }
-    quick_sort_vector(vector, sort);
+    quick_sort_vector(vector, _sort);
     vector = push_back_vector(vector, &end);
     cr_assert_str_eq(vector, "aertyz");
-    free_vector(vector);
+    free_vector(vector, NULL);
 }
 
 Test(complex_sort, vector)
@@ -217,10 +218,10 @@ Test(complex_sort, vector)
     for (int i = 0; to_fill[i]; i++) {
         vector = push_back_vector(vector, &to_fill[i]);
     }
-    quick_sort_vector(vector, sort);
+    quick_sort_vector(vector, _sort);
     vector = push_back_vector(vector, &end);
     cr_assert_str_eq(vector, "abcdefghijklmnopqrstuvwxyz");
-    free_vector(vector);
+    free_vector(vector, NULL);
 }
 
 Test(index_of, vector)
@@ -234,7 +235,7 @@ Test(index_of, vector)
     }
     cr_assert_eq(index_of_vector(vector, &vector[1]), 1);
     cr_assert_eq(index_of_vector(vector, &not_here), -1);
-    free_vector(vector);
+    free_vector(vector, NULL);
 }
 
 bool keep_upper_case(void *c)
@@ -254,8 +255,8 @@ Test(filter, vector)
     char *new_vector = filter_vector(vector, keep_upper_case);
     new_vector = push_back_vector(new_vector, &end);
     cr_assert_str_eq(new_vector, "ABCD");
-    free_vector(new_vector);
-    free_vector(vector);
+    free_vector(new_vector, NULL);
+    free_vector(vector, NULL);
 }
 
 Test(rem_duplicates, vector)
@@ -270,6 +271,6 @@ Test(rem_duplicates, vector)
     vector = push_back_vector(vector, &end);
     void *new_vector = rem_duplicates_vector(vector);
     cr_assert_str_eq(new_vector, "abcd");
-    free_vector(new_vector);
-    free_vector(vector);
+    free_vector(new_vector, NULL);
+    free_vector(vector, NULL);
 }

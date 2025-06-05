@@ -12,7 +12,7 @@
 
 void *push_index_vector(void *vector, size_t index, void *data)
 {
-    vector_t *vect = _get_vector_struct(vector);
+    vector_t *vect = get_vector_struct(vector);
 
     if (vect->stored >= vect->capacity || index >= vect->capacity) {
         vect = resize_vector(vect, vect->capacity * 2);

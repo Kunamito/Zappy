@@ -16,11 +16,11 @@ $(SERVER_NAME):
 clean:
 	make $@ -C  server
 
-fclean:
+fclean: clean
 	make $@ -C  server
+	$(RM) $(SERVER_NAME)
 
-re:
-	make $@ -C  server
+re: fclean all
 
 tests_run:
 	make $@ -C  server

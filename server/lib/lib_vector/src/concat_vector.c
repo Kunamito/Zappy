@@ -13,7 +13,8 @@
 #include <stdio.h>
 #include "vector.h"
 
-static void **get_parameter_vectors(int nb_of_vectors, va_list parameters_infos)
+static void **get_parameter_vectors(
+    int nb_of_vectors, va_list parameters_infos)
 {
     void **vectors = calloc((nb_of_vectors + 1), sizeof(void *));
     int i = 0;
@@ -27,9 +28,10 @@ static void **get_parameter_vectors(int nb_of_vectors, va_list parameters_infos)
     return vectors;
 }
 
-static void *concat_one(void *base, void *to_concat) {
-    vector_t *base_struct = _get_vector_struct(base);
-    vector_t *to_concat_struct = _get_vector_struct(to_concat);
+static void *concat_one(void *base, void *to_concat)
+{
+    vector_t *base_struct = get_vector_struct(base);
+    vector_t *to_concat_struct = get_vector_struct(to_concat);
 
     if (base_struct->capacity <
         base_struct->stored + to_concat_struct->stored) {
@@ -44,8 +46,9 @@ static void *concat_one(void *base, void *to_concat) {
     return base;
 }
 
-static void *get_concat_vector(void **vectors) {
-    vector_t *reference = _get_vector_struct(vectors[0]);
+static void *get_concat_vector(void **vectors)
+{
+    vector_t *reference = get_vector_struct(vectors[0]);
     void *new_vector = init_vector(reference->size);
 
     for (int i = 0; vectors[i]; ++i) {

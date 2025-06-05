@@ -9,13 +9,15 @@
 #include <string.h>
 #include "vector.h"
 
-void popfront_vector(void *vector)
+void popfront_vector(void *vector, void (*f)(void *))
 {
-    vector_t *vect = _get_vector_struct(vector);
+    vector_t *vect = get_vector_struct(vector);
     char null_value = 0;
 
     if (vect->stored == 0)
         return;
+    if (f)
+        f(vector);
     memmove(((void *)vect) + sizeof(vector_t),
         ((void *)vect) + sizeof(vector_t) + vect->size,
         (vect->stored - 1) * vect->size);
@@ -27,5 +29,5 @@ void popfront_vector(void *vector)
         memcpy((((void *)vect) + sizeof(vector_t)) + i,
             &null_value, 1);
         }
-    vect->stored -=1;
+    vect->stored -= 1;
 }

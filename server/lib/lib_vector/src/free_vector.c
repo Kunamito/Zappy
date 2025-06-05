@@ -8,7 +8,15 @@
 #include <stdlib.h>
 #include "vector.h"
 
-void free_vector(void *vector)
+void free_vector(void *vector, void (*func)(void *))
 {
-    free(_get_vector_struct(vector));
+    vector_t *vect = get_vector_struct(vector);
+
+    if (func) {
+        for (size_t i = 0; i < vect->stored; i++) {
+            func(vector);
+            vector += vect->size;
+        }
+    }
+    free(vect);
 }
