@@ -1,4 +1,4 @@
-name: LIB VECTOR CI
+name: LINKED LISTS CI
 
 on:
   push:
