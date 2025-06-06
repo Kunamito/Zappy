@@ -17,6 +17,7 @@ int zappy(char const *const *argv)
 {
     arguments_t args = {0};
 
+    srand(time(NULL));
     if (!fill_default(&args)) {
         free_vector(args.name_vector, (void (*)(void *))free_str);
         return 84;

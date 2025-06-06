@@ -12,6 +12,8 @@
     #include <unistd.h>
     #include <uuid/uuid.h>
     #include "arguments.h"
+#include "game_infos.h"
+#include "map.h"
     #define BUFFER_SIZE 4096
     #define MAX_QUEUE 100
 
@@ -34,6 +36,7 @@ typedef struct command_queue_s {
 }command_queue_t;
 
 typedef struct client_infos_s {
+    game_infos_t *game_info;
     client_type_t type;
     buffer_t buffer_handler;
     ssize_t team_id;
@@ -45,11 +48,12 @@ typedef struct client_infos_s {
 typedef struct team_infos_s {
     char *name;
     size_t current_clients;
-    size_t current_max_clients;
+    pos_t *egg_vector;
     size_t max_clients;
 }team_infos_t;
 
 typedef struct server_s {
+    map_t map;
     struct pollfd *server;
     struct pollfd *clients;
     client_infos_t *client_infos;
@@ -57,6 +61,7 @@ typedef struct server_s {
 }server_t;
 
 bool init_server(server_t *, arguments_t const *);
+bool init_map(server_t *, arguments_t const *);
 bool bind_server(server_t *, arguments_t const *);
 
 void free_str(char **);

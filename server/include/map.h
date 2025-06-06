@@ -1,0 +1,22 @@
+
+
+#ifndef MAP_H
+    #define MAP_H
+
+#include <stddef.h>
+#include "game_infos.h"
+#include "inventory.h"
+
+typedef pos_t map_size_t;
+
+typedef struct tile_infos_s {
+    size_t nb_player;
+    inventory_t inventory[_NB_RESSOURCE];
+}tile_infos_t;
+
+typedef struct map_s {
+    map_size_t size;
+    tile_infos_t **map;
+}map_t;
+
+#endif
