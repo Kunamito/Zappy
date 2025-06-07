@@ -61,14 +61,13 @@ class AI:
             command : str = self.respondQueue.get()
             if (command == "WELCOME"):
                 self.network.addToSendQueue(self.teamName + "\n")
-                self.network.send()
-            elif (self.requestQueue.empty() == False):
+                self.requestQueue.put(self.network.send())
+            elif (len(self.clientId) == 0):
                 self.clientId = command
                 self.requestQueue.get()
             else:
                 list = command.split(" ")
-                self.map[0] = int(list[0])
-                self.map[1] = int(list[1])
+                self.map = (int(list[0]), int(list[1]))
                 break
 
     def handleRequest(self):
