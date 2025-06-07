@@ -13,6 +13,7 @@
 
 static bool is_game_finished(server_t *server)
 {
+    (void)server;
     return false;
 }
 
@@ -44,6 +45,7 @@ bool start_server(arguments_t const *args)
     }
     free_vector(args->name_vector, (void (*)(void *))free_str);
     if (!start_server_loop(&server)) {
+        close_server(&server);
         return false;
     }
     close_server(&server);

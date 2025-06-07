@@ -5,11 +5,15 @@
 ** server
 */
 
+#include <stdlib.h>
+#include <string.h>
 #include <sys/poll.h>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <uuid/uuid.h>
+#include "linked_lists.h"
+#include "queries/commands.h"
 #include "server.h"
 #include "vector.h"
 
@@ -33,6 +37,23 @@ static void generate_uuid(char *buffer)
     uuid_unparse(uuid_int, buffer);
 }
 
+static bool say_welcome(client_infos_t *client)
+{
+    command_queue_t *tmp = calloc(1, sizeof(command_queue_t));
+
+    if (!tmp) {
+        perror("calloc");
+        return false;
+    }
+    tmp->command = strdup("WELCOME\n");
+    if (!tmp->command) {
+        perror("strdup");
+        return false;
+    }
+    ll_push_back(&client->to_send, tmp);
+    return true;
+}
+
 static bool create_infos(server_t *server)
 {
     client_infos_t tmp = {
@@ -40,8 +61,13 @@ static bool create_infos(server_t *server)
         .id = {},
         .buffer_handler = {},
         .type = UNKNOW,
+        .game_info = NULL,
+        .to_execute = NULL,
+        .to_send = NULL,
     };
 
+    if (!say_welcome(&tmp))
+        return false;
     server->client_infos = push_back_vector(server->client_infos, &tmp);
     generate_uuid(tmp.id);
     if (!server->client_infos) {

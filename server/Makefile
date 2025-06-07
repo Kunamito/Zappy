@@ -24,6 +24,7 @@ SRC	=	$(addprefix src/,\
 					close_server.c	\
 					init_client.c 	\
 					init_server.c 	\
+					init_map.c	\
 				)	\
 				$(addprefix managers/,\
 					read_client.c	\
@@ -32,6 +33,14 @@ SRC	=	$(addprefix src/,\
 				)	\
 				$(addprefix simulation/,\
 					simulation.c	\
+					send_status.c	\
+					$(addprefix unknow/,\
+						handcheck.c	\
+					)	\
+					$(addprefix player/,\
+					)	\
+					$(addprefix gui/,\
+					)	\
 				)	\
 				client_handling.c	\
 				start.c	\
