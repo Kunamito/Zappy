@@ -19,3 +19,4 @@ build
 vgcore*
 .clang-format
 *.log
+__pycache__

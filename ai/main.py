@@ -1,0 +1,55 @@
+#!/usr/bin/env python
+##
+## EPITECH PROJECT, 2025
+## B-YEP-400-PAR-4-1-zappy-abel.daverio
+## File description:
+## main
+##
+
+
+import logging
+import argparse
+from AI import AI
+
+from network.NetworkManager import NetworkManager, ServerDisconnectedError, NetworkError
+from network.Socket import Socket
+
+def setupLogger() -> logging.Logger:
+    logger = logging.getLogger("NetworkLogger")
+    logger.setLevel(logging.DEBUG)
+    fileHandler = logging.FileHandler("network.log")
+    fileHandler.setFormatter(logging.Formatter('[%(asctime)s] [%(levelname)s] %(message)s'))
+    logger.addHandler(fileHandler)
+    return logger
+
+def parseArgument():
+        parser = argparse.ArgumentParser(add_help=False)
+        parser.add_argument("-p", dest="port", required=True, type=int,
+                            help="port number")
+        parser.add_argument("-n", dest="name", required=True,
+                            help="name of the team")
+        parser.add_argument("-h", dest="machine", default="127.0.0.1",
+                            help="name of the machine; localhost by default")
+        parser.add_argument("--help", action="help",
+                            help="help message")
+        return parser.parse_args()
+
+def main():
+    try:
+        logger : logging.Logger = setupLogger()
+        args = parseArgument()
+        s = Socket(logger)
+        s.connect(args.machine, args.port)
+        network = NetworkManager(s, logger)
+
+        ai = AI(network, args.name, logger)
+
+    except ServerDisconnectedError:
+        print("Server close connection.")
+    except NetworkError as e:
+        print("Network error :", e)
+    except Exception as e:
+        print("Error occurred:", e)
+
+if __name__ == '__main__':
+    main()
