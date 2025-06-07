@@ -23,7 +23,7 @@ static bool send_handcheck_infos(server_t *server, size_t index)
         perror("calloc");
         return false;
     }
-    if (asprintf(&tmp->command, "%s\n%ld %ld",
+    if (asprintf(&tmp->command, "%s\n%ld %ld\n",
         server->client_infos[index].id,
         server->client_infos[index].game_info->pos.x,
         server->client_infos[index].game_info->pos.y
@@ -73,7 +73,9 @@ bool check_team(char const *command, server_t *server, size_t index)
         server->client_infos[index].type = GRAPHICAL;
         return true;
     }
+    printf("team name: %s\n", command);
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
+        printf("egg_len: %ld\nteam: %s\n", vector_size(server->team_infos[i].egg_vector), server->team_infos[i].name);
         if (strcmp(server->team_infos[i].name, command) == 0 &&
             (vector_size(server->team_infos[i].egg_vector) > 0)) {
             server->client_infos[index].type = PLAYER;

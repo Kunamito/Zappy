@@ -68,8 +68,8 @@ static bool create_infos(server_t *server)
 
     if (!say_welcome(&tmp))
         return false;
-    server->client_infos = push_back_vector(server->client_infos, &tmp);
     generate_uuid(tmp.id);
+    server->client_infos = push_back_vector(server->client_infos, &tmp);
     if (!server->client_infos) {
         perror("push_back_vector");
         return false;

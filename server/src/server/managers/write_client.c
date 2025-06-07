@@ -21,6 +21,7 @@ static ssize_t write_node(int fd, command_queue_t *node)
         perror("write");
         return -1;
     }
+    printf("send: %s\n", node->command);
     memmove(node->command, node->command + size, remainging_size + 1);
     return strlen(node->command);
 }

@@ -57,7 +57,7 @@ static int dup_command(char **str, buffer_t *buffer)
     for (size_t i = 0; i < (size_t)lenght; i++) {
         (*str)[i] = *(buffer->buffer + ((buffer->read + i) % BUFFER_SIZE));
     }
-    (*str)[lenght] = '\n';
+    (*str)[lenght] = '\0';
     buffer->buffer[(buffer->read + lenght) % BUFFER_SIZE] = '\0';
     buffer->read = (buffer->read + lenght + 1) % BUFFER_SIZE;
     return 1;
@@ -89,6 +89,7 @@ bool read_client_socket(server_t *server, size_t index)
 {
     ssize_t size = read_client_buffer(server, index);
 
+    printf("read\n");
     if (size == -1) {
         perror("read");
         return false;
@@ -96,5 +97,6 @@ bool read_client_socket(server_t *server, size_t index)
     if (size == 0) {
         return false;
     }
+    printf("extract\n");
     return extract_command(server, index);
 }

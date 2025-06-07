@@ -36,8 +36,7 @@ static bool handle_clients_events(int nb_activity, server_t *server)
             continue;
         }
         nb_activity -= 1;
-        if (server->client_infos[i].type == UNKNOW &&
-            !handle_client(server, i)) {
+        if (!handle_client(server, i)) {
             return false;
         }
     }

@@ -16,7 +16,7 @@ class AI:
         self.logger : logging.logger = logger or logging.getLogger(__name__)
         self.teamName : str = teamName
         self.map : tuple[int, int] = (0, 0)
-        self.clientId : int = 0
+        self.clientId : str = ""
 
         self.network : NetworkManager = network
         self.requestQueue : Queue[str] = Queue()
@@ -59,10 +59,11 @@ class AI:
             if (self.respondQueue.empty()):
                 continue
             command : str = self.respondQueue.get()
-            if (command == "Welcome"):
-                self.network.addToSendQueue(self.teamName)
+            if (command == "WELCOME"):
+                self.network.addToSendQueue(self.teamName + "\n")
+                self.network.send()
             elif (self.requestQueue.empty() == False):
-                self.clientId = int(command)
+                self.clientId = command
                 self.requestQueue.get()
             else:
                 list = command.split(" ")
