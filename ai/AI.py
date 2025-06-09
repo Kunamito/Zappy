@@ -83,14 +83,13 @@ class AI:
         try:
             self.__initSimulation()
             while (True):
-                self.network.addToSendQueue("Hello")
+                self.network.addToSendQueue("Hello\nokkkkk\n")
                 self.network.addToSendQueue("my")
                 self.network.addToSendQueue("name")
                 self.network.addToSendQueue("is")
                 self.network.addToSendQueue("Gauthier\n")
                 self.__sendCommand()
 
-                time.sleep(5)
                 self.handleRequest()
                 return
         except ServerDisconnectedError:
@@ -99,33 +98,3 @@ class AI:
             print("Network error :", e)
         except Exception as e:
             print("Error occurred:", e)
-
-class AIBase(AI):
-    def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None):
-        AI().__init__(network, teamName, logger)
-
-    def __del__(self):
-        pass
-
-#Classe principale IA
-
-#Classe pour IA Elevation
-#Classe pour IA Sabotage
-#Logique de jeu (inventaire, direction, niveau ...)
-
-#Commencer à Parser les commandes (inventaire, vision)
-
-# level : int, inventory : dict, vision : list, pos : tuple
-
-# IA : Classe de Base
-
-# IAPeace : Est la pour s'elever
-# IABad : Est la pour cassér les couilles
-# IA : Est la pour cassér les couilles
-
-
-
-#Rester en vie (chercher à manger)
-#Ramasser des pierres pour elevation
-#Elevation (Broadcast)
-

@@ -55,7 +55,7 @@ class NetworkManager:
                     full_command = self.__sendCommand[:pos]
                     sendCommandQueue.put(full_command)
                     self.__sendCommand = self.__sendCommand[pos + 1:]
-                return sendCommandQueue
+            return sendCommandQueue
         except (ServerDisconnectedError):
             raise
         except Exception as e:
@@ -70,7 +70,7 @@ class NetworkManager:
             if (len(receiveContent) == 0):
                 self.logger.warning("Network - Server closed the connection.")
                 raise ServerDisconnectedError("Server closed the connection.")
-    
+
             self.__recvBuffer.content += receiveContent
             message : str = self.__recvBuffer.content.decode("utf-8")
             lines = message.split('\n')
