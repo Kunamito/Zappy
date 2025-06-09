@@ -13,7 +13,7 @@ import time
 
 class AI:
     def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None):
-        self.logger : logging.logger = logger or logging.getLogger(__name__)
+        self.logger : logging.Logger = logger or logging.getLogger(__name__)
         self.teamName : str = teamName
         self.map : tuple[int, int] = (0, 0)
         self.clientId : str = ""
@@ -24,7 +24,7 @@ class AI:
 
         self.stopProcess : bool = False
 
-        listenThread : threading.Thread = threading.Thread(target=self.listenLoop)
+        listenThread : threading.Thread = threading.Thread(target=self.__receiveCommand)
         listenThread.start()
 
         self.start()
@@ -35,7 +35,12 @@ class AI:
     def __del__(self):
         pass
 
-    def listenLoop(self):
+    def __sendCommand(self):
+        commandQueue = self.network.send()
+        while (commandQueue.empty() != True):
+            self.requestQueue.put(commandQueue.get())
+
+    def __receiveCommand(self):
         try:
             while (self.stopProcess == False):
                 messageQueue : Queue[str] = self.network.receive()
@@ -53,7 +58,7 @@ class AI:
         except Exception as e:
             print("Error occurred:", e)
 
-    def initSimulation(self):
+    def __initSimulation(self):
         command : str = ""
         while (True):
             if (self.respondQueue.empty()):
@@ -61,7 +66,7 @@ class AI:
             command : str = self.respondQueue.get()
             if (command == "WELCOME"):
                 self.network.addToSendQueue(self.teamName + "\n")
-                self.requestQueue.put(self.network.send())
+                self.__sendCommand()
             elif (len(self.clientId) == 0):
                 self.clientId = command
                 self.requestQueue.get()
@@ -76,17 +81,15 @@ class AI:
 
     def start(self):
         try:
-            self.initSimulation()
+            self.__initSimulation()
             while (True):
                 self.network.addToSendQueue("Hello")
                 self.network.addToSendQueue("my")
                 self.network.addToSendQueue("name")
                 self.network.addToSendQueue("is")
                 self.network.addToSendQueue("Gauthier\n")
+                self.__sendCommand()
 
-                commandQueue = self.network.send()
-                while (commandQueue.empty() != True):
-                    self.requestQueue.put(commandQueue.get())
                 time.sleep(5)
                 self.handleRequest()
                 return
@@ -96,3 +99,33 @@ class AI:
             print("Network error :", e)
         except Exception as e:
             print("Error occurred:", e)
+
+class AIBase(AI):
+    def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None):
+        AI().__init__(network, teamName, logger)
+
+    def __del__(self):
+        pass
+
+#Classe principale IA
+
+#Classe pour IA Elevation
+#Classe pour IA Sabotage
+#Logique de jeu (inventaire, direction, niveau ...)
+
+#Commencer à Parser les commandes (inventaire, vision)
+
+# level : int, inventory : dict, vision : list, pos : tuple
+
+# IA : Classe de Base
+
+# IAPeace : Est la pour s'elever
+# IABad : Est la pour cassér les couilles
+# IA : Est la pour cassér les couilles
+
+
+
+#Rester en vie (chercher à manger)
+#Ramasser des pierres pour elevation
+#Elevation (Broadcast)
+

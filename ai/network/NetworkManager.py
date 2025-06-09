@@ -15,44 +15,47 @@ class NetworkError(Exception): pass
 class ServerDisconnectedError(NetworkError): pass
 
 class NetworkManager:
-    def __init__(self, sock : Socket, logger : logging.Logger):
+    def __init__(self, sock : Socket, logger : logging.Logger = None):
         self.logger = logger or logging.getLogger(__name__)
         self.sock = sock
 
-        self.sendBufferQueue : Queue[Buffer] = Queue()
-        self.sendCommand = ""
-        self.sendBuffer : Buffer = Buffer()
+        self.__sendBufferQueue : Queue[Buffer] = Queue()
+        self.__sendCommand = ""
+        self.__sendBuffer : Buffer = Buffer()
 
-        self.recvBuffer : Buffer = Buffer()
-
+        self.__recvBuffer : Buffer = Buffer()
 
     def addToSendQueue(self, msg : str):
-        self.sendBufferQueue.put(Buffer(msg.encode("utf-8"), len(msg)))
+        self.__sendBufferQueue.put(Buffer(msg.encode("utf-8"), len(msg)))
         self.logger.debug("Network - add message to sending queue: %s", msg)
 
     def send(self) -> Queue[str]:
         try:
-            sendCommandQueue : Queue[str] = Queue()
-            while (self.sendBuffer.size > 0 or self.sendBufferQueue.empty() == False):
-                if (self.sendBuffer.size == 0):
-                    self.sendBuffer = self.sendBufferQueue.get()
-                msgLen = self.sendBuffer.size
-                if self.sendBuffer.offset < msgLen:
-                    message = self.sendBuffer.content[self.sendBuffer.offset:]
-                    sent = self.sock.send(message)
-                    if (sent == 0):
-                        self.logger.warning("Network - Server closed the connection.")
-                        raise ServerDisconnectedError("Server closed the connection.")
-                    self.logger.debug("Network - Send data to server: %s", message.decode("utf-8"))
-                    self.sendBuffer.offset += sent
-                    if (self.sendBuffer.size == self.sendBuffer.offset):
-                        self.sendBuffer = Buffer()
-                    self.sendCommand += message.decode("utf-8")
-                    pos = self.sendCommand.find('\n')
-                    if (pos != -1):
-                        sendCommandQueue.put(self.sendCommand[:pos])
-                        self.sendCommand = self.sendCommand[pos + 1:]
-            return sendCommandQueue
+            sendCommandQueue: Queue[str] = Queue()
+
+            while self.__sendBuffer.size > 0 or self.__sendBufferQueue.empty() == False:
+                if self.__sendBuffer.size == 0:
+                    self.__sendBuffer = self.__sendBufferQueue.get()
+
+                message: bytes = self.__sendBuffer.content[self.__sendBuffer.offset:]
+                sent: int = self.sock.send(message)
+
+                if sent == 0:
+                    self.logger.warning("Network - Server closed the connection.")
+                    raise ServerDisconnectedError("Server closed the connection.")
+                self.logger.debug("Network - Sent data to server: %s", message[:sent].decode("utf-8"))
+                self.__sendBuffer.offset += sent
+
+                if self.__sendBuffer.offset >= self.__sendBuffer.size:
+                    self.__sendBuffer = Buffer()
+
+                self.__sendCommand += message[:sent].decode("utf-8")
+                while '\n' in self.__sendCommand:
+                    pos = self.__sendCommand.find('\n')
+                    full_command = self.__sendCommand[:pos]
+                    sendCommandQueue.put(full_command)
+                    self.__sendCommand = self.__sendCommand[pos + 1:]
+                return sendCommandQueue
         except (ServerDisconnectedError):
             raise
         except Exception as e:
@@ -63,24 +66,18 @@ class NetworkManager:
         try:
             receiveQueue : Queue[str] = Queue()
             receiveContent = self.sock.receive()
+    
             if (len(receiveContent) == 0):
                 self.logger.warning("Network - Server closed the connection.")
                 raise ServerDisconnectedError("Server closed the connection.")
-            if (len(self.recvBuffer.content) > 0):
-                self.recvBuffer.content += receiveContent
-            else:
-                self.recvBuffer.content = receiveContent
-            message : str = self.recvBuffer.content.decode("utf-8")
-            pos = message.find('\n')
-            if (pos < 0):
-                return receiveQueue
-            while (pos >= 0):
-                fullMessage = message[:pos]
-                receiveQueue.put(fullMessage)
-                self.recvBuffer.content = message[pos + 1:].encode("utf-8")
-                self.recvBuffer.size = len(self.recvBuffer.content)
-                message : str = self.recvBuffer.content.decode("utf-8")
-                pos = message.find('\n')
+    
+            self.__recvBuffer.content += receiveContent
+            message : str = self.__recvBuffer.content.decode("utf-8")
+            lines = message.split('\n')
+            for line in lines[:-1]:
+                receiveQueue.put(line)
+            self.__recvBuffer.content = lines[-1].encode("utf-8")
+            self.__recvBuffer.size = len(self.__recvBuffer.content)
             return receiveQueue
         except (ServerDisconnectedError):
             raise
