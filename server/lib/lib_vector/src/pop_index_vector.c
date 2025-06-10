@@ -9,13 +9,15 @@
 #include <string.h>
 #include "vector.h"
 
-void pop_index_vector(void *vector, size_t index)
+void pop_index_vector(void *vector, size_t index, void (*f)(void *))
 {
-    vector_t *vect = _get_vector_struct(vector);
+    vector_t *vect = get_vector_struct(vector);
     char null_value = 0;
 
     if (vect->stored == 0 || index > vect->stored)
         return;
+    if (f)
+        f(vector + (index * vect->size));
     memmove(((void *)vect) + sizeof(vector_t) + (index * vect->size),
         ((void *)vect) + sizeof(vector_t) + ((index + 1) * vect->size),
         (vect->stored - (index + 1)) * vect->size);
@@ -27,5 +29,5 @@ void pop_index_vector(void *vector, size_t index)
         memcpy((((void *)vect) + sizeof(vector_t)) + i,
             &null_value, 1);
         }
-    vect->stored -=1;
+    vect->stored -= 1;
 }

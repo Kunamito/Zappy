@@ -7,6 +7,44 @@
 
 SRC	=	$(addprefix src/,\
 			main.c	\
+			zappy.c	\
+			$(addprefix utils/,\
+				integer_conversion.c	\
+			)	\
+			$(addprefix argument_manager/,\
+				fill_args.c	\
+				fill_default.c	\
+				map_flags.c	\
+				server_flags.c	\
+			)	\
+			$(addprefix server/,\
+				$(addprefix init/,\
+					bind_server.c 	\
+					close_client.c	\
+					close_server.c	\
+					init_client.c 	\
+					init_server.c 	\
+					init_map.c	\
+				)	\
+				$(addprefix managers/,\
+					read_client.c	\
+					remove_client.c	\
+					write_client.c	\
+				)	\
+				$(addprefix simulation/,\
+					simulation.c	\
+					send_status.c	\
+					$(addprefix unknow/,\
+						handcheck.c	\
+					)	\
+					$(addprefix player/,\
+					)	\
+					$(addprefix gui/,\
+					)	\
+				)	\
+				client_handling.c	\
+				start.c	\
+			)	\
 		)	\
 
 SRC_TEST	=
@@ -19,7 +57,7 @@ CFLAGS	+=	-Wall -Wextra
 
 TEST_FLAGS	=	--coverage
 
-LDFLAGS =	-L./lib -lvector
+LDFLAGS =	-L./lib -lvector -llinked_lists -luuid
 
 TEST_LIB	=	-lcriterion
 
@@ -40,18 +78,21 @@ $(NAME):	$(OBJ)
 
 libs:
 	make project -C lib/lib_vector
+	make project -C lib/lib_linked_lists
 
 clean:	libs_clean
 	$(RM)  $(OBJ)
 
 libs_clean:
 	make clean -C lib/lib_vector
+	make clean -C lib/lib_linked_lists
 
 fclean:	clean  tests_clean libs_fclean
 	$(RM) $(NAME)
 
 libs_fclean:
 	make fclean -C lib/lib_vector
+	make fclean -C lib/lib_linked_lists
 
 
 re:	fclean all
@@ -70,6 +111,7 @@ $(TEST_NAME): libs $(OBJ_TEST)
 tests_run:	$(TEST_NAME)
 	./$(TEST_NAME)
 	make $@ -C lib/lib_vector
+	make $@ -C lib/lib_linked_lists
 
 tests_clean:
 	$(RM) *.gcda
