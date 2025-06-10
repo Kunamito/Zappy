@@ -83,6 +83,8 @@ class Tile {
 
 class Player {
    public:
+    Player() {
+    }
     Player(std::string str) {
         std::stringstream stream(str);
         stream >> _id >> _Xpos >> _Ypos;
