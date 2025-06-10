@@ -8,6 +8,7 @@
 
 #include "Cclient.hpp"
 #include "CustomError.hpp"
+#include "Events.hpp"
 #include "MutexEncap.hpp"
 #include "SafeQueue.hpp"
 
@@ -16,8 +17,7 @@ class Ressources {
     Ressources() {
     }
 
-    Ressources(std::string str) {
-        std::stringstream stream(str);
+    Ressources(std::stringstream &stream) {
         Ressources copy;
 
         for (auto i : copy._ressources) {
@@ -85,8 +85,7 @@ class Player {
    public:
     Player() {
     }
-    Player(std::string str) {
-        std::stringstream stream(str);
+    Player(std::stringstream &stream) {
         stream >> _id >> _Xpos >> _Ypos;
 
         if (stream.fail() || _Xpos < 0 || _Ypos < 0) {
@@ -114,6 +113,7 @@ class Player {
     std::string _teamName;
     int _Ypos;
     int _Xpos;
+    Ressources _inventory;
 };
 
 class GameInfo {
@@ -174,4 +174,5 @@ class GameInfo {
     MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
     MutexWrapper<std::map<std::string, bool>> _teams;
     MutexWrapper<std::map<int, Player>> _players;
+    MutexWrapper<EventsManager> _events;
 };

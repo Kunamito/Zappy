@@ -62,6 +62,12 @@ class MutexWrapper {
         }
     }
 
+    void modifie(std::function<void(T &)> f) {
+        _varLock.lock();
+        f(_var);
+        _varLock.unlock();
+    }
+
    private:
     bool _isModified = false;
     std::mutex _varLock;

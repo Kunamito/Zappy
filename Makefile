@@ -32,6 +32,8 @@ fclean: clean
 	$(RM) $(SERVER_NAME)
 	make $@ -C  ai
 	$(RM) $(AI_NAME)
+	$(RM) -r graphics/build
+	$(RM) $(GRAPHIC_NAME)
 
 re: fclean all
 

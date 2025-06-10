@@ -27,6 +27,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/Client.cpp
     src/Logger.cpp
     src/Handlers.cpp
+    src/Events.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
