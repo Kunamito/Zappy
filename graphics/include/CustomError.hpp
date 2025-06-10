@@ -45,3 +45,9 @@ class CloseClientException : public Exception {
     CloseClientException(std::string m) : Exception(m) {
     }
 };
+
+class SerializeException : public Exception {
+   public:
+    SerializeException(std::string m) : Exception("Serialize error: " + m) {
+    }
+};

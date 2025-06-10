@@ -1,14 +1,175 @@
 #pragma once
+
+#include <array>
+#include <map>
+#include <sstream>
 #include <string>
+#include <vector>
 
 #include "Cclient.hpp"
+#include "CustomError.hpp"
+#include "MutexEncap.hpp"
 #include "SafeQueue.hpp"
+
+class Ressources {
+   public:
+    Ressources() {
+    }
+
+    Ressources(std::string str) {
+        std::stringstream stream(str);
+        Ressources copy;
+
+        for (auto i : copy._ressources) {
+            stream >> i;
+            if (stream.fail()) {
+                throw SerializeException("ressources: " + stream.str());
+            }
+        }
+        _ressources = copy._ressources;
+    }
+
+    enum RessourcesIdx {
+        food = 0,
+        linemate = 1,
+        deraumere = 2,
+        sibur = 3,
+        mendiane = 4,
+        phiras = 5,
+        thystame = 6,
+    };
+
+    int getRessourceAmmount(RessourcesIdx ressource) {
+        return _ressources[ressource];
+    }
+
+   private:
+    std::array<int, 7> _ressources = {0, 0, 0, 0, 0, 0, 0};
+};
+
+enum Orientation {
+    North,
+    South,
+    East,
+    West,
+};
+
+static std::map<std::string, Orientation> STR_ORIENT = {
+    {"N", North},
+    {"S", South},
+    {"E", East},
+    {"W", West},
+};
+static std::map<Orientation, std::string> ORIENT_STR = {
+    {North, "N"},
+    {South, "S"},
+    {East, "E"},
+    {West, "W"},
+};
+
+class Tile {
+   public:
+    Ressources getRessources() {
+        return _ressources;
+    }
+    // Setters
+    friend class Handlers;
+
+   private:
+    Ressources _ressources;
+    int _Ypos;
+    int _Xpos;
+};
+
+class Player {
+   public:
+    Player(std::string str) {
+        std::stringstream stream(str);
+        stream >> _id >> _Xpos >> _Ypos;
+
+        if (stream.fail() || _Xpos < 0 || _Ypos < 0) {
+            throw SerializeException("player pos");
+        }
+        std::string orien;
+        stream >> orien;
+        if (STR_ORIENT.find(orien) == STR_ORIENT.end()) {
+            throw SerializeException("player orientation");
+        }
+        _orientation = STR_ORIENT.find(orien)->second;
+        stream >> _level >> _teamName;
+        if (stream.fail()) {
+            throw SerializeException("player pos");
+        }
+    }
+
+    // Setters
+    friend class Handlers;
+
+   private:
+    int _id;
+    Orientation _orientation;
+    int _level;
+    std::string _teamName;
+    int _Ypos;
+    int _Xpos;
+};
 
 class GameInfo {
    public:
     SafeQueue<Query> queries;
-    std::string teamName;
+    // Updaters
+    void updateMapSize() {
+        queries.push({"msz"});
+    }
+    void updateTileContent(int X, int Y) {
+        queries.push({"bct", std::to_string(X) + " " + std::to_string(Y)});
+    }
+    void uptdateAllTiles() {
+        queries.push({"mct"});
+    }
+    void updateTeamNames() {
+        queries.push({"tna"});
+    }
+    void updatePlayerPos(int playerNumber) {
+        queries.push({"ppo", "#" + std::to_string(playerNumber)});
+    }
+    void updatePlayerLevel(int playerNumber) {
+        queries.push({"plv", "#" + std::to_string(playerNumber)});
+    }
+    void updatePlayerInventory(int playerNumber) {
+        queries.push({"pin", "#" + std::to_string(playerNumber)});
+    }
+    void updateTimeUnit() {
+        queries.push({"sgt"});
+    }
+    void setTimeUnit(std::string unit) {
+        queries.push({"sgt", unit});
+    }
 
-    std::atomic<unsigned int> mapX;
-    std::atomic<unsigned int> mapY;
+    // Setters
+    friend class Handlers;
+
+    // Getters
+    int getMapX() {
+        return _mapX;
+    }
+    int getMapY() {
+        return _mapY;
+    }
+    std::optional<std::vector<std::vector<Tile>>> getTiles() {
+        return _tiles.getterTry();
+    }
+    std::optional<std::map<std::string, bool>> getTeams() {
+        return _teams.getterTry();
+    }
+    std::optional<std::map<int, Player>> getPlayers() {
+        return _players.getterTry();
+    }
+
+   private:
+    std::atomic<int> _mapX;
+    std::atomic<int> _mapY;
+    MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
+    MutexWrapper<std::map<std::string, bool>> _teams;
+    MutexWrapper<std::map<int, Player>> _players;
 };

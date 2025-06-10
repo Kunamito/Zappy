@@ -6,12 +6,18 @@
 ##
 
 SERVER_NAME = zappy_server
+GRAPHIC_NAME = zappy_client
 
-all: $(SERVER_NAME)
+all: $(SERVER_NAME) $(GRAPHIC_NAME)
 
 $(SERVER_NAME):
 	make -C server
 	mv server/$@ $@
+
+$(GRAPHIC_NAME):
+	cd graphics; mkdir build; cmake -S . build; cmake --build build
+	mv graphics/$@ $@
+
 
 clean:
 	make $@ -C  server
