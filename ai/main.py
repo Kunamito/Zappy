@@ -9,7 +9,7 @@
 
 import logging
 import argparse
-from AI import AI
+from AIBase import AIBase
 
 from network.NetworkManager import NetworkManager, ServerDisconnectedError, NetworkError
 from network.Socket import Socket
@@ -42,7 +42,7 @@ def main():
         s.connect(args.machine, args.port)
         network = NetworkManager(s, logger)
 
-        ai = AI(network, args.name, logger)
+        ai = AIBase(network, args.name, logger)
 
     except ServerDisconnectedError:
         print("Server close connection.")

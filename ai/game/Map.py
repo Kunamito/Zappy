@@ -24,5 +24,5 @@ class Map():
         tile : TileInfo = TileInfo(resources, 0)
         self.tiles[position] = tile
 
-    def updateTrust(self, amount=1):
+    def updateTrust(self):
         pass
