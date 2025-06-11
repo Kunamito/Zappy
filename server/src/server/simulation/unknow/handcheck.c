@@ -35,10 +35,12 @@ static bool send_handcheck_infos(server_t *server, size_t index)
     return true;
 }
 
-static void init_inventory(inventory_t *inventory)
+static void init_inventory(size_t *inventory)
 {
     for (size_t i = 0; i < NB_RESSOURCE; i++) {
-        inventory[i].ressource = i;
+        if (i == FOOD) {
+            inventory[i] = 10;
+        }
     }
 }
 
@@ -62,24 +64,26 @@ static bool init_player(server_t *server, size_t index, size_t team_index)
         perror("calloc");
         return false;
     }
+    server->client_infos[index].game_info->level = 0;
+    server->client_infos[index].game_info->die_time = server->now;
     init_inventory(server->client_infos[index].game_info->inventory);
     init_position(server, index, team_index);
     return true;
 }
 
-bool check_team(char const *command, server_t *server, size_t index)
+bool check_team(server_t *server, size_t index, char const *command)
 {
     if (strcmp(command, "GRAPHIC") == 0) {
         server->client_infos[index].type = GRAPHICAL;
         return true;
     }
-    printf("team name: %s\n", command);
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
-        printf("egg_len: %ld\nteam: %s\n", vector_size(server->team_infos[i].egg_vector), server->team_infos[i].name);
         if (strcmp(server->team_infos[i].name, command) == 0 &&
             (vector_size(server->team_infos[i].egg_vector) > 0)) {
+            printf("what");
             server->client_infos[index].type = PLAYER;
             server->client_infos[index].team_id = i;
+            server->team_infos[i].current_clients += 1;
             return init_player(server, index, i) &&
                 send_handcheck_infos(server, index);
         }

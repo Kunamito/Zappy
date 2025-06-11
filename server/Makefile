@@ -38,11 +38,17 @@ SRC	=	$(addprefix src/,\
 						handcheck.c	\
 					)	\
 					$(addprefix player/,\
+						infos.c	\
+						moving.c	\
+						interactions.c	\
+						incantation.c	\
+						start_incantation.c	\
 					)	\
 					$(addprefix gui/,\
 					)	\
 				)	\
 				client_handling.c	\
+				clock.c	\
 				start.c	\
 			)	\
 		)	\

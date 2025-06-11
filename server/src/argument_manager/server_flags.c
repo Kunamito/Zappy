@@ -76,8 +76,8 @@ bool get_frequency(arguments_t *args, char const *const **const argv)
 {
     double nb = get_positive_double(**argv);
 
-    if (nb < 0) {
-        dprintf(2, "-n flag should only get a positive integer\n");
+    if (nb <= 0) {
+        dprintf(2, "-n flag should only get a strict positive integer\n");
         return false;
     }
     args->frequency = nb;

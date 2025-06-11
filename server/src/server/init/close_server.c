@@ -28,6 +28,8 @@ void free_client_infos(client_infos_t *s)
 {
     ll_free(s->to_execute, (void (*)(void *))free_node);
     ll_free(s->to_send, (void (*)(void *))free_node);
+    if (s->game_info)
+        free(s->game_info);
 }
 
 void free_team_infos(team_infos_t *s)

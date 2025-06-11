@@ -11,7 +11,7 @@ typedef pos_t map_size_t;
 
 typedef struct tile_infos_s {
     size_t nb_player;
-    inventory_t inventory[_NB_RESSOURCE];
+    size_t inventory[_NB_RESSOURCE];
 }tile_infos_t;
 
 typedef struct map_s {

@@ -101,6 +101,8 @@ static bool listen_server(server_t *server)
 
 bool init_server(server_t *server, const arguments_t *args)
 {
+    server->frequency = args->frequency;
+    server->evolution_counter = 1;
     return (
         init_map(server, args) &&
         init_teams(server, args) &&

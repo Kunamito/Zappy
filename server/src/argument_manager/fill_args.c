@@ -15,6 +15,11 @@ static bool check_flag(arguments_t *args, char const *const **const argv)
 {
     for (size_t i = 0; i < FLAG_NB; i++) {
         if (strcmp(**argv, FLAG_TAB[i].flag) == 0) {
+            if (!*(*argv + 1)) {
+                (void)dprintf(STDERR_FILENO,
+                    "error parsing argument, empty flag: %s\n", **argv);
+                return false;
+            }
             *argv += 1;
             return FLAG_TAB[i].function(args, argv);
         }

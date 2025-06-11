@@ -15,7 +15,7 @@
 static void init_base_ressources(size_t *ressources, map_size_t *size)
 {
     for (size_t i = 0; i < NB_RESSOURCE; i++) {
-        ressources[i] = size->x * size->y * DENSITY_TAB[i].density;
+        ressources[i] = size->x * size->y * DENSITY_TAB[i];
     }
 }
 
@@ -27,9 +27,9 @@ static void place_ressource(map_t *map, size_t *nbs, size_t ressource_index)
     for (size_t index = 0; nbs[ressource_index] > 0; index++) {
         y = (index / map->size.x) % map->size.y;
         x = index % map->size.x;
-        if ((rand() % 100) <= (DENSITY_TAB[ressource_index].density * 100)) {
+        if ((rand() % 100) <= (DENSITY_TAB[ressource_index] * 100)) {
             nbs[ressource_index]--;
-            map->map[y][x].inventory[ressource_index].nb += 1;
+            map->map[y][x].inventory[ressource_index] += 1;
         }
     }
 }

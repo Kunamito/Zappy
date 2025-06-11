@@ -27,8 +27,12 @@ bool send_string(command_queue_t **queue, char const *message)
     return true;
 }
 
-bool send_ko(char const *c, server_t *server, size_t index)
+bool send_ko(server_t *server, size_t index, char const *)
 {
-    (void)c;
     return send_string(&server->client_infos[index].to_send, "ko\n");
+}
+
+bool send_ok(server_t *server, size_t index)
+{
+    return send_string(&server->client_infos[index].to_send, "ok\n");
 }
