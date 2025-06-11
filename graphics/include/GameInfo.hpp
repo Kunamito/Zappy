@@ -2,11 +2,13 @@
 
 #include <array>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include "Cclient.hpp"
+#include "CircularBuffer.hpp"
 #include "CustomError.hpp"
 #include "Events.hpp"
 #include "MutexEncap.hpp"
@@ -42,6 +44,9 @@ class Ressources {
     int getRessourceAmmount(RessourcesIdx ressource) {
         return _ressources[ressource];
     }
+    void setRessourceAmmount(RessourcesIdx ressource, int incc) {
+        _ressources[ressource] += incc;
+    }
 
    private:
     std::array<int, 7> _ressources = {0, 0, 0, 0, 0, 0, 0};
@@ -65,6 +70,13 @@ static std::map<Orientation, std::string> ORIENT_STR = {
     {South, "S"},
     {East, "E"},
     {West, "W"},
+};
+
+struct Egg {
+    int playerid;
+    std::string TeamName;
+    int _Ypos;
+    int _Xpos;
 };
 
 class Tile {
@@ -102,6 +114,9 @@ class Player {
             throw SerializeException("player pos");
         }
     }
+    bool isEncanting() {
+        return _incanting;
+    }
 
     // Setters
     friend class Handlers;
@@ -114,6 +129,9 @@ class Player {
     int _Ypos;
     int _Xpos;
     Ressources _inventory;
+    bool _incanting = false;
+    bool _incanter = false;
+    bool _islaying = false;
 };
 
 class GameInfo {
@@ -167,6 +185,12 @@ class GameInfo {
     std::optional<std::map<int, Player>> getPlayers() {
         return _players.getterTry();
     }
+    std::optional<std::map<int, Player>> getPlayer(int id) {
+        return _players.getterTry();
+    }
+    std::optional<EventsManager> getEvents() {
+        return _events.getterTry();
+    }
 
    private:
     std::atomic<int> _mapX;
@@ -174,5 +198,11 @@ class GameInfo {
     MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
     MutexWrapper<std::map<std::string, bool>> _teams;
     MutexWrapper<std::map<int, Player>> _players;
+    MutexWrapper<std::map<int, Egg>> _eggs;
     MutexWrapper<EventsManager> _events;
+    MutexWrapper<CircularBuffer> _broadcasts;
+    MutexWrapper<CircularBuffer> _serverMessages;
+    MutexWrapper<std::string> _timeUnit;
+    MutexWrapper<std::string> _endGameString;
+    std::atomic<bool> _running;
 };

@@ -68,6 +68,22 @@ class MutexWrapper {
         _varLock.unlock();
     }
 
+    template <typename R>
+    R access(std::function<R(const T &)> f) {
+        _varLock.lock();
+        R copy = f(_var);
+        _varLock.unlock();
+        return copy;
+    }
+
+    template <typename R>
+    R accesscpy(std::function<R(T &)> f) {
+        _varLock.lock();
+        R copy = f(_var);
+        _varLock.unlock();
+        return copy;
+    }
+
    private:
     bool _isModified = false;
     std::mutex _varLock;

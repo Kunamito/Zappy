@@ -11,15 +11,18 @@ enum EventsDescriptor {
     MOVEMENT,
     CREATION,
     DESTUCTION,
+    STATE_CHANGE,
 };
 
 class Events {
    public:
     EventsType type;
     EventsDescriptor desc;
-    int playerId;
-    int tileX;
-    int tileY;
+    int playerId = 0;
+    int tileX = 0;
+    int tileY = 0;
+    bool isIncanting = 0;
+    bool success = 0;
 
     static Events playerMove(int x, int y, int id) {
         return {
@@ -46,6 +49,27 @@ class Events {
             .playerId = id,
         };
     }
+    static Events playerEncant(int id, int x, int y) {
+        return {
+            .type = PLAYER,
+            .desc = STATE_CHANGE,
+            .playerId = id,
+            .tileX = x,
+            .tileY = y,
+            .isIncanting = true,
+        };
+    }
+    static Events playerEncantEnd(int id, int x, int y, bool success) {
+        return {
+            .type = PLAYER,
+            .desc = STATE_CHANGE,
+            .playerId = id,
+            .tileX = x,
+            .tileY = y,
+            .isIncanting = false,
+            .success = success,
+        };
+    }
 };
 
 class EventsManager {
@@ -55,8 +79,4 @@ class EventsManager {
 
    private:
     std::queue<Events> _events;
-};
-
-class EventHandler {
-   public:
 };
