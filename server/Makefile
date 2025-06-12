@@ -43,6 +43,7 @@ SRC	=	$(addprefix src/,\
 						interactions.c	\
 						incantation.c	\
 						start_incantation.c	\
+						broadcast.c	\
 					)	\
 					$(addprefix gui/,\
 					)	\
@@ -63,7 +64,7 @@ CFLAGS	+=	-Wall -Wextra
 
 TEST_FLAGS	=	--coverage
 
-LDFLAGS =	-L./lib -lvector -llinked_lists -luuid
+LDFLAGS =	-L./lib -lvector -llinked_lists -luuid -lm
 
 TEST_LIB	=	-lcriterion
 

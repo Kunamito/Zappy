@@ -7,7 +7,7 @@
 
 #include <stdio.h>
 #include <sys/types.h>
-#include "time.h"
+#include <time.h>
 
 ssize_t get_now(void)
 {

@@ -15,9 +15,9 @@
 
 typedef enum direction_e {
     RIGHT = 0,
-    DOWN = 1,
+    UP = 1,
     LEFT = 2,
-    UP = 3,
+    DOWN = 3,
 }direction_t;
 
 static const size_t NB_DIRECTION = 4;

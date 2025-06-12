@@ -80,7 +80,6 @@ bool check_team(server_t *server, size_t index, char const *command)
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
         if (strcmp(server->team_infos[i].name, command) == 0 &&
             (vector_size(server->team_infos[i].egg_vector) > 0)) {
-            printf("what");
             server->client_infos[index].type = PLAYER;
             server->client_infos[index].team_id = i;
             server->team_infos[i].current_clients += 1;

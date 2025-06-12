@@ -124,14 +124,6 @@ bool send_inventory(server_t *server, size_t index, char const *)
     return send_string(&server->client_infos[index].to_send, buffer);
 }
 
-bool send_broadcast(server_t *server, size_t index, char const *args)
-{
-    while (*args == ' ') {
-        args++;
-    }
-    return send_ok(server, index);
-}
-
 bool send_connection_nb(server_t *server, size_t index, char const *)
 {
     size_t size = vector_size(
