@@ -6,12 +6,10 @@
 */
 
 #include "game_infos.h"
-#include "inventory.h"
 #include "linked_lists.h"
 #include "map.h"
 #include "server.h"
 #include "vector.h"
-#include "incantation.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,7 +79,7 @@ static bool update_clients(client_infos_t **player_vector)
 
 bool finish_incantation(server_t *server, size_t index, char const *)
 {
-    client_infos_t **player_vector =  get_incantation_clients(server,
+    client_infos_t **player_vector = get_incantation_clients(server,
         server->client_infos[index].game_info->evo_id);
     bool r_value = true;
     pos_t const *pos = &server->client_infos[index].game_info->pos;

@@ -14,9 +14,8 @@
 #include "server.h"
 #include "vector.h"
 
-bool team_names(server_t *server, size_t index, char const *command)
+bool team_names(server_t *server, size_t index, char const *)
 {
-    (void) command;
     char buffer[1024] = {0};
 
     for (size_t i = 0; i < vector_size(server->team_infos); ++i) {
@@ -25,9 +24,8 @@ bool team_names(server_t *server, size_t index, char const *command)
     return send_string(&server->client_infos[index].to_send, buffer);
 }
 
-bool time_unit_get(server_t *server, size_t index, char const *command)
+bool time_unit_get(server_t *server, size_t index, char const *)
 {
-    (void) command;
     char buffer[128] = {0};
 
     snprintf(buffer, 127, "sgt %f\n", server->frequency);
@@ -38,9 +36,9 @@ bool time_unit_set(server_t *server, size_t index, char const *command)
 {
     char buffer[128] = {0};
     double t = 0;
-
     int e = sscanf(command, "%lf", &t);
-    if (e == -1) {
+
+    if (e == EOF) {
         return send_string(&server->client_infos[index].to_send, "suc\n");
     }
     server->frequency = t;

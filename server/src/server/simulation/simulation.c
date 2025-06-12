@@ -39,14 +39,14 @@ static bool execute_command(server_t *server,
                         server->frequency),
                     .args = command + strlen(manager->command_tab[i].symbol)
                 };
-            printf("timer: %ld, now: %ld\n", server->client_infos[index].awaiting_command.timer, server->now);
             return true;
         }
     }
     return false;
 }
 
-static bool execute_manager(server_t *server, size_t index, char const *command)
+static bool execute_manager(server_t *server,
+    size_t index, char const *command)
 {
     bool r_value = true;
 
@@ -110,11 +110,10 @@ static bool process_infos(server_t *server, size_t index)
     }
     if (!check_timer(server, index) &&
         ll_size(server->client_infos[index].to_execute) > 0) {
-        return execute_manager (server, index,
+        return execute_manager(server, index,
             server->client_infos[index].to_execute->command);
     }
     return true;
-
 }
 
 bool simulate(server_t *server)

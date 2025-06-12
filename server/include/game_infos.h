@@ -28,10 +28,10 @@ typedef struct move_infos_s {
 }move_infos_t;
 
 static const move_infos_t MOVEMENT_TAB[] = {
-  [RIGHT] = {1, 0},
-  [DOWN] = {0, 1},
-  [LEFT] = {-1, 0},
-  [UP] = {0, -1},
+    [RIGHT] = {1, 0},
+    [DOWN] = {0, 1},
+    [LEFT] = {-1, 0},
+    [UP] = {0, -1},
 };
 
 typedef struct pos_s {

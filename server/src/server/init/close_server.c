@@ -44,7 +44,7 @@ static void free_map(map_t *map)
 {
     if (!map->map)
         return;
-    for (size_t i = 0; i < map->size.y;i++) {
+    for (size_t i = 0; i < map->size.y; i++) {
         free(map->map[i]);
     }
     free(map->map);

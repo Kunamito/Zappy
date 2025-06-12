@@ -8,8 +8,8 @@
 #ifndef AWAITED_COMMANDS_H
     #define AWAITED_COMMANDS_H
 
-#include <stdbool.h>
-#include <stddef.h>
+    #include <stdbool.h>
+    #include <stddef.h>
 
 typedef struct awaiting_command_s {
     size_t timer;

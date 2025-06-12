@@ -8,8 +8,8 @@
 #ifndef LOOK_INFOS_H
     #define LOOK_INFOS_H
 
-#include "game_infos.h"
-#include "server.h"
+    #include "game_infos.h"
+    #include "server.h"
 
 typedef struct look_infos_s {
     server_t *server;

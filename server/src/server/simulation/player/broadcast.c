@@ -26,17 +26,41 @@ static void update_hit(map_t const *map,
     hit_tile->y = (map->size.y + receiver->y + TILE_TAB[i].y) % map->size.y;
 }
 
-static bool is_closer(pos_t const *emmeter,
-    pos_t const *receiver, pos_t const *current_best, size_t current)
+static double abs_min(double first, double second)
 {
-    math_vector_t best_vect = {
-        .x = (int)current_best->x - (int)emmeter->x,
-        .y = (int)current_best->y - (int)emmeter->y
+    return fabs(first) < fabs(second) ? first : second;
+}
+
+static math_vector_t get_best_vector(
+    map_size_t const *size, pos_t const *start, pos_t const *end)
+{
+    math_vector_t vect = {
+        .x = abs_min(
+            (int)end->x - (int)start->x,
+            (int)start->x + (size->x - end->x)
+        ),
+        .y = abs_min(
+            (int)end->y - (int)start->y,
+            (int)start->y + (size->y - end->y)
+        ),
     };
-    math_vector_t curr_vect = {
-        .x = ((int)receiver->x + TILE_TAB[current].x) - (int)emmeter->x,
-        .y = ((int)receiver->y + TILE_TAB[current].y) - (int)emmeter->y
+
+    return vect;
+}
+
+static bool is_closer(map_t const *map, broadcast_subjects_t const *subjects,
+    pos_t const *current_best, size_t current)
+{
+    math_vector_t best_vect =
+        get_best_vector(&map->size, subjects->emmitter, current_best);
+    pos_t tile = {
+        ((map->size.x + (int)subjects->receiver->x +
+            TILE_TAB[current].x) % map->size.x),
+        ((map->size.y + (int)subjects->receiver->y +
+            TILE_TAB[current].y) % map->size.y)
     };
+    math_vector_t curr_vect =
+        get_best_vector(&map->size, subjects->emmitter, &tile);
 
     return vector_norm(&curr_vect) < vector_norm(&best_vect);
 }
@@ -46,6 +70,10 @@ static size_t get_number(map_t const *map,
 {
     pos_t hit_tile = {0};
     size_t best = 0;
+    broadcast_subjects_t subjects = {
+        .emmitter = emmeter,
+        .receiver = receiver,
+    };
 
     for (size_t i = 0; i < TILE_TAB_SIZE; i++) {
         if (i == 0) {
@@ -53,16 +81,16 @@ static size_t get_number(map_t const *map,
             best = i;
             continue;
         }
-        if (is_closer(emmeter, receiver, &hit_tile, i)) {
+        if (is_closer(map, &subjects, &hit_tile, i)) {
             update_hit(map, receiver, &hit_tile, i);
             best = i;
         }
     }
-
-    return (8 + (best - (2 * receiver_dir))) % 8;;
+    return (8 + (best - (2 * receiver_dir))) % 8;
 }
 
-static bool send_to_client(server_t *server, size_t index, size_t i, char const *args)
+static bool send_to_client(server_t *server,
+    size_t index, size_t i, char const *args)
 {
     char buffer[4096] = {0};
 
