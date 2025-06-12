@@ -19,71 +19,47 @@ static double vector_norm(math_vector_t *vector)
     return sqrt((vector->x * vector->x) + (vector->y * vector->y));
 }
 
-static math_vector_t get_best_vector(
-    map_t const *map, pos_t const *emmeter, pos_t const *receiver)
+static void update_hit(map_t const *map,
+    pos_t const *receiver, pos_t *hit_tile, size_t i)
 {
-    math_vector_t current = {
-        .x = (int)receiver->x - (int)emmeter->x,
-        .y = (int)receiver->y - (int)emmeter->y
+    hit_tile->x = (map->size.x + receiver->x + TILE_TAB[i].x) % map->size.x;
+    hit_tile->y = (map->size.y + receiver->y + TILE_TAB[i].y) % map->size.y;
+}
+
+static bool is_closer(pos_t const *emmeter,
+    pos_t const *receiver, pos_t const *current_best, size_t current)
+{
+    math_vector_t best_vect = {
+        .x = (int)current_best->x - (int)emmeter->x,
+        .y = (int)current_best->y - (int)emmeter->y
+    };
+    math_vector_t curr_vect = {
+        .x = ((int)receiver->x + TILE_TAB[current].x) - (int)emmeter->x,
+        .y = ((int)receiver->y + TILE_TAB[current].y) - (int)emmeter->y
     };
 
-    return current;
-}
-
-static math_vector_t normalize_vector(math_vector_t *vector)
-{
-    double norm = vector_norm(vector);
-
-    return (math_vector_t){
-        .x = vector->x / norm,
-        .y = vector->y / norm,
-    };
-}
-
-static bool is_near(math_vector_t *current, pos_t const *pos) {
-    return round(fabs(current->x - (double)pos->x)) <= 1.1 &&
-        round(fabs(current->y - (double)pos->y)) <= 1.1;
-}
-
-static size_t get_right_case(pos_t const *hit, pos_t const *receiver)
-{
-    int x = hit->x - receiver->x;
-    int y = hit->y - receiver->y;
-
-    for (size_t i = 0; i < TILE_TAB_SIZE; i++) {
-        if (x == TILE_TAB[i].x && y == TILE_TAB[i].y) {
-            return i;
-        }
-    }
-    printf("NOT FOUND\n");
-    printf("x: %d y: %d", x, y);
-    return 0;
-}
-
-static size_t get_case_number(
-    pos_t const *hit, pos_t const *receiver, direction_t dir)
-{
-    size_t raw_nb = get_right_case(hit, receiver);
-
-    return (8 + (raw_nb - (2 * dir))) % 8;
+    return vector_norm(&curr_vect) < vector_norm(&best_vect);
 }
 
 static size_t get_number(map_t const *map,
     pos_t const *emmeter, pos_t const *receiver, direction_t receiver_dir)
 {
-    math_vector_t vect = get_best_vector(map, emmeter, receiver);
-    math_vector_t dir = normalize_vector(&vect);
-    math_vector_t current = {emmeter->x, emmeter->y};
     pos_t hit_tile = {0};
+    size_t best = 0;
 
-    while (!is_near(&current, receiver)) {
-        current.x += dir.x;
-        current.y += dir.y;
+    for (size_t i = 0; i < TILE_TAB_SIZE; i++) {
+        if (i == 0) {
+            update_hit(map, receiver, &hit_tile, i);
+            best = i;
+            continue;
+        }
+        if (is_closer(emmeter, receiver, &hit_tile, i)) {
+            update_hit(map, receiver, &hit_tile, i);
+            best = i;
+        }
     }
-    hit_tile.x = current.x;
-    hit_tile.y = current.y;
-    printf("hit: %ld    %ld\n", hit_tile.x, hit_tile.y);
-    return get_case_number(&hit_tile, receiver, receiver_dir);
+
+    return (8 + (best - (2 * receiver_dir))) % 8;;
 }
 
 static bool send_to_client(server_t *server, size_t index, size_t i, char const *args)
@@ -103,7 +79,7 @@ static bool send_to_client(server_t *server, size_t index, size_t i, char const 
             get_number(&server->map,
                 &server->client_infos[index].game_info->pos,
                 &server->client_infos[i].game_info->pos,
-                server->client_infos[index].game_info->direction
+                server->client_infos[i].game_info->direction
             ) + 1, args);
     }
     return send_string(&server->client_infos[i].to_send, buffer);

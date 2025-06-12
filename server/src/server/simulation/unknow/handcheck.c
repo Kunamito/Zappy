@@ -27,6 +27,8 @@ static bool send_handcheck_infos(server_t *server, size_t index)
         server->client_infos[index].id,
         server->client_infos[index].game_info->pos.x,
         server->client_infos[index].game_info->pos.y
+        // server->map.size.x,
+        // server->map.size.y
     ) < 0) {
         perror("asprintf");
         return false;
