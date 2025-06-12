@@ -73,12 +73,6 @@ static std::optional<ClientArgs> parseArgs(int argc, char **argv) {
 }
 
 void RunGame(GameInfo &game, std::atomic<bool> &running) {
-    std::string line;
-    while (std::getline(std::cin, line)) {
-        if (line == "exit") {
-            break;
-        }
-    }
     running = false;
 }
 
