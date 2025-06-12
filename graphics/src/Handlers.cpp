@@ -377,9 +377,9 @@ void Handlers::EggDeath(GameInfo &info, Response &response) {
 
 void Handlers::TimeUnitSetter(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
-    std::string ss;
+    double ss;
     stream >> ss;
-    info._timeUnit.modifie([ss](std::string &s) { s = ss; });
+    info._timeUnit = ss;
 }
 
 void Handlers::ServerMessage(GameInfo &info, Response &response) {
@@ -394,6 +394,7 @@ void Handlers::EndGame(GameInfo &info, Response &response) {
     std::string ss;
     stream >> ss;
     info._endGameString.modifie([ss](std::string &s) { s = ss; });
+    info._running = false;
 }
 
 void Handlers::UnknowCommand(GameInfo &info, Response &response) {
