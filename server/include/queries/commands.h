@@ -56,16 +56,27 @@ static const command_t AI_COMMAND_TAB[] = {
     {"Incantation", incantate, 300},
 };
 
+bool map_size(server_t *, size_t, char const *);
+bool tile_content(server_t *, size_t, char const *);
+bool all_tile_content(server_t *, size_t, char const *);
+bool team_names(server_t *, size_t, char const *);
+bool player_position(server_t *, size_t, char const *);
+bool player_level(server_t *, size_t, char const *);
+bool player_inventory(server_t *, size_t, char const *);
+
+bool time_unit_get(server_t *, size_t, char const *);
+bool time_unit_set(server_t *, size_t, char const *);
+
 static const command_t GUI_COMMAND_TAB[] = {
-    {"msz", NULL, 0},
-    {"bct", NULL, 0},
-    {"mct", NULL, 0},
-    {"tna", NULL, 0},
-    {"ppo", NULL, 0},
-    {"plv", NULL, 0},
-    {"pin", NULL, 0},
-    {"sgt", NULL, 0},
-    {"sst", NULL, 0},
+    {"msz", map_size, 0},
+    {"bct", tile_content, 0},
+    {"mct", all_tile_content, 0},
+    {"tna", team_names, 0},
+    {"ppo", player_position, 0},
+    {"plv", player_level, 0},
+    {"pin", player_inventory, 0},
+    {"sgt", time_unit_get, 0},
+    {"sst", time_unit_set, 0},
 };
 
 bool send_ko(server_t *, size_t, char const *);

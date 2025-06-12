@@ -6,12 +6,12 @@
 */
 
 #ifndef GAME_INFOS_H
-#define GAME_INFOS_H
+    #define GAME_INFOS_H
 
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
-#include "inventory.h"
+    #include <stdbool.h>
+    #include <stddef.h>
+    #include <stdint.h>
+    #include "inventory.h"
 
 typedef enum direction_e {
     RIGHT = 0,
