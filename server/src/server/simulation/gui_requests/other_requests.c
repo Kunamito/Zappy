@@ -36,7 +36,6 @@ bool time_unit_get(server_t *server, size_t index, char const *command)
 
 bool time_unit_set(server_t *server, size_t index, char const *command)
 {
-    (void) command;
     char buffer[128] = {0};
     double t = 0;
 

@@ -27,7 +27,6 @@ bool map_size(server_t *server, size_t index, char const *command)
 bool tile_content(server_t *server, size_t index, char const *command)
 {
     char buffer[1000] = {0};
-    char *curr_buffer = buffer;
     unsigned long X, Y;
     sscanf(command, "%lu %lu\n", &X, &Y);
 

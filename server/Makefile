@@ -44,7 +44,10 @@ SRC	=	$(addprefix src/,\
 						incantation.c	\
 						start_incantation.c	\
 					)	\
-					$(addprefix gui/,\
+					$(addprefix gui_requests/,\
+						map_requests.c	\
+						other_requests.c	\
+						player_requests.c	\
 					)	\
 				)	\
 				client_handling.c	\
