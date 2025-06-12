@@ -8,9 +8,9 @@
 #ifndef MAP_H
     #define MAP_H
 
-#include <stddef.h>
-#include "game_infos.h"
-#include "inventory.h"
+    #include <stddef.h>
+    #include "game_infos.h"
+    #include "inventory.h"
 
 typedef pos_t map_size_t;
 
