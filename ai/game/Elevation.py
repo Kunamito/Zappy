@@ -18,18 +18,42 @@ class Resource(Enum):
     THYSTAME = "thystame"
 
 class ElevationInfo():
-    def __init__(self, elevation : int, nbPlayer : int, linemate : int, deraumere : int, sibur : int, mendiane : int, phiras : int, thystame : int):
-        self.elevation = elevation
-        self.nbPlayer = nbPlayer
-        self.linemate = linemate
-        self.deraumere = deraumere
-        self.sibur = sibur
-        self.mendiane = mendiane
-        self.phiras = phiras
-        self.thystame = thystame
+    def __init__(
+        self, elevation : int,
+        nbPlayer : int,
+        linemate : int,
+        deraumere : int,
+        sibur : int,
+        mendiane : int,
+        phiras : int,
+        thystame : int
+    ) -> None:
+        self._elevation = elevation
+        self._nbPlayer = nbPlayer
+        self._linemate = linemate
+        self._deraumere = deraumere
+        self._sibur = sibur
+        self._mendiane = mendiane
+        self._phiras = phiras
+        self._thystame = thystame
+
+    @property
+    def elevation(self) -> int:
+        return self._elevation
+
+    @property
+    def nbPlayer(self) -> int:
+        return self._nbPlayer
 
     def getInfo(self) -> dict[Resource, int]:
-        return {Resource.LINEMATE : self.linemate, Resource.DERAUMERE : self.deraumere, Resource.SIBUR : self.sibur, Resource.MENDIANE : self.mendiane, Resource.PHIRAS : self.phiras, Resource.THYSTAME : self.thystame}
+        return {
+            Resource.LINEMATE: self._linemate,
+            Resource.DERAUMERE: self._deraumere,
+            Resource.SIBUR: self._sibur,
+            Resource.MENDIANE: self._mendiane,
+            Resource.PHIRAS: self._phiras,
+            Resource.THYSTAME: self._thystame
+        }
 
 ELEVATION_TABLE : list[ElevationInfo] = [
     ElevationInfo(2, 1, 1, 0, 0, 0, 0, 0),

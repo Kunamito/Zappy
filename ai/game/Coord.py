@@ -6,20 +6,34 @@
 ##
 
 class Coord():
-    def __init__(self, x : int = 0, y : int = 0):
-        self.x = 0
-        self.y = 0
+    def __init__(self, x: int = 0, y: int = 0) -> None:
+        self._x = x
+        self._y = y
 
-    def __add__(self, other):
-        self.x + other.x
-        self.y + other.y
+    @property
+    def x(self) -> int:
+        return self._x
 
-    def __mod__(self, other):
-        self.x % other.x
-        self.y % other.y
+    @x.setter
+    def x(self, value: int) -> None:
+        self._x = value
 
-    def __eq__(self, other):
-        return self.x == other.x and self.y == other.y
+    @property
+    def y(self) -> int:
+        return self._y
 
-    def __hash__(self):
-        return hash((self.x, self.y))
+    @y.setter
+    def y(self, value: int) -> None:
+        self._y = value
+
+    def __add__(self, other: "Coord") -> "Coord":
+        return Coord(self._x + other._x, self._y + other._y)
+
+    def __mod__(self, other: "Coord") -> "Coord":
+        return Coord(self._x % other._x, self._y % other._y)
+
+    def __eq__(self, other: object) -> bool:
+        return self._x == other._x and self._y == other._y
+
+    def __hash__(self) -> int:
+        return hash((self._x, self._y))

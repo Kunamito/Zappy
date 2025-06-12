@@ -10,11 +10,15 @@ import logging
 from network.NetworkManager import NetworkManager, NetworkError, ServerDisconnectedError
 from enum import Enum
 import random
+import joblib
 
-from AI import AI
+from interfaces.IAI import IAI
+from AIInit import AIInit
 from game.Elevation import ELEVATION_TABLE, Resource
 from game.Map import Map
 from game.Coord import Coord
+from network.Protocol import PROTOCOL_TABLE
+from game.Direction import Direction
 
 class AIState(Enum):
     SEARCH_FOOD = 0
@@ -22,52 +26,122 @@ class AIState(Enum):
     ELEVATION = 2
     INACTIVE = 3
 
-class Direction(Enum):
-    UP = (0, -1)
-    RIGHT = (1, 0)
-    DOWN = (0, 1)
-    LEFT = (-1, 0)
-
-class AIBase(AI):
-    def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None):
+class AIBase(AIInit, IAI):
+    def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None) -> None:
         super().__init__(network, teamName, logger)
-        self.currentState = AIState.INACTIVE
-        self.level : int = 1
-        self.inventory : dict[Resource, int] = {}
-        self.position : Coord = Coord()
-        self.direction : Direction = random.choice(list(Direction))
-        self.map : Map = Map(self.mapSize.x, self.mapSize.y)
-        self.connectNbr : int = -1
+
+        self._currentState = AIState.SEARCH_FOOD
+        self._previousState = None
+        
+        self._level: int = 1
+        self._inventory: dict[Resource, int] = {}
+        
+        self._position: Coord = Coord()
+        self._direction: Direction = random.choice(list(Direction))
+        self._map: Map = None
+
+        self._connectNbr: int = None
+
         self.run()
 
-    def handleRequest(self):
-        while (self.respondQueue.empty() != True):
+    @property
+    def currentState(self) -> AIState:
+        return self._currentState
+
+    @currentState.setter
+    def currentState(self, value: AIState) -> None:
+        self._currentState = value
+    
+    @property
+    def previousState(self) -> AIState:
+        return self._previousState
+
+    @previousState.setter
+    def previousState(self, value: AIState) -> None:
+        self._previousState = value
+
+    @property
+    def inventory(self) -> dict:
+        return self._inventory
+
+    @inventory.setter
+    def inventory(self, value: dict) -> None:
+        self._inventory = value
+
+    @property
+    def level(self) -> int:
+        return self._level
+
+    @level.setter
+    def level(self, value: int) -> None:
+        self._level = value
+
+    @property
+    def position(self) -> Coord:
+        return self._position
+
+    @position.setter
+    def position(self, value: Coord) -> None:
+        self._position = value
+
+    @property
+    def direction(self) -> Direction:
+        return self._direction
+
+    @direction.setter
+    def direction(self, value: Direction) -> None:
+        self._direction = value
+
+    @property
+    def map(self) -> Map:
+        return self._map
+
+    @map.setter
+    def map(self, value: Map) -> None:
+        self._map = value
+
+    @property
+    def connectNbr(self) -> int:
+        return self._connectNbr
+
+    @connectNbr.setter
+    def connectNbr(self, value: int) -> None:
+        self._connectNbr = value
+
+    def __handleRequest(self) -> None:
+        while (not self.respondQueue.empty()):
             response : str = self.respondQueue.get()
             if response.startswith("message"):
                 continue
             if response.startswith("dead"):
-                continue
+                self.stopProcess = True
+                return
 
             request : str = self.requestQueue.get()
 
             for command in PROTOCOL_TABLE:
                 if (request.split()[0] == command.name):
                     command.action(response)
+            if self._previousState is not None:
+                self._currentState = self._previousState
+                self._previousState = None
 
-        if self.currentState == AIState.SEARCH_FOOD:
+    def __handleState(self) -> None:
+        if self._currentState == AIState.SEARCH_FOOD:
             self.__handleSearchFood()
-        elif self.currentState == AIState.SEARCH_STONES:
+        elif self._currentState == AIState.SEARCH_STONES:
             self.__handleSearchStones()
-        elif self.currentState == AIState.ELEVATION:
+        elif self._currentState == AIState.ELEVATION:
             self.__handleElevation()
-        elif self.currentState == AIState.INACTIVE:
+        elif self._currentState == AIState.INACTIVE:
             pass
 
-    def start(self):
+    def _start(self) -> None:
         try:
-            while (True):
-                self.handleRequest()
-                return
+            self._map = Map(self.mapSize.x,self.mapSize.y)
+            while (not self.stopProcess):
+                self.__handleRequest()
+                self.__handleState()
         except ServerDisconnectedError:
             print("Server close connection.")
         except NetworkError as e:
@@ -75,127 +149,51 @@ class AIBase(AI):
         except Exception as e:
             print("Error occurred:", e)
 
-    def __handleSearchFood(self):
-        pass
+    def __getVisionCoord(self) -> list[Coord]:
+        vision : list[Coord] = []
+        dx, dy = self._direction.value
+        for unit in range(self._level + 1):
+            for side in range(-unit, unit + 1):
+                pos : Coord = Coord()
+                if (self._direction == Direction.UP or self._direction == Direction.DOWN):
+                    pos.x = (self._position.x + side) % self.mapSize.x
+                    pos.y = (self._position.y + unit * dy) % self.map.height
+                else:
+                    pos.x = (self._position.x + unit * dx) % self.map.width
+                    pos.y = (self._position.y + side) % self.mapSize.y
+                vision.append(pos)
+        return vision
 
-    def __handleSearchStones(self):
-        pass
+    def __handleSearchFood(self) -> None:
+        #Chercher la nourritures la plus proche en fonction de l'indice de confiance et de la position des joueurs
+        self._previousState = self._currentState
+        self._currentState = AIState.INACTIVE
+        self.network.addToSendQueue("Forward")
+        self._sendCommand()
 
-    def __handleElevation(self):
-        pass
+    def __handleSearchStones(self) -> None:
+        #Checher les pierres requises les plus proches en fonction de l'indice de confiance et de la position des joueurs
+        self._previousState = self._currentState
+        self._currentState = AIState.INACTIVE
+        self.network.addToSendQueue("Forward")
+        self._sendCommand()
+
+    def __handleElevation(self) -> None:
+        #BroadCast des message au autre IA  pour venir à sa position en boucle jusqu'à qu'il y ai les bonnes conditions (bon nombre de personne)
+        self._previousState = self._currentState
+        self._currentState = AIState.INACTIVE
+        self.network.addToSendQueue("Forward")
+        self._sendCommand()
 
     def __checkElevation(self) -> bool:
         for index, elevation in enumerate(ELEVATION_TABLE):
             elevInfo : dict[Resource, int] = elevation.getInfo()
-            if (elevation.elevation == self.level + 1):
+            if (elevation.elevation == self._level + 1):
                 for stone, quantity in elevInfo.items():
                     if (quantity <= 0):
                         continue
-                    if (stone not in self.inventory or self.inventory[stone] < quantity):
+                    if (stone not in self._inventory or self._inventory[stone] < quantity):
                         return False
             if (len(ELEVATION_TABLE) == index - 1):
                 return False
         return True
-
-    def updateInventory(self, respond : str):
-        stones : list[str] = respond[1:-1].split(", ")
-        for elem in stones:
-            items : list[str] = elem.split(" ")
-            self.inventory[items[0]] += int(items[1])
-
-    def __getVisionCoord(self) -> list[Coord]:
-        vision : list[Coord] = []
-
-        for unit in range(self.level + 1):
-            for side in range(-unit, unit + 1):
-                pos : Coord = (0, 0)
-                if (self.direction == Direction.UP or self.direction == Direction.DOWN):
-                    pos.x = (self.position.x + side) % self.mapSize.x
-                    pos.y = (self.position.y + unit * self.direction) % self.mapSize.y
-                else:
-                    pos.x = (self.position.x + unit * self.direction) % self.mapSize.x
-                    pos.y = (self.position.y + side) % self.mapSize.y
-                vision.append(pos)
-        return vision
-
-    def updateTiles(self, respond : str):
-        elements : list[str] = respond[1:-1].split(",")
-        vision : list[Coord] = self.__getVisionCoord()
-
-        for pos, tile in zip(vision, elements):
-            resources : dict[Resource, int] = {}
-            for item in tile.strip().split():
-                resources[Resource(item)] += 1
-            self.map.updateTiles(pos, resources)
-
-    def moveForward(self, respond : str):
-        if (self.direction == Direction.UP or self.direction == Direction.DOWN):
-            self.position.y = (self.position.y + self.direction.y) % self.mapSize.y
-        else:
-            self.position.x = (self.position.x + self.direction.x) % self.mapSize.x
-
-    def turnRight(self, respond : str):
-        directions : list[Direction] = list(Direction)
-        for index, dir in enumerate(directions, 1):
-            if (dir == self.direction):
-                self.direction = directions[((index + 1) % len(directions)) - 1]
-
-    def turnLeft(self, respond : str):
-        directions : list[Direction] = list(Direction)
-        for index, dir in enumerate(directions, 1):
-            if (dir == self.direction):
-                self.direction = directions[((index - 1) % len(directions)) - 1]
-
-    def broadcast(self, respond : str):
-        pass
-
-    def getConnectNbr(self, respond : str):
-        self.connectNbr = int(respond)
-
-    def fork(self, respond : str):
-        pass
-
-    def ejectPlayer(self, respond : str):
-        if respond == "ko":
-            return
-        pass
-
-    def takeObject(self, respond : str):
-        if respond == "ko":
-            return
-        object : Resource = Resource(respond.split()[1])
-        self.inventory[object] += 1
-
-    def setObjectDown(self, respond : str):
-        if respond == "ko":
-            return
-        object : Resource = Resource(respond.split()[1])
-        self.inventory[object] -= 1
-
-    def makeIncantation(self, respond : str):
-        if respond == "ko":
-            return
-        self.level += 1
-
-class ProtocolCommand():
-    def __init__(self, name : str, action):
-        self.name = name
-        self.action = action
-
-PROTOCOL_TABLE = [
-    ProtocolCommand("Forward", AIBase.moveForward),
-    ProtocolCommand("Right", AIBase.turnRight),
-    ProtocolCommand("Left", AIBase.turnLeft),
-
-    ProtocolCommand("Look", AIBase.updateTiles),
-    ProtocolCommand("Inventory", AIBase.updateInventory),
-    ProtocolCommand("Broadcast", AIBase.broadcast),
-
-    ProtocolCommand("Connect_nbr", AIBase.getConnectNbr),
-    ProtocolCommand("Fork", AIBase.fork),
-    ProtocolCommand("Eject", AIBase.ejectPlayer),
-
-    ProtocolCommand("Take", AIBase.takeObject),
-    ProtocolCommand("Set", AIBase.setObjectDown),
-    ProtocolCommand("Incantation", AIBase.makeIncantation)
-]
