@@ -36,4 +36,5 @@ class Cclient {
     int _sock_fd_;
     struct sockaddr_in _socket_;
     struct pollfd _servpoll_;
+    static const int _pollTimeout = 5;
 };

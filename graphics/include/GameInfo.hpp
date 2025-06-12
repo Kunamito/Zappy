@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <map>
 #include <optional>
 #include <sstream>
@@ -202,7 +203,7 @@ class GameInfo {
     MutexWrapper<EventsManager> _events;
     MutexWrapper<CircularBuffer> _broadcasts;
     MutexWrapper<CircularBuffer> _serverMessages;
-    MutexWrapper<std::string> _timeUnit;
+    std::atomic<double> _timeUnit;
     MutexWrapper<std::string> _endGameString;
     std::atomic<bool> _running;
 };

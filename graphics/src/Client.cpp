@@ -68,7 +68,7 @@ std::optional<std::vector<Response>> Cclient::processBroacasts() {
 }
 
 void Cclient::catchBroadcasts() {
-    int r = poll(&this->_servpoll_, 1, 5);
+    int r = poll(&this->_servpoll_, 1, _pollTimeout);
 
     if (r == -1) {
         throw ServException("Poll error");
