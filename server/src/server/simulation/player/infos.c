@@ -41,8 +41,10 @@ static void print_ressources(
         if (tile->inventory[i] == 0) {
             continue;
         }
-        *buffer += snprintf(*buffer, 9090 - (*buffer - origin),
-            " %s%ld", RESSOURCES_NAMES[i], tile->inventory[i]);
+        for (size_t i = 0; i < tile->inventory[i]; i++) {
+            *buffer += snprintf(*buffer, 9090 - (*buffer - origin),
+                " %s", RESSOURCES_NAMES[i]);
+        }
     }
 }
 
