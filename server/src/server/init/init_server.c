@@ -59,7 +59,6 @@ static bool init_teams(server_t *server, arguments_t const *args)
         perror("init_vector_length");
         return false;
     }
-
     for (size_t i = 0; i < vector_size(args->name_vector); i++) {
         if (!init_team(server, args, i)) {
             return false;

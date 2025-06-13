@@ -41,12 +41,15 @@ static void print_ressources(
         if (tile->inventory[i] == 0) {
             continue;
         }
-        *buffer += snprintf(*buffer, 9090 - (*buffer - origin),
-            " %s%ld", RESSOURCES_NAMES[i], tile->inventory[i]);
+        for (size_t i = 0; i < tile->inventory[i]; i++) {
+            *buffer += snprintf(*buffer, 9090 - (*buffer - origin),
+                " %s", RESSOURCES_NAMES[i]);
+        }
     }
 }
 
-static void print_tile(char **buffer, server_t *server, pos_t const *pos, char *origin)
+static void print_tile(char **buffer,
+    server_t *server, pos_t const *pos, char *origin)
 {
     if (*buffer - origin != 0) {
         *buffer += snprintf(*buffer, 9090 - (*buffer - origin), ",");
@@ -76,8 +79,8 @@ static void look_map(look_infos_t *infos, char **buffer, char *origin)
     for (size_t i = 0; i <= infos->server->client_infos[infos->index]
         .game_info->level; i++) {
         infos->depth = i;
-        infos->current_pos->x = infos->server->
-            client_infos[infos->index].game_info->pos.x + ((infos->dir->x * i));
+        infos->current_pos->x = infos->server->client_infos[infos->index].
+            game_info->pos.x + ((infos->dir->x * i));
         infos->current_pos->y = infos->server->client_infos
             [infos->index].game_info->pos.y + ((infos->dir->y * i));
         print_side(infos, 1, buffer, origin);
@@ -92,12 +95,14 @@ bool look(server_t *server, size_t index, char const *)
     look_infos_t infos = {
         .current_pos = &pos,
         .depth = 0,
-        .dir = &MOVEMENT_TAB[server->client_infos[index].game_info->direction],
+        .dir = &MOVEMENT_TAB
+            [server->client_infos[index].game_info->direction],
         .server = server,
         .index = index,
     };
     char origin[9092] = {0};
     char *buffer = origin;
+
     look_map(&infos, &buffer, origin);
     origin[0] = '[';
     snprintf(buffer, (buffer - origin), "]\n");

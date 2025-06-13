@@ -8,7 +8,7 @@
 #ifndef RESSOURCE_NAMES_H
     #define RESSOURCE_NAMES_H
 
-#include "inventory.h"
+    #include "inventory.h"
 
 static const char *RESSOURCES_NAMES[] = {
     [FOOD] = "food",

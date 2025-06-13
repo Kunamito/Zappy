@@ -59,7 +59,7 @@ bool check_ingredients(tile_infos_t *tile, size_t level)
 }
 
 static client_infos_t **get_incantation_clients(
-    server_t const *server,size_t index)
+    server_t const *server, size_t index)
 {
     pos_t const *pos = &server->client_infos[index].game_info->pos;
 
@@ -76,7 +76,8 @@ static bool send_incantation_ok(client_infos_t *client)
     return send_string(&client->to_send, "Elevation underway\n");
 }
 
-static bool update_clients(server_t *server, size_t index, client_infos_t **player_vector)
+static bool update_clients(server_t *server,
+    size_t index, client_infos_t **player_vector)
 {
     for (size_t i = 0; i < vector_size(player_vector); i++) {
         player_vector[i]->game_info->evo_id = server->evolution_counter;

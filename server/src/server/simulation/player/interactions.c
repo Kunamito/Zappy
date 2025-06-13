@@ -77,7 +77,8 @@ bool eject_players(server_t *server, size_t index, char const *)
     return counter == 0 ? send_ko(server, index, "") : send_ok(server, index);
 }
 
-static bool take_ressource(server_t *server, size_t index, ressource_t ressource)
+static bool take_ressource(server_t *server,
+    size_t index, ressource_t ressource)
 {
     pos_t *pos = &server->client_infos[index].game_info->pos;
 
@@ -115,14 +116,14 @@ static bool drop_ressource(server_t *server,
     return true;
 }
 
-bool set_object(server_t *server, size_t index, char const * args)
+bool set_object(server_t *server, size_t index, char const *args)
 {
     while (*args == ' ')
         args++;
     for (size_t i = 0; i < NB_RESSOURCE; i++) {
         if (strcmp(args, RESSOURCES_NAMES[i]) == 0) {
             return drop_ressource(server, index, i) ?
-            send_ok(server, index) : send_ko(server, index, "");;
+            send_ok(server, index) : send_ko(server, index, "");
         }
     }
     return send_ko(server, index, "");

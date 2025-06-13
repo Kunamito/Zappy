@@ -8,8 +8,8 @@
 #ifndef DIRECTION_NAMES_H
     #define DIRECTION_NAMES_H
 
+    #include "game_infos.h"
 
-#include "game_infos.h"
 static const char *DIRECTION_NAMES[] = {
     [LEFT] = "LEFT",
     [DOWN] = "DOWN",
