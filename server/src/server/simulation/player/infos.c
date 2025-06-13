@@ -77,7 +77,7 @@ void print_side(look_infos_t *look_infos, int way, char **buffer, char *origin)
 static void look_map(look_infos_t *infos, char **buffer, char *origin)
 {
     for (size_t i = 0; i <= infos->server->client_infos[infos->index]
-        .game_info->level; i++) {
+        .game_info->level + 1; i++) {
         infos->depth = i;
         infos->current_pos->x = infos->server->client_infos[infos->index].
             game_info->pos.x + ((infos->dir->x * i));
