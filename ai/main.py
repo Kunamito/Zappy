@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 ##
 ## EPITECH PROJECT, 2025
 ## B-YEP-400-PAR-4-1-zappy-abel.daverio

@@ -5,17 +5,7 @@
 ## Elevation
 ##
 
-from enum import Enum
-
-class Resource(Enum):
-    PLAYER = "player"
-    FOOD = "food"
-    LINEMATE = "linemate"
-    DERAUMERE = "deraumere"
-    SIBUR = "sibur"
-    MENDIANE = "mendiane"
-    PHIRAS = "phiras"
-    THYSTAME = "thystame"
+from game.Resource import Resource
 
 class ElevationInfo():
     def __init__(

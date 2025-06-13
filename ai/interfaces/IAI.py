@@ -8,7 +8,7 @@
 
 from abc import ABC, abstractmethod
 from game.Elevation import Resource
-from game.Coord import Coord
+from utils.Coord import Coord
 from game.Map import Map
 from game.Direction import Direction
 

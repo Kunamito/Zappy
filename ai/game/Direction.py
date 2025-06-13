@@ -6,9 +6,10 @@
 ##
 
 from enum import Enum
+from utils.Coord import Coord
 
 class Direction(Enum):
-    UP = (0, -1)
-    RIGHT = (1, 0)
-    DOWN = (0, 1)
-    LEFT = (-1, 0)
+    UP = Coord(0, -1)
+    RIGHT = Coord(1, 0)
+    DOWN = Coord(0, 1)
+    LEFT = Coord(-1, 0)

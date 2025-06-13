@@ -5,9 +5,11 @@
 ## handleResponse
 ##
 
+from collections import defaultdict
+
 from game.Direction import Direction
 from game.Elevation import Resource
-from game.Coord import Coord
+from utils.Coord import Coord
 from interfaces.IAI import IAI
 
 class AIResponseHandler():
@@ -16,20 +18,20 @@ class AIResponseHandler():
         stones : list[str] = respond[1:-1].split(", ")
         for elem in stones:
             items : list[str] = elem.split(" ")
-            ai.inventory[items[0]] += int(items[1])
+            ai.inventory[Resource(items[0])] += int(items[1])
 
     @staticmethod
     def __getVisionCoord(ai : IAI) -> list[Coord]:
         vision : list[Coord] = []
-        dx, dy = ai.direction.value
+        dirCoord : Coord = ai.direction.value
         for unit in range(ai.level + 1):
             for side in range(-unit, unit + 1):
                 pos : Coord = Coord()
                 if (ai.direction == Direction.UP or ai.direction == Direction.DOWN):
                     pos.x = (ai.position.x + side) % ai.mapSize.x
-                    pos.y = (ai.position.y + unit * dy) % ai.mapSize.y
+                    pos.y = (ai.position.y + unit * dirCoord.y) % ai.mapSize.y
                 else:
-                    pos.x = (ai.position.x + unit * dx) % ai.mapSize.x
+                    pos.x = (ai.position.x + unit * dirCoord.x) % ai.mapSize.x
                     pos.y = (ai.position.y + side) % ai.mapSize.y
                 vision.append(pos)
         return vision
@@ -37,19 +39,20 @@ class AIResponseHandler():
     @staticmethod
     def updateTiles(ai : IAI, respond : str) -> None:
         elements : list[str] = respond[1:-1].split(",")
-        vision : list[Coord] = AIResponseHandler.__getVisionCoord()
+        vision : list[Coord] = AIResponseHandler.__getVisionCoord(ai)
         for pos, tile in zip(vision, elements):
-            resources : dict[Resource, int] = {}
+            resources : dict[Resource, int] = defaultdict(int)
             for item in tile.strip().split():
                 resources[Resource(item)] += 1
             ai.map.updateTiles(pos, resources)
 
     @staticmethod
     def moveForward(ai : IAI, respond : str) -> None:
+        dirCoord : Coord = ai.direction.value
         if (ai.direction == Direction.UP or ai.direction == Direction.DOWN):
-            ai.position.y = (ai.position.y + ai.direction.y) % ai.mapSize.y
+            ai.position.y = (ai.position.y + dirCoord.y) % ai.mapSize.y
         else:
-            ai.position.x = (ai.position.x + ai.direction.x) % ai.mapSize.x
+            ai.position.x = (ai.position.x + dirCoord.x) % ai.mapSize.x
 
     @staticmethod
     def turnRight(ai : IAI, respond : str) -> None:

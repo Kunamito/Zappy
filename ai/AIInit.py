@@ -9,7 +9,7 @@ import logging
 import threading
 from queue import Queue
 
-from game.Coord import Coord
+from utils.Coord import Coord
 from network.NetworkManager import NetworkManager, NetworkError, ServerDisconnectedError
 
 class AIInit:

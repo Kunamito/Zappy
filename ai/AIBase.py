@@ -10,13 +10,13 @@ import logging
 from network.NetworkManager import NetworkManager, NetworkError, ServerDisconnectedError
 from enum import Enum
 import random
-import joblib
+from collections import defaultdict
 
 from interfaces.IAI import IAI
 from AIInit import AIInit
 from game.Elevation import ELEVATION_TABLE, Resource
 from game.Map import Map
-from game.Coord import Coord
+from utils.Coord import Coord
 from network.Protocol import PROTOCOL_TABLE
 from game.Direction import Direction
 
@@ -34,8 +34,8 @@ class AIBase(AIInit, IAI):
         self._previousState = None
         
         self._level: int = 1
-        self._inventory: dict[Resource, int] = {}
-        
+        self._inventory: dict[Resource, int] = defaultdict(int)
+
         self._position: Coord = Coord()
         self._direction: Direction = random.choice(list(Direction))
         self._map: Map = None
@@ -115,13 +115,15 @@ class AIBase(AIInit, IAI):
                 continue
             if response.startswith("dead"):
                 self.stopProcess = True
+                self.currentState = AIState.INACTIVE
                 return
 
             request : str = self.requestQueue.get()
 
-            for command in PROTOCOL_TABLE:
-                if (request.split()[0] == command.name):
-                    command.action(response)
+            for command, action in PROTOCOL_TABLE.items():
+                if (request.split()[0] == command):
+                    self.logger.debug("AI - handle command: %s", command)
+                    action(self, response)
             if self._previousState is not None:
                 self._currentState = self._previousState
                 self._previousState = None
@@ -142,6 +144,7 @@ class AIBase(AIInit, IAI):
             while (not self.stopProcess):
                 self.__handleRequest()
                 self.__handleState()
+                self._sendCommand()
         except ServerDisconnectedError:
             print("Server close connection.")
         except NetworkError as e:
@@ -151,15 +154,15 @@ class AIBase(AIInit, IAI):
 
     def __getVisionCoord(self) -> list[Coord]:
         vision : list[Coord] = []
-        dx, dy = self._direction.value
+        dirCoord = self._direction.value
         for unit in range(self._level + 1):
             for side in range(-unit, unit + 1):
                 pos : Coord = Coord()
                 if (self._direction == Direction.UP or self._direction == Direction.DOWN):
                     pos.x = (self._position.x + side) % self.mapSize.x
-                    pos.y = (self._position.y + unit * dy) % self.map.height
+                    pos.y = (self._position.y + unit * dirCoord.y) % self.map.height
                 else:
-                    pos.x = (self._position.x + unit * dx) % self.map.width
+                    pos.x = (self._position.x + unit * dirCoord.x) % self.map.width
                     pos.y = (self._position.y + side) % self.mapSize.y
                 vision.append(pos)
         return vision
@@ -168,22 +171,19 @@ class AIBase(AIInit, IAI):
         #Chercher la nourritures la plus proche en fonction de l'indice de confiance et de la position des joueurs
         self._previousState = self._currentState
         self._currentState = AIState.INACTIVE
-        self.network.addToSendQueue("Forward")
-        self._sendCommand()
+        self.network.addToSendQueue("Forward\n")
 
     def __handleSearchStones(self) -> None:
         #Checher les pierres requises les plus proches en fonction de l'indice de confiance et de la position des joueurs
         self._previousState = self._currentState
         self._currentState = AIState.INACTIVE
-        self.network.addToSendQueue("Forward")
-        self._sendCommand()
+        self.network.addToSendQueue("Forward\n")
 
     def __handleElevation(self) -> None:
         #BroadCast des message au autre IA  pour venir à sa position en boucle jusqu'à qu'il y ai les bonnes conditions (bon nombre de personne)
         self._previousState = self._currentState
         self._currentState = AIState.INACTIVE
-        self.network.addToSendQueue("Forward")
-        self._sendCommand()
+        self.network.addToSendQueue("Forward\n")
 
     def __checkElevation(self) -> bool:
         for index, elevation in enumerate(ELEVATION_TABLE):

@@ -5,13 +5,20 @@
 ## Map
 ##
 
-from game.Coord import Coord
+from utils.Coord import Coord
 from game.Elevation import Resource
+from collections import defaultdict
 
 class TileInfo():
     def __init__(self, resources : dict[Resource, int] = None, trust : int = None) -> None:
-        self._resources: dict[Resource, int] = resources if resources is not None else {}
+        self._resources: dict[Resource, int] = resources if resources is not None else defaultdict(int)
         self._trust: int = trust if trust is not None else 0
+
+    def __str__(self) -> str:
+        tileStr :str = "Tile:\n"
+        for resource, quantity in self._resources.items():
+            tileStr += "\t {}: {}\n".format(resource.value, quantity)
+        return tileStr
 
     @property
     def resources(self) -> dict[Resource, int]:
@@ -33,7 +40,15 @@ class Map():
     def __init__(self, width : int, height : int) -> None:
         self._width: int = width
         self._height: int = height
-        self._tiles: dict[Coord, TileInfo] = {}
+        self._tiles: dict[Coord, TileInfo] = defaultdict(TileInfo)
+
+    def __str__(self) -> str:
+        mapStr :str = "Map:\n"
+        for y in range(self._height):       
+            for x in range(self._width):
+                mapStr += "- Coord: x:{} y:{} \n\t{}\n".format(x, y, self._tiles[Coord(x, y)])
+            mapStr += "\n"
+        return mapStr
 
     @property
     def width(self) -> int:
