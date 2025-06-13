@@ -15,12 +15,13 @@
 #include "server.h"
 #include "queries/commands.h"
 #include "vector.h"
+#include "getters.h"
 
 bool dup_player(server_t *server, size_t index, char const *)
 {
-    pos_t const *pos = &server->client_infos[index].game_info->pos;
+    pos_t const *pos = &game_infos(server, index)->pos;
     team_infos_t *team = &server->team_infos
-        [server->client_infos[index].team_id];
+        [client_infos(server, index)->team_id];
 
     if ((team->max_clients -
         (team->current_clients + vector_size(team->egg_vector))) > 0) {
@@ -59,8 +60,8 @@ static void remove_team_eggs(pos_t *pos, team_infos_t *team, size_t *counter)
 
 bool eject_players(server_t *server, size_t index, char const *)
 {
-    direction_t dir = server->client_infos[index].game_info->direction;
-    pos_t *pos = &server->client_infos[index].game_info->pos;
+    direction_t dir = game_infos(server, index)->direction;
+    pos_t *pos = &game_infos(server, index)->pos;
     size_t counter = 0;
 
     for (size_t i = 0; i < (vector_size(server->client_infos)); i++) {
@@ -72,7 +73,7 @@ bool eject_players(server_t *server, size_t index, char const *)
         }
     }
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
-        remove_team_eggs(&server->client_infos[index].game_info->pos,
+        remove_team_eggs(&game_infos(server, index)->pos,
             &server->team_infos[i], &counter);
     }
     return counter == 0 ? send_ko(server, index, "") : send_ok(server, index);
@@ -81,13 +82,13 @@ bool eject_players(server_t *server, size_t index, char const *)
 static bool take_ressource(server_t *server,
     size_t index, ressource_t ressource)
 {
-    pos_t *pos = &server->client_infos[index].game_info->pos;
+    pos_t *pos = &game_infos(server, index)->pos;
 
     if (server->map.map[pos->y][pos->x].inventory[ressource] <= 0) {
         return false;
     }
     set_ressource(&server->map, ressource, pos, -1);
-    server->client_infos[index].game_info->inventory[ressource] += 1;
+    game_infos(server, index)->inventory[ressource] += 1;
     return true;
 }
 
@@ -107,13 +108,13 @@ bool take_object(server_t *server, size_t index, char const *args)
 static bool drop_ressource(server_t *server,
     size_t index, ressource_t ressource)
 {
-    pos_t *pos = &server->client_infos[index].game_info->pos;
+    pos_t *pos = &game_infos(server, index)->pos;
 
-    if (server->client_infos[index].game_info->inventory[ressource] <= 0) {
+    if (game_infos(server, index)->inventory[ressource] <= 0) {
         return false;
     }
     server->map.map[pos->y][pos->x].inventory[ressource] += 1;
-    server->client_infos[index].game_info->inventory[ressource] -= 1;
+    game_infos(server, index)->inventory[ressource] -= 1;
     return true;
 }
 

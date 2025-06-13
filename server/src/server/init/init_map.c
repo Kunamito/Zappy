@@ -32,7 +32,7 @@ static void place_ressource(map_t *map, size_t ressource_index)
 
     for (size_t index = 0;
         map->global_map_inventory[ressource_index] <
-        map->size.x * map->size.y * DENSITY_TAB[ressource_index];
+        (map->size.x * map->size.y * DENSITY_TAB[ressource_index]);
         index++) {
         poses.y = (index / map->size.x) % map->size.y;
         poses.x = index % map->size.x;

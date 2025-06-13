@@ -14,6 +14,7 @@
 #include "server.h"
 #include "clock.h"
 #include "vector.h"
+#include "getters.h"
 
 static bool compare_commands(char const *command, char const *symbol)
 {
@@ -30,7 +31,7 @@ static bool execute_command(server_t *server,
 {
     for (size_t i = 0; i < manager->nb_command; i++) {
         if (compare_commands(command, manager->command_tab[i].symbol)) {
-            server->client_infos[index].awaiting_command =
+            client_infos(server, index)->awaiting_command =
                 (awaiting_command_t){
                     .command = (bool (*)(void *, size_t, char const *))
                         manager->command_tab[i].command,
@@ -51,13 +52,13 @@ static bool execute_manager(server_t *server,
     bool r_value = true;
 
     for (size_t i = 0; i < NB_MANAGER; i++) {
-        if (MANAGER_TAB[i].type != server->client_infos[index].type) {
+        if (MANAGER_TAB[i].type != client_infos(server, index)->type) {
             continue;
         }
         if (!execute_command(server, index, command, &MANAGER_TAB[i])) {
             r_value = MANAGER_TAB[i].default_command(server, index, command);
-            free(server->client_infos[index].to_execute->command);
-            ll_pop_front(&server->client_infos[index].to_execute);
+            free(client_infos(server, index)->to_execute->command);
+            ll_pop_front(&client_infos(server, index)->to_execute);
             return r_value;
         } else {
             return true;
@@ -68,18 +69,18 @@ static bool execute_manager(server_t *server,
 
 static bool check_food(server_t *server, size_t index)
 {
-    if (server->client_infos[index].type != PLAYER ||
-        (server->client_infos[index].game_info->die_time > server->now)) {
+    if (client_infos(server, index)->type != PLAYER ||
+        (game_infos(server, index)->die_time > server->now)) {
         return true;
     }
-    if (server->client_infos[index].game_info->inventory[FOOD] > 0) {
-        server->client_infos[index].game_info->inventory[FOOD] -= 1;
-        server->client_infos[index].game_info->die_time +=
+    if (game_infos(server, index)->inventory[FOOD] > 0) {
+        game_infos(server, index)->inventory[FOOD] -= 1;
+        game_infos(server, index)->die_time +=
             (126 * 1000) / server->frequency;
         return true;
-    } else if (!server->client_infos[index].game_info->dead) {
-        send_string(&server->client_infos[index].to_send, "dead\n");
-        server->client_infos[index].game_info->dead = true;
+    } else if (!game_infos(server, index)->dead) {
+        send_string(&client_infos(server, index)->to_send, "dead\n");
+        game_infos(server, index)->dead = true;
         return false;
     }
     return false;
@@ -87,19 +88,19 @@ static bool check_food(server_t *server, size_t index)
 
 static bool check_timer(server_t *server, size_t index)
 {
-    if (server->client_infos[index].awaiting_command.timer < server->now) {
+    if (client_infos(server, index)->awaiting_command.timer < server->now) {
         return false;
     }
-    if (server->client_infos[index].awaiting_command.timer > server->now ||
-        !server->client_infos[index].awaiting_command.command) {
+    if (client_infos(server, index)->awaiting_command.timer > server->now ||
+        !client_infos(server, index)->awaiting_command.command) {
         return true;
     }
-    server->client_infos[index].awaiting_command.command(
-        server, index, server->client_infos[index].awaiting_command.args
+    client_infos(server, index)->awaiting_command.command(
+        server, index, client_infos(server, index)->awaiting_command.args
     );
-    server->client_infos[index].awaiting_command.command = NULL;
-    free(server->client_infos[index].to_execute->command);
-    ll_pop_front(&server->client_infos[index].to_execute);
+    client_infos(server, index)->awaiting_command.command = NULL;
+    free(client_infos(server, index)->to_execute->command);
+    ll_pop_front(&client_infos(server, index)->to_execute);
     return true;
 }
 
@@ -109,9 +110,9 @@ static bool process_infos(server_t *server, size_t index)
         return true;
     }
     if (!check_timer(server, index) &&
-        ll_size(server->client_infos[index].to_execute) > 0) {
+        ll_size(client_infos(server, index)->to_execute) > 0) {
         return execute_manager(server, index,
-            server->client_infos[index].to_execute->command);
+            client_infos(server, index)->to_execute->command);
     }
     return true;
 }

@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "queries/commands.h"
+#include "getters.h"
 
 static bool check_client(client_infos_t const *client,
     pos_t const *pos, size_t level)
@@ -61,14 +62,14 @@ bool check_ingredients(tile_infos_t *tile, size_t level)
 static client_infos_t **get_incantation_clients(
     server_t const *server, size_t index)
 {
-    pos_t const *pos = &server->client_infos[index].game_info->pos;
+    pos_t const *pos = &game_infos(server, index)->pos;
 
     if (!check_ingredients(&server->map.map[pos->y][pos->x],
-        server->client_infos[index].game_info->level)) {
+        game_infos(server, index)->level)) {
         return NULL;
     }
     return get_clients(server, pos,
-        server->client_infos[index].game_info->level);
+        game_infos(server, index)->level);
 }
 
 static bool send_incantation_ok(client_infos_t *client)
@@ -88,7 +89,7 @@ static bool update_clients(server_t *server,
         }
     }
     server->evolution_counter += 1;
-    server->client_infos[index].awaiting_command.command =
+    client_infos(server, index)->awaiting_command.command =
         (bool (*)(void *, size_t, const char *))finish_incantation;
     return true;
 }
@@ -100,7 +101,7 @@ bool incantate(server_t *server, size_t index, char const *)
     bool r_value = true;
 
     if (!player_vector || (vector_size(player_vector) <
-        EVO_TAB[server->client_infos[index].
+        EVO_TAB[client_infos(server, index)->
             game_info->level].infos[PLAYER_REQUIRED])) {
         send_ko(server, index, "");
         free_vector(player_vector, NULL);

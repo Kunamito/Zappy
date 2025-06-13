@@ -13,6 +13,8 @@
 #include "queries/commands.h"
 #include "server.h"
 #include "vector.h"
+#include "getters.h"
+
 
 static double vector_norm(math_vector_t *vector)
 {
@@ -98,14 +100,14 @@ static bool send_to_client(server_t *server,
         return true;
     }
     if (server->client_infos[i].game_info->pos.x ==
-        server->client_infos[index].game_info->pos.x &&
+        game_infos(server, index)->pos.x &&
         server->client_infos[i].game_info->pos.x ==
-        server->client_infos[index].game_info->pos.x) {
+        game_infos(server, index)->pos.x) {
         (void)snprintf(buffer, sizeof(buffer) - 1, "message 0, %s\n", args);
     } else {
         (void)snprintf(buffer, sizeof(buffer) - 1, "message %ld, %s\n",
             get_number(&server->map,
-                &server->client_infos[index].game_info->pos,
+                &game_infos(server, index)->pos,
                 &server->client_infos[i].game_info->pos,
                 server->client_infos[i].game_info->direction
             ) + 1, args);

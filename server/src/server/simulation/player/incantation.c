@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "queries/commands.h"
+#include "getters.h"
 
 static bool send_kos(client_infos_t **player_vector)
 {
@@ -80,15 +81,15 @@ static bool update_clients(client_infos_t **player_vector)
 bool finish_incantation(server_t *server, size_t index, char const *)
 {
     client_infos_t **player_vector = get_incantation_clients(server,
-        server->client_infos[index].game_info->evo_id);
+        game_infos(server, index)->evo_id);
     bool r_value = true;
-    pos_t const *pos = &server->client_infos[index].game_info->pos;
+    pos_t const *pos = &game_infos(server, index)->pos;
 
     if (!player_vector) {
         return false;
     }
     if (!check_ingredients(&server->map.map[pos->y][pos->x],
-        server->client_infos[index].game_info->level)) {
+        game_infos(server, index)->level)) {
         return send_kos(player_vector);
     }
     r_value = update_clients(player_vector);

@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include "linked_lists.h"
 #include "server.h"
+#include "getters.h"
 
 static ssize_t write_node(int fd, command_queue_t *node)
 {
@@ -29,7 +30,7 @@ static ssize_t write_node(int fd, command_queue_t *node)
 static bool write_client_socket(server_t *server, size_t index)
 {
     ssize_t remaining_size = write_node(
-        server->clients[index].fd, server->client_infos[index].to_send);
+        server->clients[index].fd, client_infos(server, index)->to_send);
 
     if (remaining_size == -1) {
         return false;
@@ -37,14 +38,14 @@ static bool write_client_socket(server_t *server, size_t index)
     if (remaining_size > 0) {
         return true;
     }
-    free(server->client_infos[index].to_send->command);
-    ll_pop_front(&server->client_infos[index].to_send);
+    free(client_infos(server, index)->to_send->command);
+    ll_pop_front(&client_infos(server, index)->to_send);
     return true;
 }
 
 bool write_client(server_t *server, size_t index)
 {
-    if (ll_size(server->client_infos[index].to_send) <= 0) {
+    if (ll_size(client_infos(server, index)->to_send) <= 0) {
         return true;
     }
     return write_client_socket(server, index);

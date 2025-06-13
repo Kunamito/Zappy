@@ -13,7 +13,7 @@
 #include "linked_lists.h"
 #include "server.h"
 #include "vector.h"
-
+#include "getters.h"
 
 static bool send_handcheck_infos(server_t *server, size_t index)
 {
@@ -24,14 +24,14 @@ static bool send_handcheck_infos(server_t *server, size_t index)
         return false;
     }
     if (asprintf(&tmp->command, "%s\n%ld %ld\n",
-        server->client_infos[index].id,
+        client_infos(server, index)->id,
         server->map.size.x,
         server->map.size.y
     ) < 0) {
         perror("asprintf");
         return false;
     }
-    ll_push_back(&server->client_infos[index].to_send, tmp);
+    ll_push_back(&client_infos(server, index)->to_send, tmp);
     return true;
 }
 
@@ -49,9 +49,9 @@ static void init_position(server_t *server, size_t index, size_t team_index)
     size_t egg_index = rand() %
         vector_size(server->team_infos[team_index].egg_vector);
 
-    server->client_infos[index].game_info->pos.x =
+    game_infos(server, index)->pos.x =
         server->team_infos[team_index].egg_vector[egg_index].x;
-    server->client_infos[index].game_info->pos.y =
+    game_infos(server, index)->pos.y =
         server->team_infos[team_index].egg_vector[egg_index].y;
     pop_index_vector(server->team_infos[team_index].egg_vector,
         egg_index, NULL);
@@ -59,14 +59,14 @@ static void init_position(server_t *server, size_t index, size_t team_index)
 
 static bool init_player(server_t *server, size_t index, size_t team_index)
 {
-    server->client_infos[index].game_info = calloc(1, sizeof(game_infos_t));
-    if (!server->client_infos[index].game_info) {
+    client_infos(server, index)->game_info = calloc(1, sizeof(game_infos_t));
+    if (!game_infos(server, index)) {
         perror("calloc");
         return false;
     }
-    server->client_infos[index].game_info->level = 0;
-    server->client_infos[index].game_info->die_time = server->now;
-    init_inventory(server->client_infos[index].game_info->inventory);
+    game_infos(server, index)->level = 0;
+    game_infos(server, index)->die_time = server->now;
+    init_inventory(game_infos(server, index)->inventory);
     init_position(server, index, team_index);
     return true;
 }
@@ -74,14 +74,14 @@ static bool init_player(server_t *server, size_t index, size_t team_index)
 bool check_team(server_t *server, size_t index, char const *command)
 {
     if (strcmp(command, "GRAPHIC") == 0) {
-        server->client_infos[index].type = GRAPHICAL;
+        client_infos(server, index)->type = GRAPHICAL;
         return true;
     }
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
         if (strcmp(server->team_infos[i].name, command) == 0 &&
             (vector_size(server->team_infos[i].egg_vector) > 0)) {
-            server->client_infos[index].type = PLAYER;
-            server->client_infos[index].team_id = i;
+            client_infos(server, index)->type = PLAYER;
+            client_infos(server, index)->team_id = i;
             server->team_infos[i].current_clients += 1;
             return init_player(server, index, i) &&
                 send_handcheck_infos(server, index);

@@ -17,7 +17,7 @@
 #include "server.h"
 #include "queries/commands.h"
 #include "vector.h"
-
+#include "getters.h"
 
 static void print_players(char **buffer,
     server_t *server, pos_t const *pos, char *origin)
@@ -41,7 +41,7 @@ static void print_ressources(
         if (tile->inventory[i] == 0) {
             continue;
         }
-        for (size_t i = 0; i < tile->inventory[i]; i++) {
+        for (size_t j = 0; j < tile->inventory[i]; j++) {
             *buffer += snprintf(*buffer, 9090 - (*buffer - origin),
                 " %s", RESSOURCES_NAMES[i]);
         }
@@ -104,7 +104,7 @@ bool look(server_t *server, size_t index, char const *)
         .current_pos = &pos,
         .depth = 0,
         .dir = &MOVEMENT_TAB
-            [server->client_infos[index].game_info->direction],
+            [game_infos(server, index)->direction],
         .server = server,
         .index = index,
     };
@@ -116,7 +116,7 @@ bool look(server_t *server, size_t index, char const *)
     snprintf(buffer, (buffer - origin), "]\n");
     buffer[0] = ']';
     buffer[1] = '\n';
-    return send_string(&server->client_infos[index].to_send, origin);
+    return send_string(&client_infos(server, index)->to_send, origin);
 }
 
 bool send_inventory(server_t *server, size_t index, char const *)
@@ -130,20 +130,20 @@ bool send_inventory(server_t *server, size_t index, char const *)
         }
         curr_len += snprintf(buffer + curr_len, 4095 - curr_len, "%s %ld",
             RESSOURCES_NAMES[i],
-            server->client_infos[index].game_info->inventory[i]
+            game_infos(server, index)->inventory[i]
         );
     }
     snprintf(buffer + curr_len, 4095 - curr_len, "]\n");
-    return send_string(&server->client_infos[index].to_send, buffer);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
 bool send_connection_nb(server_t *server, size_t index, char const *)
 {
     size_t size = vector_size(
-        server->team_infos[server->client_infos[index].team_id].egg_vector
+        server->team_infos[client_infos(server, index)->team_id].egg_vector
     );
     char buffer[128] = {0};
 
     snprintf(buffer, 127, "%ld\n", size);
-    return send_string(&server->client_infos[index].to_send, buffer);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }
