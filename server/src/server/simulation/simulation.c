@@ -124,6 +124,10 @@ bool simulate(server_t *server)
         return false;
     }
     server->now = now;
+    if (server->now > server->map.timer) {
+        place_ressources(&server->map);
+        server->map.timer = (server->now + (1000 * 20)) / server->frequency;
+    }
     for (int i = 0; i < (int)vector_size(server->client_infos); i++) {
         if ((server->client_infos[i].type == PLAYER &&
             server->client_infos[i].game_info->dead &&

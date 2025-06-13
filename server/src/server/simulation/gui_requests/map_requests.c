@@ -30,7 +30,7 @@ bool tile_content(server_t *server, size_t index, char const *command)
     char buffer[1000] = {0};
     size_t x = 0;
     size_t y = 0;
-    size_t *inv = server->map.map[x][y].inventory;
+    size_t const *inv = server->map.map[x][y].inventory;
 
     if (sscanf(command, "%lu %lu\n", &x, &y) == EOF) {
         return send_string(&server->client_infos[index].to_send, "suc\n");

@@ -9,6 +9,7 @@
 #include <string.h>
 #include "game_infos.h"
 #include "inventory.h"
+#include "map.h"
 #include "names/direction.h"
 #include "names/ressource.h"
 #include "server.h"
@@ -85,7 +86,7 @@ static bool take_ressource(server_t *server,
     if (server->map.map[pos->y][pos->x].inventory[ressource] <= 0) {
         return false;
     }
-    server->map.map[pos->y][pos->x].inventory[ressource] -= 1;
+    set_ressource(&server->map, ressource, pos, -1);
     server->client_infos[index].game_info->inventory[ressource] += 1;
     return true;
 }
@@ -97,7 +98,7 @@ bool take_object(server_t *server, size_t index, char const *args)
     for (size_t i = 0; i < NB_RESSOURCE; i++) {
         if (strcmp(args, RESSOURCES_NAMES[i]) == 0) {
             return take_ressource(server, index, i) ?
-            send_ok(server, index) : send_ko(server, index, "");
+                send_ok(server, index) : send_ko(server, index, "");
         }
     }
     return send_ko(server, index, "");
