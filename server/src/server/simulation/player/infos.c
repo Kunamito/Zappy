@@ -64,12 +64,18 @@ void print_side(look_infos_t *look_infos, int way, char **buffer, char *origin)
         .x = look_infos->current_pos->x,
         .y = look_infos->current_pos->y
     };
+    move_infos_t dir = {
+        .x = ((abs(look_infos->dir->x) - 1) * (look_infos->dir->y)) * way,
+        .y = ((abs(look_infos->dir->y) - 1) * (look_infos->dir->x)) * way,
+    };
 
+    printf("dir: %d   %d\n", dir.x, dir.y);
     for (size_t i = 0; i < look_infos->depth; i++) {
-        pos.x = (look_infos->current_pos->x + (look_infos->dir->y *
-            (i + 1) * way)) % look_infos->server->map.size.x;
-        pos.y = (look_infos->current_pos->y + (look_infos->dir->x *
-            (i + 1) * way)) % look_infos->server->map.size.y;
+        pos.x = (look_infos->server->map.size.x + (look_infos->current_pos->x +
+            ((i + 1) * dir.x))) % look_infos->server->map.size.x;
+        pos.y = (look_infos->server->map.size.y + (look_infos->current_pos->y +
+            ((i + 1) * dir.y))) % look_infos->server->map.size.y;
+        printf("pos: %ld   %ld\n", pos.x, pos.y);
         print_tile(buffer, look_infos->server, &pos, origin);
     }
 }
@@ -79,13 +85,15 @@ static void look_map(look_infos_t *infos, char **buffer, char *origin)
     for (size_t i = 0; i <= infos->server->client_infos[infos->index]
         .game_info->level + 1; i++) {
         infos->depth = i;
-        infos->current_pos->x = infos->server->client_infos[infos->index].
-            game_info->pos.x + ((infos->dir->x * i));
-        infos->current_pos->y = infos->server->client_infos
-            [infos->index].game_info->pos.y + ((infos->dir->y * i));
-        print_side(infos, 1, buffer, origin);
+        infos->current_pos->x = (infos->server->map.size.x +
+            (infos->server->client_infos[infos->index].game_info->pos.x +
+                ((infos->dir->x * i)))) % infos->server->map.size.x;
+        infos->current_pos->y = (infos->server->map.size.y +
+            (infos->server->client_infos[infos->index].game_info->pos.y +
+                ((infos->dir->y * i)))) % infos->server->map.size.y;
+        print_side(infos, infos->dir->x != 0 ? 1 : -1, buffer, origin);
         print_tile(buffer, infos->server, infos->current_pos, origin);
-        print_side(infos, -1, buffer, origin);
+        print_side(infos, infos->dir->x != 0 ? -1 : 1, buffer, origin);
     }
 }
 

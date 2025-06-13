@@ -25,7 +25,6 @@ bool turn_right(server_t *server, size_t index, char const *)
 {
     server->client_infos[index].game_info->direction =
         (4 + ((int)server->client_infos[index].game_info->direction - 1)) % 4;
-    printf("%d\n", server->client_infos[index].game_info->direction);
     return send_ok(server, index);
 }
 
@@ -33,6 +32,5 @@ bool turn_left(server_t *server, size_t index, char const *)
 {
     server->client_infos[index].game_info->direction =
         (4 + ((int)server->client_infos[index].game_info->direction + 1)) % 4;
-    printf("%d\n", server->client_infos[index].game_info->direction);
     return send_ok(server, index);
 }

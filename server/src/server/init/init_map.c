@@ -16,7 +16,8 @@
 void set_ressource(map_t *map,
     ressource_t ressource, pos_t const *pos, int change)
 {
-    if ((map->map[pos->y][pos->x].inventory[ressource] + change) > 0) {
+    if (((int)(map->map[pos->y][pos->x].inventory[ressource]) +
+        change) >= 0) {
         map->map[pos->y][pos->x].inventory[ressource] += change;
         map->global_map_inventory[ressource] += change;
     }
