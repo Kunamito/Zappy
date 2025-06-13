@@ -1,4 +1,9 @@
-
+/*
+** EPITECH PROJECT, 2024
+** zappy server
+** File description:
+** game infos
+*/
 
 #ifndef GETTERS_H
     #define GETTERS_H
