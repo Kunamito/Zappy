@@ -98,12 +98,13 @@ class Player {
    public:
     Player() {
     }
-    Player(std::stringstream &stream) {
-        stream >> _id >> _Xpos >> _Ypos;
+    Player(std::stringstream &stream, std::string id) {
+        stream >> _Xpos >> _Ypos;
 
         if (stream.fail() || _Xpos < 0 || _Ypos < 0) {
             throw SerializeException("player pos");
         }
+        _id = id;
         std::string orien;
         stream >> orien;
         if (STR_ORIENT.find(orien) == STR_ORIENT.end()) {

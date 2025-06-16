@@ -61,15 +61,12 @@ void Handlers::TeamName(GameInfo &info, Response &response) {
 }
 
 std::string Handlers::getId(std::stringstream &stream) {
-    if (stream.get() != '#') {
-        return "";
-    }
-    std::string n;
-    stream >> n;
+    std::string id;
+    stream >> id;
     if (stream.fail()) {
         return "";
     }
-    return n;
+    return id;
 }
 
 void Handlers::NewPlayer(GameInfo &info, Response &response) {
@@ -77,14 +74,13 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
         return;
     }
 
-    std::map<std::string, Player> &players = info._players.modifie();
     try {
         std::stringstream stream(response.content);
         std::string n = getId(stream);
         if (n == "") {
             throw SerializeException("player id");
         }
-        Player p(stream);
+        Player p(stream, n);
         info._players.modifie([n, p](std::map<std::string, Player> &players) {
             players.insert({n, p});
         });
@@ -92,7 +88,7 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
         info._events.modifie([n](EventsManager &evts) {
             evts.pushEvent(Events::playerBorn(n));
         });
-        std::cout << "new player" << std::endl;
+        Logger::log(Logger::LogLevel::DEBUG, "New player: " + n);
     } catch (SerializeException &e) {
         Logger::log(Logger::LogLevel::ERR, e.what());
     }

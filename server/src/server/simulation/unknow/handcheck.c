@@ -21,7 +21,7 @@ static bool update_guis(server_t *server, size_t i)
 {
     char buffer[256] = {0};
 
-    snprintf(buffer, 255, "pnw %s %lu %lu %c %lu %s\n",
+    snprintf(buffer, 255, "pnw #%s %lu %lu %c %lu %s\n",
         server->client_infos[i].id, server->client_infos[i].game_info->pos.x,
         server->client_infos[i].game_info->pos.y,
         DIR_NAMES[server->client_infos[i].game_info->direction],
