@@ -12,8 +12,10 @@
     #include <unistd.h>
     #include <uuid/uuid.h>
     #include "arguments.h"
-#include "game_infos.h"
-#include "map.h"
+    #include "game_infos.h"
+    #include "map.h"
+    #include "queries/awaiting_commands.h"
+
     #define BUFFER_SIZE 4096
     #define MAX_QUEUE 100
 
@@ -41,6 +43,7 @@ typedef struct client_infos_s {
     buffer_t buffer_handler;
     ssize_t team_id;
     char id[UUID_STR_LEN];
+    awaiting_command_t awaiting_command;
     command_queue_t *to_send;
     command_queue_t *to_execute;
 }client_infos_t;
@@ -58,6 +61,9 @@ typedef struct server_s {
     struct pollfd *clients;
     client_infos_t *client_infos;
     team_infos_t *team_infos;
+    size_t now;
+    double frequency;
+    size_t evolution_counter;
 }server_t;
 
 bool init_server(server_t *, arguments_t const *);

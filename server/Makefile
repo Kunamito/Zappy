@@ -38,11 +38,22 @@ SRC	=	$(addprefix src/,\
 						handcheck.c	\
 					)	\
 					$(addprefix player/,\
+						infos.c	\
+						moving.c	\
+						interactions.c	\
+						incantation.c	\
+						start_incantation.c	\
+						broadcast.c	\
 					)	\
-					$(addprefix gui/,\
+					$(addprefix gui_requests/,\
+						map_requests.c	\
+						other_requests.c	\
+						player_requests.c	\
 					)	\
 				)	\
 				client_handling.c	\
+				clock.c	\
+				getters.c	\
 				start.c	\
 			)	\
 		)	\
@@ -57,7 +68,7 @@ CFLAGS	+=	-Wall -Wextra
 
 TEST_FLAGS	=	--coverage
 
-LDFLAGS =	-L./lib -lvector -llinked_lists -luuid
+LDFLAGS =	-L./lib -lvector -llinked_lists -luuid -lm
 
 TEST_LIB	=	-lcriterion
 

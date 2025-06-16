@@ -28,6 +28,8 @@ void free_client_infos(client_infos_t *s)
 {
     ll_free(s->to_execute, (void (*)(void *))free_node);
     ll_free(s->to_send, (void (*)(void *))free_node);
+    if (s->game_info)
+        free(s->game_info);
 }
 
 void free_team_infos(team_infos_t *s)
@@ -42,7 +44,7 @@ static void free_map(map_t *map)
 {
     if (!map->map)
         return;
-    for (size_t i = 0; i < map->size.y;i++) {
+    for (size_t i = 0; i < map->size.y; i++) {
         free(map->map[i]);
     }
     free(map->map);
