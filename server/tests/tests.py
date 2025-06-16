@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import logging
+from typing import Self
 import unittest
 import uuid
 
@@ -105,6 +106,15 @@ class TestServer(unittest.TestCase):
         array = look()
         self.assertEqual(len(array), 4)
         self.assertEqual(array[0], "player" + frontTile)
+
+    def test_map_size(self):
+        networkGraphic.addToSendQueue("msz\n")
+        networkGraphic.send()
+        queue = networkGraphic.receive()
+        res = queue.get().split(" ")
+        self.assertEqual(res[0], "msz")
+        self.assertEqual(res[1], "10")
+        self.assertEqual(res[2], "10")
 
 
 if __name__ == "__main__":
