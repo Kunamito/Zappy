@@ -100,9 +100,7 @@ void Cclient::queryServ(Query &query) {
         msg += " ";
         msg += query.query;
     }
-    while (query.code.writeToFd(this->_sock_fd_)) {
-    }
-    while (query.query.writeToFd(this->_sock_fd_)) {
+    while (msg.writeToFd(this->_sock_fd_)) {
     }
 }
 
