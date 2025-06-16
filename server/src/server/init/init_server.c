@@ -59,7 +59,6 @@ static bool init_teams(server_t *server, arguments_t const *args)
         perror("init_vector_length");
         return false;
     }
-
     for (size_t i = 0; i < vector_size(args->name_vector); i++) {
         if (!init_team(server, args, i)) {
             return false;
@@ -101,6 +100,8 @@ static bool listen_server(server_t *server)
 
 bool init_server(server_t *server, const arguments_t *args)
 {
+    server->frequency = args->frequency;
+    server->evolution_counter = 1;
     return (
         init_map(server, args) &&
         init_teams(server, args) &&

@@ -10,7 +10,7 @@
 #include <string.h>
 #include "vector.h"
 
-void *push_index_vector(void *vector, size_t index, void *data)
+void *push_index_vector(void *vector, size_t index, void const *data)
 {
     vector_t *vect = get_vector_struct(vector);
 
