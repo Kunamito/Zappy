@@ -52,6 +52,11 @@ void Core::run(void) {
     this->cam_.start3dMode();
     this->window_.drawGrid(40, 2.0f);
     this->updateObjects();
+    std::optional<std::map<std::string, Player>> players =
+        this->gameInfos_.get().getPlayers();
+    if (players.has_value()) {
+      std::cout << players.value().size() << std::endl;
+    }
     this->cam_.end3dMode();
     this->window_.stopDrawing();
   }
