@@ -5,6 +5,7 @@
 #include <functional>
 #include <mutex>
 #include <optional>
+
 template <typename T>
 class MutexWrapper {
    public:

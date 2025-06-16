@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <raylib.h>
 #include <string>
+#include <iostream>
 
 class Window {
 public:
@@ -22,9 +23,9 @@ public:
   void startDrawing(void) { BeginDrawing(); }
   void stopDrawing(void) { EndDrawing(); }
   void clear(Color color) { ClearBackground(color); }
+  void drawGrid(int slices, float spacing) {DrawGrid(slices, spacing); }
 
-
-protected:
+private:
   size_t width_;
   size_t height_;
   size_t framerate_;

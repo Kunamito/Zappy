@@ -8,8 +8,8 @@
 #ifndef CAM_HPP_
 #define CAM_HPP_
 
-#include <raylib.h>
 #include "utils/Vector.hpp"
+#include <raylib.h>
 
 class Cam {
 public:
@@ -17,7 +17,11 @@ public:
       Math::Vector3D target = 0);
   ~Cam();
 
-  void update(void) { UpdateCamera(&cam, this->mode_); };
+  void update(void) {
+    UpdateCamera(&cam, this->mode_);
+    this->pos_ = Math::Vector3D(this->cam.position.x, this->cam.position.y,
+                                this->cam.position.z);
+  };
   void start3dMode(void) { BeginMode3D(this->cam); };
   void end3dMode(void) { EndMode3D(); };
 

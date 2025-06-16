@@ -6,6 +6,8 @@
 
 #include "Client.hpp"
 #include "CustomError.hpp"
+#include "graphical/Core.hpp"
+#include "utils/Vector.hpp"
 void CallServ(ClientArgs args, GameInfo &game, std::atomic<bool> &running) {
     try {
         Client client(args);
@@ -73,6 +75,9 @@ static std::optional<ClientArgs> parseArgs(int argc, char **argv) {
 }
 
 void RunGame(GameInfo &game, std::atomic<bool> &running) {
+    Core core(800, 600, Math::Vector3D(6), 120, game);
+
+    core.run();
     running = false;
 }
 
