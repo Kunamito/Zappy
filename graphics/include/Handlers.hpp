@@ -1,6 +1,7 @@
 #pragma once
 #include <functional>
 #include <sstream>
+#include <string>
 
 #include "GameInfo.hpp"
 
@@ -32,7 +33,7 @@ class Handlers {
     static void UnknowCommand(GameInfo &info, Response &response);
     static void CommandParameter(GameInfo &info, Response &response);
 
-    static int getId(std::stringstream &stream);
+    static std::string getId(std::stringstream &stream);
     static inline const std::map<std::string,
                                  std::function<void(GameInfo &, Response &)>>
         MAP = {
