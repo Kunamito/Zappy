@@ -10,6 +10,7 @@
 
 #include <chrono>
 #include <functional>
+#include <optional>
 
 #include "graphical/ARayLibObject.hpp"
 #include "raylib.h"
@@ -17,8 +18,8 @@
 class RayLibModel : public ARayLibObject {
 public:
   RayLibModel(Math::Vector3D pos, std::reference_wrapper<Model> model,
-              std::reference_wrapper<std::vector<ModelAnimation>> animations,
-              double framerate = 6, Math::Vector3D rotation = 0,
+              std::optional<std::reference_wrapper<std::vector<ModelAnimation>>> animations,
+              double framerate = 10, Math::Vector3D rotation = 0,
               Math::Vector3D size = 1);
   ~RayLibModel() = default;
 
@@ -26,7 +27,7 @@ public:
   void draw(void) override;
 
   std::reference_wrapper<Model> model_;
-  std::reference_wrapper<std::vector<ModelAnimation>> animations_;
+  std::optional<std::reference_wrapper<std::vector<ModelAnimation>>> animations_;
 
 protected:
   int nbAnims_;
