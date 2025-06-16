@@ -75,9 +75,11 @@ static std::optional<ClientArgs> parseArgs(int argc, char **argv) {
 }
 
 void RunGame(GameInfo &game, std::atomic<bool> &running) {
-    Core core(800, 600, Math::Vector3D(6), 120, game);
+    // Core core(800, 600, Math::Vector3D(6), 120, game);
 
-    core.run();
+    // core.run();
+    while (running) {
+    }
     running = false;
 }
 

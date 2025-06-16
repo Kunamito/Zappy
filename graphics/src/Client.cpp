@@ -7,6 +7,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <string>
@@ -68,7 +69,7 @@ std::optional<std::vector<Response>> Cclient::processBroacasts() {
 }
 
 void Cclient::catchBroadcasts() {
-    int r = poll(&this->_servpoll_, 1, _pollTimeout);
+    int r = poll(&this->_servpoll_, 1, -1);
 
     if (r == -1) {
         throw ServException("Poll error");
@@ -81,7 +82,7 @@ void Cclient::catchBroadcasts() {
         return;
     }
     if (this->_servpoll_.revents & POLLIN) {
-        char response[30];
+        char response[30] = {0};
         int readed = read(this->_sock_fd_, &response, 29);
 
         if (readed == -1) {
@@ -95,11 +96,11 @@ void Cclient::catchBroadcasts() {
 
 void Cclient::queryServ(Query &query) {
     ByteArray msg = query.code;
-    if (query.code.getSize() != 0) {
+    if (query.query.getSize() != 0) {
         msg += " ";
         msg += query.query;
     }
-    while (query.query.writeToFd(this->_sock_fd_)) {
+    while (msg.writeToFd(this->_sock_fd_)) {
     }
 }
 
@@ -125,6 +126,7 @@ void Client::doBroadcasts(GameInfo &state) {
 
     if (resp.has_value()) {
         for (auto res : resp.value()) {
+            std::cout << res.code << std::endl;
             if (Handlers::MAP.find(res.code) != Handlers::MAP.end()) {
                 Handlers::MAP.find(res.code)->second(state, res);
             }

@@ -92,6 +92,7 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
         info._events.modifie([n](EventsManager &evts) {
             evts.pushEvent(Events::playerBorn(n));
         });
+        std::cout << "new player" << std::endl;
     } catch (SerializeException &e) {
         Logger::log(Logger::LogLevel::ERR, e.what());
     }
