@@ -38,10 +38,24 @@ class TestServer(unittest.TestCase):
         self.assertEqual(queue.get(), "10 10")
 
     def test_look(self):
-        network.addToSendQueue("Look\n")
-        network.send()
-        str = network.receive().get()
+        def look():
+            network.addToSendQueue("Look\n")
+            network.send()
+            str = network.receive().get()
+            str = str.removeprefix("[")
+            str = str.removesuffix("]")
+            array = str.split(',')
+            return array
 
+        array = look()
+        self.assertEqual(len(array), 4);
+        frontTile = array[2]
+        network.addToSendQueue("Forward\n")
+        network.send()
+        self.assertEqual(network.receive().get(), "ok")
+        array = look()
+        self.assertEqual(len(array), 4);
+        self.assertEqual(array[0], "player" + frontTile)
 
 if __name__ == "__main__":
     unittest.main()

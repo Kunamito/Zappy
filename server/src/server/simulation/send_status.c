@@ -41,7 +41,7 @@ bool send_ok(server_t *server, size_t index)
 
 bool send_to_gui(server_t *server, char const *message)
 {
-    for (int i = 0; i < vector_size(server->client_infos); i++) {
+    for (size_t i = 0; i < vector_size(server->client_infos); i++) {
         if (server->client_infos[i].type == GRAPHICAL) {
             return send_string(&server->client_infos[i].to_send, message);
         }
