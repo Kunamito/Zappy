@@ -82,6 +82,7 @@ static bool init_player(server_t *server, size_t index, size_t team_index)
     game_infos(server, index)->die_time = server->now;
     init_inventory(game_infos(server, index)->inventory);
     init_position(server, index, team_index);
+    update_guis(server, index);
     return true;
 }
 
