@@ -1,6 +1,7 @@
 #pragma once
 
 #include <queue>
+#include <string>
 
 enum EventsType {
     PLAYER,
@@ -18,13 +19,13 @@ class Events {
    public:
     EventsType type;
     EventsDescriptor desc;
-    int playerId = 0;
+    std::string playerId = 0;
     int tileX = 0;
     int tileY = 0;
     bool isIncanting = 0;
     bool success = 0;
 
-    static Events playerMove(int x, int y, int id) {
+    static Events playerMove(int x, int y, std::string id) {
         return {
             .type = PLAYER,
             .desc = MOVEMENT,
@@ -34,7 +35,7 @@ class Events {
         };
     }
 
-    static Events playerDeath(int id) {
+    static Events playerDeath(std::string id) {
         return {
             .type = PLAYER,
             .desc = DESTUCTION,
@@ -42,14 +43,14 @@ class Events {
         };
     }
 
-    static Events playerBorn(int id) {
+    static Events playerBorn(std::string id) {
         return {
             .type = PLAYER,
             .desc = CREATION,
             .playerId = id,
         };
     }
-    static Events playerEncant(int id, int x, int y) {
+    static Events playerEncant(std::string id, int x, int y) {
         return {
             .type = PLAYER,
             .desc = STATE_CHANGE,
@@ -59,7 +60,7 @@ class Events {
             .isIncanting = true,
         };
     }
-    static Events playerEncantEnd(int id, int x, int y, bool success) {
+    static Events playerEncantEnd(std::string id, int x, int y, bool success) {
         return {
             .type = PLAYER,
             .desc = STATE_CHANGE,

@@ -74,7 +74,7 @@ static std::map<Orientation, std::string> ORIENT_STR = {
 };
 
 struct Egg {
-    int playerid;
+    std::string playerid;
     std::string TeamName;
     int _Ypos;
     int _Xpos;
@@ -123,7 +123,7 @@ class Player {
     friend class Handlers;
 
    private:
-    int _id;
+    std::string _id;
     Orientation _orientation;
     int _level;
     std::string _teamName;
@@ -183,11 +183,14 @@ class GameInfo {
     std::optional<std::map<std::string, bool>> getTeams() {
         return _teams.getterTry();
     }
-    std::optional<std::map<int, Player>> getPlayers() {
+    std::optional<std::map<std::string, Player>> getPlayers() {
         return _players.getterTry();
     }
-    std::optional<std::map<int, Player>> getPlayer(int id) {
-        return _players.getterTry();
+    std::optional<Player> getPlayer(std::string id) {
+        return _players.accesscpy<Player>(
+            [id](std::map<std::string, Player> &p) {
+                return p.find(id)->second;
+            });
     }
     std::optional<EventsManager> getEvents() {
         return _events.getterTry();
@@ -198,7 +201,7 @@ class GameInfo {
     std::atomic<int> _mapY;
     MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
     MutexWrapper<std::map<std::string, bool>> _teams;
-    MutexWrapper<std::map<int, Player>> _players;
+    MutexWrapper<std::map<std::string, Player>> _players;
     MutexWrapper<std::map<int, Egg>> _eggs;
     MutexWrapper<EventsManager> _events;
     MutexWrapper<CircularBuffer> _broadcasts;
