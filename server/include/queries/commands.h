@@ -82,6 +82,7 @@ static const command_t GUI_COMMAND_TAB[] = {
 bool send_ko(server_t *, size_t, char const *);
 bool send_ok(server_t *server, size_t index);
 bool send_string(command_queue_t **queue, char const *message);
+bool send_to_gui(server_t *server, char const *message);
 bool check_team(server_t *, size_t, char const *);
 
 static const manager_t MANAGER_TAB[] = {
