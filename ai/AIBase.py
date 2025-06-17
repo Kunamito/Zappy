@@ -167,29 +167,12 @@ class AIBase(AIInit, IAI):
                 vision.append(pos)
         return vision
 
-    def __isEnoughtMaterials(self) -> bool:
-        if self._level == 1 and self.inventory["linemate"].items() >= 1:
-            return True
-        if self._level == 2 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 1 and self.inventory["sibur"] >= 1:
-            return True
-        if self._level == 3 and self.inventory["linemate"].items() >= 2 and self.inventory["sibur"].items() >= 1 and self.inventory["phiras"].items() >= 2:
-          return True
-        if self._level == 4 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 1 and self.inventory["sibur"].items() >= 2 and self.inventory["phiras"] >= 1:
-                  return True
-        if self._level == 5 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 2 and self.inventory["sibur"] >= 1 and self.inventory["mendiane"].items() >= 3:
-                  return True
-        if self._level == 6 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 2 and self.inventory["sibur"].items() >= 3 and self.inventory["phiras"].items() >= 1:
-                  return True
-        if self._level == 7 and self.inventory["linemate"].items() >= 2 and self.inventory["deraumere"].items() >= 2 and self.inventory["sibur"].items() >= 2 and self.inventory["mendiane"].items() >= 2 and self.inventory["phiras"].items() >= 2 and self.inventory["thysame"] >= 1:
-                  return True
-        return False
-
     def __handleSetState(self) -> None:
-        if self.inventory["food"].items() < 4:
+        if self.inventory["food"].items() < 3:
             self._previousState = self._currentState
             self._currentState = AIState.SEARCH_FOOD
             return
-        if not self.__isEnoughtMaterials():
+        if not self.__checkElevation():
             self._previousState = self._currentState
             self._currentState = AIState.SEARCH_STONES
         else:
