@@ -32,7 +32,7 @@ class AIBase(AIInit, IAI):
 
         self._currentState = AIState.SEARCH_FOOD
         self._previousState = None
-        
+
         self._level: int = 1
         self._inventory: dict[Resource, int] = defaultdict(int)
 
@@ -51,7 +51,7 @@ class AIBase(AIInit, IAI):
     @currentState.setter
     def currentState(self, value: AIState) -> None:
         self._currentState = value
-    
+
     @property
     def previousState(self) -> AIState:
         return self._previousState
@@ -166,6 +166,35 @@ class AIBase(AIInit, IAI):
                     pos.y = (self._position.y + side) % self.mapSize.y
                 vision.append(pos)
         return vision
+
+    def __isEnoughtMaterials(self) -> bool:
+        if self._level == 1 and self.inventory["linemate"].items() >= 1:
+            return True
+        if self._level == 2 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 1 and self.inventory["sibur"] >= 1:
+            return True
+        if self._level == 3 and self.inventory["linemate"].items() >= 2 and self.inventory["sibur"].items() >= 1 and self.inventory["phiras"].items() >= 2:
+          return True
+        if self._level == 4 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 1 and self.inventory["sibur"].items() >= 2 and self.inventory["phiras"] >= 1:
+                  return True
+        if self._level == 5 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 2 and self.inventory["sibur"] >= 1 and self.inventory["mendiane"].items() >= 3:
+                  return True
+        if self._level == 6 and self.inventory["linemate"].items() >= 1 and self.inventory["deraumere"].items() >= 2 and self.inventory["sibur"].items() >= 3 and self.inventory["phiras"].items() >= 1:
+                  return True
+        if self._level == 7 and self.inventory["linemate"].items() >= 2 and self.inventory["deraumere"].items() >= 2 and self.inventory["sibur"].items() >= 2 and self.inventory["mendiane"].items() >= 2 and self.inventory["phiras"].items() >= 2 and self.inventory["thysame"] >= 1:
+                  return True
+        return False
+
+    def __handleSetState(self) -> None:
+        if self.inventory["food"].items() < 4:
+            self._previousState = self._currentState
+            self._currentState = AIState.SEARCH_FOOD
+            return
+        if not self.__isEnoughtMaterials():
+            self._previousState = self._currentState
+            self._currentState = AIState.SEARCH_STONES
+        else:
+            self._previousState = self._currentState
+            self._currentState = AIState.ELEVATION
 
     def __handleSearchFood(self) -> None:
         #Chercher la nourritures la plus proche en fonction de l'indice de confiance et de la position des joueurs
