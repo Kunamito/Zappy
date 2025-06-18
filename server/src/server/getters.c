@@ -38,5 +38,5 @@ game_infos_t *game_infos_id(server_t const *server, char const *id)
             return game_infos(server, i);
         }
     }
-    return NULL
+    return NULL;
 }
