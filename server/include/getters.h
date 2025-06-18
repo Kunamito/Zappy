@@ -12,5 +12,7 @@
 
 client_infos_t *client_infos(server_t const *server, size_t index);
 game_infos_t *game_infos(server_t const *server, size_t index);
+client_infos_t *client_infos_id(server_t const *server, char const *id);
+client_infos_t *game_infos_id(server_t const *server, char const *id);
 
 #endif

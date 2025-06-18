@@ -7,6 +7,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <cerrno>
+#include <cstring>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -34,7 +36,8 @@ Cclient::Cclient(std::string address, int port) {
 
     if (connect(this->_sock_fd_, (struct sockaddr *)&this->_socket_,
                 sizeof(this->_socket_))) {
-        throw SocketException("Couldn't connect to server");
+        throw SocketException("Couldn't connect to server: " +
+                              std::string(strerror(errno)));
     }
     this->_servpoll_.fd = this->_sock_fd_;
     this->_servpoll_.events = POLLIN | POLLOUT | POLLERR | POLLHUP;
