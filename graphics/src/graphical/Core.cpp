@@ -6,17 +6,19 @@
 */
 #include "graphical/Core.hpp"
 
+#include <cstddef>
+#include <cstdlib>
 #include <optional>
 #include <raylib.h>
 
 #include <functional>
 #include <iostream>
-#include <memory>
 #include <string>
 
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
+#include "graphical/RayLibCylinder.hpp"
 #include "graphical/RayLibModel.hpp"
 #include "graphical/Window.hpp"
 #include "utils/Vector.hpp"
@@ -25,27 +27,67 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
            GameInfo &infos)
     : window_(width, height, "", framerate),
       cam_(camPos, CAMERA_PERSPECTIVE, {0}), gameInfos_(infos) {
-  models_.insert_or_assign("1", LoadModel("graphics/assets/3D/platform.glb"));
+  infos.updateMapSize();
+  models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
   int temp = 0;
   ModelAnimation *anims =
       LoadModelAnimations("graphics/assets/3D/robot.glb", &temp);
   std::vector<ModelAnimation> modelAnims(anims, anims + temp);
   animations_.insert_or_assign("2", std::make_pair(modelAnims, temp));
-  objects_.push_back(std::make_unique<RayLibModel>(
-      Math::Vector3D(0), std::ref(models_.at("1")),
-      std::nullopt));
+}
+
+void Core::updateMapSize(void) {
+  int mapX = this->gameInfos_.get().getMapX();
+  int mapY = this->gameInfos_.get().getMapY();
+  if (this->mapX_ == mapX && this->mapY_ == mapY)
+    return;
+  this->mapX_ = mapX;
+  this->mapY_ = mapY;
+  for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
+    for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
+      std::string name =
+          "cylinder_" + std::to_string(i) + "_" + std::to_string(j);
+      if (objects_.find(name) != objects_.end()) {
+        objects_.at(name)->setPos(Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f));
+        continue;
+      }
+      objects_.insert_or_assign(
+          name, std::make_unique<RayLibCylinder>(
+                    Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f), 1.0f, 1.0f, 32,
+                    Color{(unsigned char)(std::rand() % 255),
+                          (unsigned char)(std::rand() % 255),
+                          (unsigned char)(std::rand() % 255),
+                          (unsigned char)(std::rand() % 255)}));
+    }
+  }
+}
+
+void Core::updatePlayers(void) {
+  std::optional<std::map<std::string, Player>> players =
+      this->gameInfos_.get().getPlayers();
+  if (!players.has_value())
+    return;
+  for (auto const &[key, player] : players.value()) {
+    gameInfos_.get().updatePlayerPos(key);
+  }
+  for (auto const &[key, player] : players.value()) {
+    std::cout << "Player: " << key << " at "
+              << player.getPosX() << ", " << player.getPosY() << std::endl;
+  }
 }
 
 void Core::updateObjects(void) {
   if (!objects_.size())
     return;
-  for (auto const &object : objects_) {
+  for (auto const &[key, object] : objects_) {
     object->draw();
     object->update();
   }
 }
 
 void Core::run(std::atomic<bool> &running) {
+  this->updateMapSize();
+
   while (this->window_.shouldClose() && running) {
     this->cam_.setMode(CAMERA_FREE);
     this->cam_.update();
@@ -54,12 +96,8 @@ void Core::run(std::atomic<bool> &running) {
     this->window_.clear(WHITE);
     this->cam_.start3dMode();
     this->window_.drawGrid(40, 2.0f);
+    this->updatePlayers();
     this->updateObjects();
-    std::optional<std::map<std::string, Player>> players =
-        this->gameInfos_.get().getPlayers();
-    if (players.has_value()) {
-      std::cout << players.value().size() << std::endl;
-    }
     this->cam_.end3dMode();
     this->window_.stopDrawing();
   }

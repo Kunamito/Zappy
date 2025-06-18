@@ -8,6 +8,7 @@
 #ifndef CORE_HPP_
 #define CORE_HPP_
 
+#include <cstddef>
 #include <functional>
 #include <raylib.h>
 #include <map>
@@ -26,19 +27,22 @@ public:
   ~Core();
 
   void setGameInfos(GameInfo &infos) {gameInfos_ = infos;}
-
   void run(std::atomic<bool> &running);
 
 private:
 
+  void updateMapSize(void);
+  void updatePlayers(void);
   void updateObjects(void); 
 
+  int mapX_;
+  int mapY_;
   std::reference_wrapper<GameInfo> gameInfos_;
   Window window_;
   Cam cam_;
   std::map<std::string, Model> models_;
   std::map<std::string, std::pair<std::vector<ModelAnimation>, int>> animations_;
-  std::vector<std::unique_ptr<IRayLibObject>> objects_;
+  std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
 
 };
 

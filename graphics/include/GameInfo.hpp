@@ -123,6 +123,18 @@ class Player {
     // Setters
     friend class Handlers;
 
+    int getPosX() const {
+        return this->_Xpos;
+    }
+    int getPosY() const {
+        return this->_Ypos;
+    }
+
+    void setPos(int X, int Y) {
+        this->_Xpos = X;
+        this->_Ypos = Y;
+    }
+
    private:
     std::string _id;
     Orientation _orientation;
