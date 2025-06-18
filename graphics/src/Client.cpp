@@ -69,7 +69,7 @@ std::optional<std::vector<Response>> Cclient::processBroacasts() {
 }
 
 void Cclient::catchBroadcasts() {
-    int r = poll(&this->_servpoll_, 1, -1);
+    int r = poll(&this->_servpoll_, 1, 0);
 
     if (r == -1) {
         throw ServException("Poll error");
@@ -100,6 +100,7 @@ void Cclient::queryServ(Query &query) {
         msg += " ";
         msg += query.query;
     }
+    msg += "\n";
     while (msg.writeToFd(this->_sock_fd_)) {
     }
 }
@@ -126,7 +127,6 @@ void Client::doBroadcasts(GameInfo &state) {
 
     if (resp.has_value()) {
         for (auto res : resp.value()) {
-            std::cout << res.code << std::endl;
             if (Handlers::MAP.find(res.code) != Handlers::MAP.end()) {
                 Handlers::MAP.find(res.code)->second(state, res);
             }

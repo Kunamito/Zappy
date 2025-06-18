@@ -71,7 +71,7 @@ static bool update_guis(server_t *server, size_t i)
 {
     char buffer[256] = {0};
 
-    snprintf(buffer, 255, "pdi %s\n", server->client_infos[i].id);
+    snprintf(buffer, 255, "pdi #%s\n", server->client_infos[i].id);
     return send_to_gui(server, buffer);
 }
 
@@ -115,6 +115,7 @@ static bool check_timer(server_t *server, size_t index)
 static bool process_infos(server_t *server, size_t index)
 {
     if (!check_food(server, index)) {
+        update_guis(server, index);
         return true;
     }
     if (!check_timer(server, index)

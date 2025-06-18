@@ -27,7 +27,7 @@ public:
 
   void setGameInfos(GameInfo &infos) {gameInfos_ = infos;}
 
-  void run(void);
+  void run(std::atomic<bool> &running);
 
 private:
 

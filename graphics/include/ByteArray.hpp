@@ -11,11 +11,13 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <exception>
 #include <format>
+#include <iostream>
 #include <string>
 
 #include "Logger.hpp"
@@ -44,9 +46,6 @@ class DataTypeException : public std::exception {
     std::string _message;
 };
 
-template <typename T>
-concept isByteMade = !std::is_base_of<std::string, T>::value;
-
 class ByteArray {
    public:
     ByteArray(int size, void const *data) {
@@ -60,14 +59,16 @@ class ByteArray {
     ByteArray() {
     }
 
-    template <isByteMade T>
-    ByteArray(T data) {
+    ByteArray(const auto data) {
         _data_.clear();
         _data_.resize(sizeof(data));
         memcpy(_data_.data(), &data, sizeof(data));
     }
 
-    ByteArray(std::string str) {
+    ByteArray(const std::string &str) {
+        _data_ = str;
+    }
+    ByteArray(char const *str) {
         _data_ = str;
     }
 
@@ -114,8 +115,7 @@ class ByteArray {
         return *((structure *)this->_data_.c_str());
     }
 
-    template <isByteMade T>
-    ByteArray operator+(T data) {
+    ByteArray operator+(auto data) {
         ByteArray arr(data);
         return ByteArray(this->_data_.size() + arr._data_.size(),
                          (this->_data_ + arr._data_).c_str());
