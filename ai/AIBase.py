@@ -37,6 +37,8 @@ class AIBase(AIInit, IAI):
         self._inventory: dict[Resource, int] = defaultdict(int)
 
         self._position: Coord = Coord()
+        self._pastStone : Coord = Coord(0, 0)
+        self._pastFood : Coord = Coord(0, 0)
         self._direction: Direction = random.choice(list(Direction))
         self._map: Map = None
 
@@ -198,16 +200,18 @@ class AIBase(AIInit, IAI):
             self._currentState = AIState.ELEVATION
 
     def __handleSearchFood(self) -> None:
-        posStone : Coord = self.__getCloserPositionStone()
-        if posStone == Coord(0, 0):
+        posFood : Coord = self._pastFood
+        if posFood == Coord(0, 0):
+            posFood : Coord = self.__getCloserPositionFood()
+        if posFood == Coord(0, 0):
             self._previousState = self._currentState
             self._currentState = AIState.INACTIVE
             self.network.addToSendQueue("Forward\n")
             return
-        if self._position._x > posStone._x:
+        if self._position._x > posFood._x:
             # aller a droite
             pass
-        if self._position._x < posStone._x:
+        if self._position._x < posFood._x:
             #aller a gauche
             pass
         #aller tout droit
@@ -215,7 +219,9 @@ class AIBase(AIInit, IAI):
 
 
     def __handleSearchStones(self) -> None:
-        posStone : Coord = self.__getCloserPositionStone()
+        posStone : Coord = self._pastStone
+        if posStone == Coord(0, 0):
+            posStone = self.__getCloserPositionStone()
         if posStone == Coord(0, 0):
             self._previousState = self._currentState
             self._currentState = AIState.INACTIVE
