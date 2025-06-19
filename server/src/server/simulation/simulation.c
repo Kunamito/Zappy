@@ -96,19 +96,22 @@ static bool check_food(server_t *server, size_t index)
 
 static bool check_timer(server_t *server, size_t index)
 {
-    if (client_infos(server, index)->awaiting_command.timer < server->now) {
-        return false;
-    }
-    if (client_infos(server, index)->awaiting_command.timer > server->now
-        || !client_infos(server, index)->awaiting_command.command) {
+    bool (*command)(void *, size_t, const char *) = NULL;
+
+    if (client_infos(server, index)->awaiting_command.timer > server->now) {
         return true;
     }
-    client_infos(server, index)
-        ->awaiting_command.command(
-            server, index, client_infos(server, index)->awaiting_command.args);
-    client_infos(server, index)->awaiting_command.command = NULL;
-    free(client_infos(server, index)->to_execute->command);
-    ll_pop_front(&client_infos(server, index)->to_execute);
+    if (!client_infos(server, index)->awaiting_command.command) {
+        return false;
+    }
+    command = client_infos(server, index)->awaiting_command.command;
+    command(server, index,
+        client_infos(server, index)->awaiting_command.args);
+    if (command == client_infos(server, index)->awaiting_command.command) {
+        client_infos(server, index)->awaiting_command.command = NULL;
+        free(client_infos(server, index)->to_execute->command);
+        ll_pop_front(&client_infos(server, index)->to_execute);
+    }
     return true;
 }
 

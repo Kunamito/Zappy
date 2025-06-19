@@ -69,6 +69,7 @@ static void init_position(server_t *server, size_t index, size_t team_index)
         server->team_infos[team_index].egg_vector[egg_index].y;
     pop_index_vector(
         server->team_infos[team_index].egg_vector, egg_index, NULL);
+    game_infos(server, index)->direction = rand() % NB_DIRECTION;
 }
 
 static bool init_player(server_t *server, size_t index, size_t team_index)
