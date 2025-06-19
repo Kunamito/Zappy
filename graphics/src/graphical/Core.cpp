@@ -17,6 +17,7 @@
 #include <functional>
 #include <string>
 
+#include "Events.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
@@ -131,6 +132,17 @@ static void DrawText3D(Font font, const char *text, Vector3 position, float font
     }
 }
 
+void Core::handleEvents(void)
+{
+  Events events;
+
+  while (this->gameInfos_.get().getEvents()->getEvents(events)) {
+    if (events.type == PLAYER && events.desc == MOVEMENT) {
+      
+    }
+  }
+}
+
 Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
            GameInfo &infos)
     : window_(width, height, "", framerate),
@@ -176,10 +188,11 @@ void Core::movePlayer(const std::string &key) {
   if (!player.has_value())
     return;
   Math::Vector3D nextPos(player.value().getPosX() * 2, 1, player.value().getPosY() * 2);
-  if (nextPos == objects_.at(key)->getPos())
+  Math::Vector3D offset = nextPos - objects_.at(key)->getPos();
+  if (offset.length() < 0.06)
     return;
-  objects_.at(key)->setPos(Math::Vector3D(
-      nextPos.x, nextPos.y, nextPos.z));
+  Math::Vector3D speed = offset / 70;
+  objects_.at(key)->setPos(objects_.at(key)->getPos() + speed);
 }
 
 void Core::updatePlayers(void) {
