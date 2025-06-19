@@ -36,7 +36,8 @@ static client_infos_t **get_incantation_clients(
         return NULL;
     }
     for (size_t i = 0; i < vector_size(server->client_infos); i++) {
-        if (server->client_infos[i].game_info->evo_id != evo_id) {
+        if (client_infos(server, i)->type != PLAYER ||
+            game_infos(server, i)->evo_id != evo_id) {
             continue;
         }
         tmp = &server->client_infos[i];
@@ -58,7 +59,7 @@ static bool send_level(client_infos_t *client)
         return false;
     }
     if (asprintf(&tmp->command, "Current level: %ld\n",
-        client->game_info->level) == -1) {
+        client->game_info->level + 1) == -1) {
         perror("asprintf");
         free(tmp);
         return false;

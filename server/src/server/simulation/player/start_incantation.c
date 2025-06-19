@@ -19,10 +19,11 @@
 static bool check_client(client_infos_t const *client,
     pos_t const *pos, size_t level)
 {
-    return (client->type != PLAYER ||
-        client->game_info->level != level ||
-        client->game_info->pos.x != pos->x ||
-        client->game_info->pos.y != pos->y);
+    return (
+        client->type == PLAYER &&
+        client->game_info->level == level &&
+        client->game_info->pos.x == pos->x &&
+        client->game_info->pos.y == pos->y);
 }
 
 static client_infos_t **get_clients(
@@ -32,15 +33,17 @@ static client_infos_t **get_clients(
     client_infos_t *tmp = NULL;
 
     if (!client_vector) {
+        perror("init_vector");
         return NULL;
     }
     for (size_t i = 0; i < (vector_size(server->client_infos)); i++) {
-        if (check_client(&server->client_infos[i], pos, level)) {
+        if (!check_client(&server->client_infos[i], pos, level)) {
             continue;
         }
         tmp = &server->client_infos[i];
         client_vector = push_back_vector(client_vector, &tmp);
         if (!client_vector) {
+            perror("push_back_vector");
             return NULL;
         }
     }
@@ -91,6 +94,7 @@ static bool update_clients(server_t *server,
     server->evolution_counter += 1;
     client_infos(server, index)->awaiting_command.command =
         (bool (*)(void *, size_t, const char *))finish_incantation;
+    printf("now: %ld timer: %ld\n", server->now, client_infos(server, index)->awaiting_command.timer);
     return true;
 }
 
@@ -103,9 +107,8 @@ bool incantate(server_t *server, size_t index, char const *)
     if (!player_vector || (vector_size(player_vector) <
         EVO_TAB[client_infos(server, index)->
             game_info->level].infos[PLAYER_REQUIRED])) {
-        send_ko(server, index, "");
         free_vector(player_vector, NULL);
-        return true;
+        return send_ko(server, index, "");
     }
     r_value = update_clients(server, index, player_vector);
     free_vector(player_vector, NULL);
