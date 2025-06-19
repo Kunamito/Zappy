@@ -32,8 +32,7 @@ bool player_position(server_t *server, size_t index, char const *command)
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
     snprintf(buffer, 127, "ppo #%s %lu %lu %c\n", n, p->game_info->pos.x,
-        p->game_info->pos.y,
-        DIR_NAMES[server->client_infos[index].game_info->direction]);
+        p->game_info->pos.y, DIR_NAMES[p->game_info->direction]);
     return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
