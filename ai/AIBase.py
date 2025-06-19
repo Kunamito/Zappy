@@ -137,6 +137,15 @@ class AIBase(AIInit, IAI):
                     return currentPos
         return Coord(0, 0)
 
+    def __getCloserPositionFood(self) -> Coord:
+        for currentPos in self.__getVisionCoord():
+            count : int = 0
+            for data in Resource:
+                currentStone = self._map._tiles[currentPos]._resources[Resource(count)]
+                if currentStone > 0 and data == "food":
+                    return currentPos
+        return Coord(0, 0)
+
     def __handleState(self) -> None:
         if self._currentState == AIState.SEARCH_FOOD:
             self.__handleSearchFood()
@@ -189,10 +198,21 @@ class AIBase(AIInit, IAI):
             self._currentState = AIState.ELEVATION
 
     def __handleSearchFood(self) -> None:
-        #Chercher la nourritures la plus proche en fonction de l'indice de confiance et de la position des joueurs
-        self._previousState = self._currentState
-        self._currentState = AIState.INACTIVE
-        self.network.addToSendQueue("Forward\n")
+        posStone : Coord = self.__getCloserPositionStone()
+        if posStone == Coord(0, 0):
+            self._previousState = self._currentState
+            self._currentState = AIState.INACTIVE
+            self.network.addToSendQueue("Forward\n")
+            return
+        if self._position._x > posStone._x:
+            # aller a droite
+            pass
+        if self._position._x < posStone._x:
+            #aller a gauche
+            pass
+        #aller tout droit
+        #Checher les pierres requises les plus proches en fonction de l'indice de confiance et de la position des joueurs
+
 
     def __handleSearchStones(self) -> None:
         posStone : Coord = self.__getCloserPositionStone()
@@ -201,9 +221,14 @@ class AIBase(AIInit, IAI):
             self._currentState = AIState.INACTIVE
             self.network.addToSendQueue("Forward\n")
             return
-        self._po
+        if self._position._x > posStone._x:
+            # aller a droite
+            pass
+        if self._position._x < posStone._x:
+            #aller a gauche
+            pass
+        #aller tout droit
         #Checher les pierres requises les plus proches en fonction de l'indice de confiance et de la position des joueurs
-
 
     def __handleElevation(self) -> None:
         #BroadCast des message au autre IA  pour venir à sa position en boucle jusqu'à qu'il y ai les bonnes conditions (bon nombre de personne)
