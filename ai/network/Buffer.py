@@ -5,6 +5,7 @@
 ## Buffer
 ##
 
+
 class Buffer:
     def __init__(self, content: bytes = None, size: int = None) -> None:
         self._content: bytes = content if content is not None else b""
@@ -22,7 +23,7 @@ class Buffer:
     @property
     def size(self) -> int:
         return self._size
-    
+
     @size.setter
     def size(self, value: int) -> None:
         self._size = value
