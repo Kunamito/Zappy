@@ -44,6 +44,7 @@ private:
   std::map<std::string, Model> models_;
   std::map<std::string, std::pair<std::vector<ModelAnimation>, int>>
       animations_;
+  std::map<std::string, Font> fonts_;
   std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
 };
 
