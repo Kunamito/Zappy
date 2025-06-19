@@ -12,22 +12,23 @@ from game.Elevation import Resource
 from utils.Coord import Coord
 from interfaces.IAI import IAI
 
-class AIResponseHandler():
+
+class AIResponseHandler:
     @staticmethod
-    def updateInventory(ai : IAI, respond : str) -> None:
-        stones : list[str] = respond[1:-1].split(", ")
+    def updateInventory(ai: IAI, respond: str) -> None:
+        stones: list[str] = respond[1:-1].split(", ")
         for elem in stones:
-            items : list[str] = elem.split(" ")
+            items: list[str] = elem.split(" ")
             ai.inventory[Resource(items[0])] += int(items[1])
 
     @staticmethod
-    def __getVisionCoord(ai : IAI) -> list[Coord]:
-        vision : list[Coord] = []
-        dirCoord : Coord = ai.direction.value
+    def __getVisionCoord(ai: IAI) -> list[Coord]:
+        vision: list[Coord] = []
+        dirCoord: Coord = ai.direction.value
         for unit in range(ai.level + 1):
             for side in range(-unit, unit + 1):
-                pos : Coord = Coord()
-                if (ai.direction == Direction.UP or ai.direction == Direction.DOWN):
+                pos: Coord = Coord()
+                if ai.direction == Direction.UP or ai.direction == Direction.DOWN:
                     pos.x = (ai.position.x + side) % ai.mapSize.x
                     pos.y = (ai.position.y + unit * dirCoord.y) % ai.mapSize.y
                 else:
@@ -37,71 +38,71 @@ class AIResponseHandler():
         return vision
 
     @staticmethod
-    def updateTiles(ai : IAI, respond : str) -> None:
-        elements : list[str] = respond[1:-1].split(",")
-        vision : list[Coord] = AIResponseHandler.__getVisionCoord(ai)
+    def updateTiles(ai: IAI, respond: str) -> None:
+        elements: list[str] = respond[1:-1].split(",")
+        vision: list[Coord] = AIResponseHandler.__getVisionCoord(ai)
         for pos, tile in zip(vision, elements):
-            resources : dict[Resource, int] = defaultdict(int)
+            resources: dict[Resource, int] = defaultdict(int)
             for item in tile.strip().split():
                 resources[Resource(item)] += 1
             ai.map.updateTiles(pos, resources)
 
     @staticmethod
-    def moveForward(ai : IAI, respond : str) -> None:
-        dirCoord : Coord = ai.direction.value
-        if (ai.direction == Direction.UP or ai.direction == Direction.DOWN):
+    def moveForward(ai: IAI, respond: str) -> None:
+        dirCoord: Coord = ai.direction.value
+        if ai.direction == Direction.UP or ai.direction == Direction.DOWN:
             ai.position.y = (ai.position.y + dirCoord.y) % ai.mapSize.y
         else:
             ai.position.x = (ai.position.x + dirCoord.x) % ai.mapSize.x
 
     @staticmethod
-    def turnRight(ai : IAI, respond : str) -> None:
-        directions : list[Direction] = list(Direction)
+    def turnRight(ai: IAI, respond: str) -> None:
+        directions: list[Direction] = list(Direction)
         for index, dir in enumerate(directions, 1):
-            if (dir == ai.direction):
+            if dir == ai.direction:
                 ai.direction = directions[((index + 1) % len(directions)) - 1]
 
     @staticmethod
-    def turnLeft(ai : IAI, respond : str) -> None:
-        directions : list[Direction] = list(Direction)
+    def turnLeft(ai: IAI, respond: str) -> None:
+        directions: list[Direction] = list(Direction)
         for index, dir in enumerate(directions, 1):
-            if (dir == ai.direction):
+            if dir == ai.direction:
                 ai.direction = directions[((index - 1) % len(directions)) - 1]
 
     @staticmethod
-    def broadcast(ai : IAI, respond : str) -> None:
+    def broadcast(ai: IAI, respond: str) -> None:
         pass
 
     @staticmethod
-    def getConnectNbr(ai : IAI, respond : str) -> None:
+    def getConnectNbr(ai: IAI, respond: str) -> None:
         ai.connectNbr = int(respond)
 
     @staticmethod
-    def fork(ai : IAI, respond : str) -> None:
+    def fork(ai: IAI, respond: str) -> None:
         pass
 
     @staticmethod
-    def ejectPlayer(ai : IAI, respond : str) -> None:
+    def ejectPlayer(ai: IAI, respond: str) -> None:
         if respond == "ko":
             return
         pass
 
     @staticmethod
-    def takeObject(ai : IAI, respond : str) -> None:
+    def takeObject(ai: IAI, respond: str) -> None:
         if respond == "ko":
             return
-        object : Resource = Resource(respond.split()[1])
+        object: Resource = Resource(respond.split()[1])
         ai.inventory[object] += 1
 
     @staticmethod
-    def setObjectDown(ai : IAI, respond : str) -> None:
+    def setObjectDown(ai: IAI, respond: str) -> None:
         if respond == "ko":
             return
-        object : Resource = Resource(respond.split()[1])
+        object: Resource = Resource(respond.split()[1])
         ai.inventory[object] -= 1
 
     @staticmethod
-    def makeIncantation(ai : IAI, respond : str) -> None:
+    def makeIncantation(ai: IAI, respond: str) -> None:
         if respond == "ko":
             return
         ai.level += 1

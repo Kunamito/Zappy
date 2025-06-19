@@ -12,6 +12,7 @@ from utils.Coord import Coord
 from game.Map import Map
 from game.Direction import Direction
 
+
 class IAI(ABC):
     @property
     @abstractmethod

@@ -9,13 +9,18 @@ from utils.Coord import Coord
 from game.Elevation import Resource
 from collections import defaultdict
 
-class TileInfo():
-    def __init__(self, resources : dict[Resource, int] = None, trust : int = None) -> None:
-        self._resources: dict[Resource, int] = resources if resources is not None else defaultdict(int)
+
+class TileInfo:
+    def __init__(
+        self, resources: dict[Resource, int] = None, trust: int = None
+    ) -> None:
+        self._resources: dict[Resource, int] = (
+            resources if resources is not None else defaultdict(int)
+        )
         self._trust: int = trust if trust is not None else 0
 
     def __str__(self) -> str:
-        tileStr :str = "Tile:\n"
+        tileStr: str = "Tile:\n"
         for resource, quantity in self._resources.items():
             tileStr += "\t {}: {}\n".format(resource.value, quantity)
         return tileStr
@@ -36,17 +41,20 @@ class TileInfo():
     def trust(self, value: float) -> None:
         self._trust = value
 
-class Map():
-    def __init__(self, width : int, height : int) -> None:
+
+class Map:
+    def __init__(self, width: int, height: int) -> None:
         self._width: int = width
         self._height: int = height
         self._tiles: dict[Coord, TileInfo] = defaultdict(TileInfo)
 
     def __str__(self) -> str:
-        mapStr :str = "Map:\n"
-        for y in range(self._height):       
+        mapStr: str = "Map:\n"
+        for y in range(self._height):
             for x in range(self._width):
-                mapStr += "- Coord: x:{} y:{} \n\t{}\n".format(x, y, self._tiles[Coord(x, y)])
+                mapStr += "- Coord: x:{} y:{} \n\t{}\n".format(
+                    x, y, self._tiles[Coord(x, y)]
+                )
             mapStr += "\n"
         return mapStr
 
@@ -62,8 +70,8 @@ class Map():
     def tiles(self) -> dict[Coord, TileInfo]:
         return self._tiles
 
-    def updateTiles(self, position : Coord, resources : dict[Resource, int]) -> None:
-        tile : TileInfo = TileInfo(resources, 0)
+    def updateTiles(self, position: Coord, resources: dict[Resource, int]) -> None:
+        tile: TileInfo = TileInfo(resources, 0)
         self._tiles[position] = tile
 
     def updateTrust(self) -> None:
