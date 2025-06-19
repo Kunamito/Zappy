@@ -43,6 +43,7 @@ def main() -> None:
         network : NetworkManager = NetworkManager(s, logger)
 
         ai :AIBase = AIBase(network, args.name, logger)
+
     except ServerDisconnectedError:
         print("Server close connection.")
     except NetworkError as e:

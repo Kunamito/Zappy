@@ -123,7 +123,7 @@ class AIBase(AIInit, IAI):
             request : str = self.requestQueue.get()
 
             for command, action in PROTOCOL_TABLE.items():
-                if (request.split()[0] == command):
+                if (request.split()[0] is command):
                     self.logger.debug("AI - handle command: %s", command)
                     action(self, response)
             if self._previousState is not None:
@@ -202,7 +202,8 @@ class AIBase(AIInit, IAI):
     def __handleSearchFood(self) -> None:
         posFood : Coord = self._pastFood
         if posFood == Coord(0, 0):
-            posFood : Coord = self.__getCloserPositionFood()
+            pass
+        #posFood : Coord = self.__getCloserPositionFood()
         if posFood == Coord(0, 0):
             self._previousState = self._currentState
             self._currentState = AIState.INACTIVE
@@ -251,6 +252,6 @@ class AIBase(AIInit, IAI):
                         continue
                     if (stone not in self._inventory or self._inventory[stone] < quantity):
                         return False
-            if (len(ELEVATION_TABLE) == index - 1):
+            if (len(ELEVATION_TABLE) is index - 1):
                 return False
         return True
