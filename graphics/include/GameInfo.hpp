@@ -123,6 +123,18 @@ class Player {
     // Setters
     friend class Handlers;
 
+    int getPosX() const {
+        return this->_Xpos;
+    }
+    int getPosY() const {
+        return this->_Ypos;
+    }
+
+    void setPos(int X, int Y) {
+        this->_Xpos = X;
+        this->_Ypos = Y;
+    }
+
    private:
     std::string _id;
     Orientation _orientation;
@@ -152,14 +164,14 @@ class GameInfo {
     void updateTeamNames() {
         queries.push({"tna"});
     }
-    void updatePlayerPos(int playerNumber) {
-        queries.push({"ppo", "#" + std::to_string(playerNumber)});
+    void updatePlayerPos(std::string playerNumber) {
+        queries.push({"ppo", playerNumber});
     }
-    void updatePlayerLevel(int playerNumber) {
-        queries.push({"plv", "#" + std::to_string(playerNumber)});
+    void updatePlayerLevel(std::string playerNumber) {
+        queries.push({"plv", playerNumber});
     }
-    void updatePlayerInventory(int playerNumber) {
-        queries.push({"pin", "#" + std::to_string(playerNumber)});
+    void updatePlayerInventory(std::string playerNumber) {
+        queries.push({"pin", playerNumber});
     }
     void updateTimeUnit() {
         queries.push({"sgt"});

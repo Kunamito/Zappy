@@ -21,7 +21,6 @@ public:
               std::optional<std::reference_wrapper<std::vector<ModelAnimation>>> animations,
               double framerate = 10, Math::Vector3D rotation = 0,
               Math::Vector3D size = 1);
-  ~RayLibModel() = default;
 
   void update(void) override;
   void draw(void) override;

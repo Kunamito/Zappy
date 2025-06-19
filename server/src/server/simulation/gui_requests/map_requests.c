@@ -10,17 +10,18 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "getters.h"
 #include "map.h"
 #include "queries/commands.h"
 #include "server.h"
-#include "getters.h"
 
 bool map_size(server_t *server, size_t index, char const *)
 {
     char buffer[128] = {0};
 
-    if (snprintf(buffer, 127, "msz %lu %lu\n",
-        server->map.size.x, server->map.size.x) == EOF) {
+    if (snprintf(buffer, 127, "msz %lu %lu\n", server->map.size.x,
+            server->map.size.x)
+        == EOF) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
     return send_string(&client_infos(server, index)->to_send, buffer);

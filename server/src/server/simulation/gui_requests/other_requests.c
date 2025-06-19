@@ -10,11 +10,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "getters.h"
 #include "queries/commands.h"
 #include "server.h"
 #include "vector.h"
-#include "getters.h"
-
 
 bool team_names(server_t *server, size_t index, char const *)
 {

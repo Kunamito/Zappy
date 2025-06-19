@@ -14,10 +14,12 @@
 
 class ARayLibObject : public IRayLibObject {
 public:
+  ARayLibObject() = default;
   ARayLibObject(Math::Vector3D pos, Math::Vector3D rotation = 0,
-                Math::Vector3D size = 1)
+                Math::Vector3D size = 1, Color color = WHITE)
       : pos_(pos), rotation_(rotation), width_(size.x), height_(size.y),
-        lenght_(size.z) {};
+        lenght_(size.z), color_(color) {};
+  virtual ~ARayLibObject() = default;
 
   void setPos(Math::Vector3D pos) override { this->pos_ = pos; };
   void move(Math::Vector3D offset) override { this->pos_ += offset; }

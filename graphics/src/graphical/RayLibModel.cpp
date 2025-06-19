@@ -41,5 +41,5 @@ void RayLibModel::update(void) {
 
 void RayLibModel::draw(void) {
   DrawModel(this->model_, Vector3(this->pos_.x, this->pos_.y, this->pos_.z),
-            this->getScale().length(), this->color_);
+            this->getScale().x, this->color_);
 }
