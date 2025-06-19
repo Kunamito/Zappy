@@ -13,6 +13,7 @@
 #include <uuid/uuid.h>
 
 #include "getters.h"
+#include "names/direction.h"
 #include "queries/commands.h"
 #include "server.h"
 #include "game_infos.h"
@@ -30,8 +31,9 @@ bool player_position(server_t *server, size_t index, char const *command)
     if (p == NULL) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
-    snprintf(buffer, 127, "ppo #%s %lu %lu %u\n", n, p->game_info->pos.x,
-        p->game_info->pos.y, p->game_info->direction);
+    snprintf(buffer, 127, "ppo #%s %lu %lu %c\n", n, p->game_info->pos.x,
+        p->game_info->pos.y,
+        DIR_NAMES[server->client_infos[index].game_info->direction]);
     return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
