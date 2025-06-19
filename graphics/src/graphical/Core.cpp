@@ -132,17 +132,6 @@ static void DrawText3D(Font font, const char *text, Vector3 position, float font
     }
 }
 
-void Core::handleEvents(void)
-{
-  Events events;
-
-  while (this->gameInfos_.get().getEvents()->getEvents(events)) {
-    if (events.type == PLAYER && events.desc == MOVEMENT) {
-      
-    }
-  }
-}
-
 Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
            GameInfo &infos)
     : window_(width, height, "", framerate),
