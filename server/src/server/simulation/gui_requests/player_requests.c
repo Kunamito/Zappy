@@ -23,7 +23,7 @@ bool player_position(server_t *server, size_t index, char const *command)
     char n[UUID_STR_LEN] = {0};
     client_infos_t *p = NULL;
 
-    if (sscanf(command, "#%s\n", n) == EOF) {
+    if (sscanf(command, " #%s", n) == EOF) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
     p = client_infos_id(server, n);
@@ -41,7 +41,7 @@ bool player_level(server_t *server, size_t index, char const *command)
     char n[UUID_STR_LEN] = {0};
     client_infos_t *p = NULL;
 
-    if (sscanf(command, "#%s\n", n) == EOF) {
+    if (sscanf(command, " #%s", n) == EOF) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
     p = client_infos_id(server, n);
@@ -59,7 +59,7 @@ bool player_inventory(server_t *server, size_t index, char const *command)
     char n[UUID_STR_LEN] = {0};
     size_t *inv = NULL;
 
-    if (sscanf(command, "#%s\n", n) == EOF) {
+    if (sscanf(command, " #%s", n) == EOF) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
     p = client_infos_id(server, n);

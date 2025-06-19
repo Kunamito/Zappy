@@ -8,11 +8,11 @@
 
 #include <cstddef>
 #include <cstdlib>
+#include <memory>
 #include <optional>
 #include <raylib.h>
 
 #include <functional>
-#include <iostream>
 #include <string>
 
 #include "GameInfo.hpp"
@@ -62,6 +62,19 @@ void Core::updateMapSize(void) {
   }
 }
 
+void Core::movePlayer(const std::string &key) {
+  std::optional<Player> player = gameInfos_.get().getPlayer(key);
+  if (!player.has_value())
+    return;
+  std::cout << "player found in optional" << std::endl;
+  Math::Vector3D pos = (player.value().getPosX(), 0, player.value().getPosY());
+  if (pos == objects_.at(key)->getPos())
+    return;
+  std::cout << "Moving player " << key << " to "
+            << pos << std::endl;
+  objects_.at(key)->setPos(Math::Vector3D(pos.x * 1.1, pos.y, pos.z * 1.1));
+}
+
 void Core::updatePlayers(void) {
   std::optional<std::map<std::string, Player>> players =
       this->gameInfos_.get().getPlayers();
@@ -71,8 +84,17 @@ void Core::updatePlayers(void) {
     gameInfos_.get().updatePlayerPos(key);
   }
   for (auto const &[key, player] : players.value()) {
-    std::cout << "Player: " << key << " at "
-              << player.getPosX() << ", " << player.getPosY() << std::endl;
+    if (objects_.find(key) == objects_.end()) {
+      objects_.insert_or_assign(
+          key,
+          std::make_unique<RayLibModel>(
+              Math::Vector3D(player.getPosX() * 2, 1, player.getPosY() * 2),
+              std::ref(models_.at("1")), std::ref(animations_.at("2").first),
+              10, 0, Math::Vector3D(0.2, 0.2, 0.2)));
+    } else {
+      std::cout << "player found" << std::endl;
+      movePlayer(key);
+    }
   }
 }
 

@@ -165,13 +165,13 @@ class GameInfo {
         queries.push({"tna"});
     }
     void updatePlayerPos(std::string playerNumber) {
-        queries.push({"ppo", "#" + playerNumber});
+        queries.push({"ppo", playerNumber});
     }
     void updatePlayerLevel(std::string playerNumber) {
-        queries.push({"plv", "#" + playerNumber});
+        queries.push({"plv", playerNumber});
     }
     void updatePlayerInventory(std::string playerNumber) {
-        queries.push({"pin", "#" + playerNumber});
+        queries.push({"pin", playerNumber});
     }
     void updateTimeUnit() {
         queries.push({"sgt"});
