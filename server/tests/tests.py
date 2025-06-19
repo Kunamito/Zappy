@@ -1,15 +1,47 @@
 #!/bin/python3
 
 from __future__ import annotations
+from ast import Dict
 import logging
+from queue import Empty, Queue
 from typing import Self
+from typing import Callable
 import unittest
 import uuid
 import random
+import time
 
 from network.NetworkManager import NetworkManager
 from network.Socket import Socket
 
+def assertNewPlayerGraphical(str: str) -> bool:
+    pInfo = str.split(" ")
+    try:
+        uuid.UUID(pInfo[0])
+    except:  # noqa: E722
+        return False
+    try:
+        int(pInfo[1])
+    except:  # noqa: E722
+        return False
+    try:
+        int(pInfo[2])
+    except:  # noqa: E722
+        return False
+    if (pInfo[3] != "W" or pInfo[3] != "O" or pInfo[3] != "N" or pInfo[3] != "S"):
+        return False
+    try:
+        int(pInfo[4])
+    except:  # noqa: E722
+        return False
+    return (pInfo[5] == "test" or pInfo[5] == "test2")
+
+graphicTab: dict[str, Callable[[str], bool]] = {
+    "msz": lambda prout: len(prout.split(' ')) == 2 and len([x for x in prout.split(' ') if x.isdigit()]) == 2,
+    "bct": lambda prout: len(prout.split(' ')) == 9 and len([x for x in prout.split(' ') if x.isdigit()]) == 9,
+    "tna": lambda prout: len(prout.split(' ')) == 1 and len([x for x in prout.split(' ') if x == "test" or x == "test2"]) == 1,
+    "pnw": lambda prout: assertNewPlayerGraphical(prout)
+}
 
 def loggin() -> NetworkManager:
     def setupLogger() -> logging.Logger:
@@ -34,38 +66,6 @@ network2: NetworkManager = loggin()
 networkGraphic: NetworkManager = loggin()
 
 
-# def assertNewPlayerGraphical(tester: TestServer, str, teamname):
-#     pInfo = str.split(" ")
-#     tester.assertEqual(pInfo[0], "pnw")
-#     try:
-#         uuid.UUID(pInfo[1])
-#     except:  # noqa: E722
-#         tester.fail("uuid not valid")
-#     try:
-#         int(pInfo[2])
-#     except:  # noqa: E722
-#         tester.fail("posX not valid")
-#     try:
-#         int(pInfo[3])
-#     except:  # noqa: E722
-#         tester.fail("posY not valid")
-#     tester.assertEqual("W", pInfo[4])
-#     lvl = -1
-#     try:
-#         lvl = int(pInfo[5])
-#     except:  # noqa: E722
-#         tester.fail("posY not valid")
-#     tester.assertEqual(lvl, 0)
-#     tester.assertEqual(pInfo[6], teamname)
-
-    # def test_map_size(self):
-    #     networkGraphic.addToSendQueue("msz\n")
-    #     networkGraphic.send()
-    #     queue = networkGraphic.receive()
-    #     res = queue.get().split(" ")
-    #     self.assertEqual(res[0], "msz")
-    #     self.assertEqual(res[1], "10")
-    #     self.assertEqual(res[2], "10")
 
 
 def assertNewPlayer(tester, client, teamname):
@@ -173,6 +173,17 @@ class TestServer(unittest.TestCase):
 
     def test_zzdeath(self):
         self.assertEqual(network.receive().get(), "dead")
+
+    def test_zzgraphic(self):
+        time.sleep(0.1)
+        queue: Queue[str] = networkGraphic.receive()
+        while queue.empty() == False:
+            if (response[3:] in )
+            response: str = queue.get()
+            response[3:]
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
