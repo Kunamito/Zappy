@@ -12,21 +12,26 @@ from queue import Queue
 from utils.Coord import Coord
 from network.NetworkManager import NetworkManager, NetworkError, ServerDisconnectedError
 
+
 class AIInit:
-    def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None) -> None:
-        self._logger : logging.Logger = logger or logging.getLogger(__name__)
-        self._teamName : str = teamName
-        self._network : NetworkManager = network
+    def __init__(
+        self, network: NetworkManager, teamName: str, logger: logging.Logger = None
+    ) -> None:
+        self._logger: logging.Logger = logger or logging.getLogger(__name__)
+        self._teamName: str = teamName
+        self._network: NetworkManager = network
 
-        self._clientId : str = ""
-        self._mapSize : Coord = Coord()
+        self._clientId: str = ""
+        self._mapSize: Coord = Coord()
 
-        self.__requestQueue : Queue[str] = Queue()
-        self.__respondQueue : Queue[str] = Queue()
+        self.__requestQueue: Queue[str] = Queue()
+        self.__respondQueue: Queue[str] = Queue()
 
-        self._stopProcess : bool = False
+        self._stopProcess: bool = False
 
-        self.__listenThread : threading.Thread = threading.Thread(target=self.__receiveCommand)
+        self.__listenThread: threading.Thread = threading.Thread(
+            target=self.__receiveCommand
+        )
 
     @property
     def logger(self) -> logging.Logger:
@@ -74,25 +79,25 @@ class AIInit:
 
     def _sendCommand(self) -> None:
         commandQueue = self._network.send()
-        while (not commandQueue.empty()):
+        while not commandQueue.empty():
             self.__requestQueue.put(commandQueue.get())
 
     def __receiveCommand(self) -> None:
         try:
-            while (not self._stopProcess):
-                messageQueue : Queue[str] = self._network.receive()
-                if (messageQueue.empty()):
+            while not self._stopProcess:
+                messageQueue: Queue[str] = self._network.receive()
+                if messageQueue.empty():
                     continue
-                while (not messageQueue.empty()):
+                while not messageQueue.empty():
                     message = messageQueue.get()
                     ##Temporaire parce que pas beau
-                    if (message == "dead"):
+                    if message == "dead":
                         self._stopProcess = True
                         return
                     ##
                     self.__respondQueue.put(message)
 
-                    print ("Receive:", message)
+                    print("Receive:", message)
         except ServerDisconnectedError:
             self._stopProcess = True
             print("Server close connection.")
@@ -102,19 +107,19 @@ class AIInit:
             print("Error occurred:", e)
 
     def __initSimulation(self) -> None:
-        command : str = ""
-        while (True):
-            if (self.__respondQueue.empty()):
+        command: str = ""
+        while True:
+            if self.__respondQueue.empty():
                 continue
-            command : str = self.__respondQueue.get()
-            if (command == "WELCOME"):
+            command: str = self.__respondQueue.get()
+            if command == "WELCOME":
                 self._network.addToSendQueue(self._teamName + "\n")
                 self._sendCommand()
-            elif (len(self._clientId) == 0):
+            elif len(self._clientId) == 0:
                 self._clientId = command
                 self.__requestQueue.get()
             else:
-                coord : list[str] = command.split(" ")
+                coord: list[str] = command.split(" ")
                 self._mapSize = Coord(int(coord[0]), int(coord[1]))
                 break
 

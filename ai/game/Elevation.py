@@ -7,16 +7,18 @@
 
 from game.Resource import Resource
 
-class ElevationInfo():
+
+class ElevationInfo:
     def __init__(
-        self, elevation : int,
-        nbPlayer : int,
-        linemate : int,
-        deraumere : int,
-        sibur : int,
-        mendiane : int,
-        phiras : int,
-        thystame : int
+        self,
+        elevation: int,
+        nbPlayer: int,
+        linemate: int,
+        deraumere: int,
+        sibur: int,
+        mendiane: int,
+        phiras: int,
+        thystame: int,
     ) -> None:
         self._elevation = elevation
         self._nbPlayer = nbPlayer
@@ -42,15 +44,16 @@ class ElevationInfo():
             Resource.SIBUR: self._sibur,
             Resource.MENDIANE: self._mendiane,
             Resource.PHIRAS: self._phiras,
-            Resource.THYSTAME: self._thystame
+            Resource.THYSTAME: self._thystame,
         }
 
-ELEVATION_TABLE : list[ElevationInfo] = [
+
+ELEVATION_TABLE: list[ElevationInfo] = [
     ElevationInfo(2, 1, 1, 0, 0, 0, 0, 0),
     ElevationInfo(3, 2, 1, 1, 1, 0, 0, 0),
     ElevationInfo(4, 2, 2, 0, 1, 0, 2, 0),
     ElevationInfo(5, 4, 1, 1, 2, 0, 1, 0),
     ElevationInfo(6, 4, 1, 2, 1, 3, 0, 0),
     ElevationInfo(7, 6, 1, 2, 3, 0, 1, 0),
-    ElevationInfo(8, 6, 2, 2, 2, 2, 2, 1)
+    ElevationInfo(8, 6, 2, 2, 2, 2, 2, 1),
 ]
