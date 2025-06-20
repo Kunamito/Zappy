@@ -8,12 +8,13 @@
 #include "game_infos.h"
 #include "server.h"
 #include "queries/commands.h"
+#include "getters.h"
 
 bool move_forward(server_t *server, size_t index, char const *)
 {
     move_infos_t const *dir =
-        &MOVEMENT_TAB[server->client_infos[index].game_info->direction];
-    pos_t *pos = &server->client_infos[index].game_info->pos;
+        &MOVEMENT_TAB[game_infos(server, index)->direction];
+        pos_t *pos = &game_infos(server, index)->pos;
 
     pos->x = (server->map.size.x + pos->x + dir->x) % server->map.size.x;
     pos->y = (server->map.size.y + pos->y + dir->y) % server->map.size.y;
@@ -23,16 +24,14 @@ bool move_forward(server_t *server, size_t index, char const *)
 
 bool turn_right(server_t *server, size_t index, char const *)
 {
-    server->client_infos[index].game_info->direction =
-        (4 + ((int)server->client_infos[index].game_info->direction - 1)) % 4;
-    printf("%d\n", server->client_infos[index].game_info->direction);
+    game_infos(server, index)->direction =
+        (4 + ((int)game_infos(server, index)->direction - 1)) % 4;
     return send_ok(server, index);
 }
 
 bool turn_left(server_t *server, size_t index, char const *)
 {
-    server->client_infos[index].game_info->direction =
-        (4 + ((int)server->client_infos[index].game_info->direction + 1)) % 4;
-    printf("%d\n", server->client_infos[index].game_info->direction);
+    game_infos(server, index)->direction =
+        (4 + ((int)game_infos(server, index)->direction + 1)) % 4;
     return send_ok(server, index);
 }

@@ -22,6 +22,12 @@ typedef struct tile_infos_s {
 typedef struct map_s {
     map_size_t size;
     tile_infos_t **map;
+    size_t global_map_inventory[_NB_RESSOURCE];
+    size_t timer;
 }map_t;
+
+void place_ressources(map_t *map);
+void set_ressource(map_t *map,
+    ressource_t ressource, pos_t const *pos, int change);
 
 #endif

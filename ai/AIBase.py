@@ -19,6 +19,7 @@ from game.Map import Map
 from utils.Coord import Coord
 from network.Protocol import PROTOCOL_TABLE
 from game.Direction import Direction
+import time
 
 class AIState(Enum):
     SEARCH_FOOD = 0
@@ -43,6 +44,7 @@ class AIBase(AIInit, IAI):
         self._map: Map = None
 
         self._connectNbr: int = None
+        self._time = time.time()
 
         self.run()
 
@@ -123,7 +125,7 @@ class AIBase(AIInit, IAI):
             request : str = self.requestQueue.get()
 
             for command, action in PROTOCOL_TABLE.items():
-                if (request.split()[0] is command):
+                if (request.split()[0] == command):
                     self.logger.debug("AI - handle command: %s", command)
                     action(self, response)
             if self._previousState is not None:
@@ -142,20 +144,15 @@ class AIBase(AIInit, IAI):
     def __getCloserPositionFood(self) -> Coord:
         for currentPos in self.__getVisionCoord():
             count : int = 0
-            print(self._map._tiles[currentPos]._resources)
             for data in Resource:
                 currentFood = self._map._tiles[currentPos]._resources[Resource(data)]
                 if data == Resource.FOOD and currentFood > 0:
-                    print(self._map._tiles[currentPos]._resources)
-                if data == Resource.FOOD and currentFood > 0:
-                    print("passé return")
                     return currentPos
                 count += 1
         return Coord(0, 0)
 
     def __handleState(self) -> None:
         if self._currentState == AIState.SEARCH_FOOD:
-
             self.__handleSearchFood()
         elif self._currentState == AIState.SEARCH_STONES:
             self.__handleSearchStones()
@@ -195,12 +192,13 @@ class AIBase(AIInit, IAI):
         return vision
 
     def __handleSetState(self) -> None:
-        self.network.addToSendQueue("Look\n")
+        if self._time > 7000000:
+            self.network.addToSendQueue("Look\n")
+            self._time = time.time()
         if self.inventory["food"] < 2:
             self._previousState = self._currentState
             self._currentState = AIState.SEARCH_FOOD
             return
-        print("prout")
         if not self.__checkElevation():
             self._previousState = self._currentState
             self._currentState = AIState.SEARCH_STONES
@@ -217,7 +215,6 @@ class AIBase(AIInit, IAI):
         if posFood == Coord(0, 0):
             if self.position == posFood:
                 self.network.addToSendQueue("Take\n")
-                print("yes yes yes ice scream so good")
             self._previousState = self._currentState
             self._currentState = AIState.INACTIVE
             self.network.addToSendQueue("Forward\n")
@@ -235,7 +232,6 @@ class AIBase(AIInit, IAI):
         if self._position._y == posFood._y and self._position._x != posFood._x:
             self.network.addToSendQueue("Forward\n")#aller tout droit
             return
-        print("take food")
         #Checher les pierres requises les plus proches en fonction de l'indice de confiance et de la position des joueurs
 
 

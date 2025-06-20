@@ -9,45 +9,67 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+#include <uuid/uuid.h>
 
+#include "getters.h"
+#include "names/direction.h"
 #include "queries/commands.h"
 #include "server.h"
 #include "game_infos.h"
 
 bool player_position(server_t *server, size_t index, char const *command)
 {
-    char buffer[128] = {0};
-    unsigned long n;
-    sscanf(command, "#%lu\n", &n);
-    client_infos_t *p = &server->client_infos[n];
+    char buffer[1024] = {0};
+    char n[UUID_STR_LEN] = {0};
+    client_infos_t *p = NULL;
 
-    snprintf(buffer, 127, "ppo #%lu %lu %lu %u\n", n, p->game_info->pos.x,
-        p->game_info->pos.y, p->game_info->direction);
-    return send_string(&server->client_infos[index].to_send, buffer);
+    if (sscanf(command, " #%s", n) == EOF) {
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
+    }
+    p = client_infos_id(server, n);
+    if (p == NULL) {
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
+    }
+    snprintf(buffer, 127, "ppo #%s %lu %lu %c\n", n, p->game_info->pos.x,
+        p->game_info->pos.y, DIR_NAMES[p->game_info->direction]);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
 bool player_level(server_t *server, size_t index, char const *command)
 {
     char buffer[128] = {0};
-    unsigned long n;
-    sscanf(command, "#%lu\n", &n);
-    client_infos_t *p = &server->client_infos[n];
+    char n[UUID_STR_LEN] = {0};
+    client_infos_t *p = NULL;
 
-    snprintf(buffer, 127, "plv #%lu %lu\n", n, p->game_info->level);
-    return send_string(&server->client_infos[index].to_send, buffer);
+    if (sscanf(command, " #%s", n) == EOF) {
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
+    }
+    p = client_infos_id(server, n);
+    if (p == NULL) {
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
+    }
+    snprintf(buffer, 127, "plv #%s %lu\n", n, p->game_info->level);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
 bool player_inventory(server_t *server, size_t index, char const *command)
 {
-    char buffer[1001] = {0};
-    unsigned long n;
-    sscanf(command, "#%lu\n", &n);
-    client_infos_t *p = &server->client_infos[n];
-    size_t *inv = p->game_info->inventory;
+    char buffer[1024] = {0};
+    client_infos_t *p = NULL;
+    char n[UUID_STR_LEN] = {0};
+    size_t *inv = NULL;
 
-    snprintf(buffer, 1000, "pin %lu %lu %lu %lu %lu %lu %lu %lu %lu %lu\n", n,
+    if (sscanf(command, " #%s", n) == EOF) {
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
+    }
+    p = client_infos_id(server, n);
+    if (p == NULL) {
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
+    }
+    inv = p->game_info->inventory;
+    snprintf(buffer, 1023, "pin #%s %lu %lu %lu %lu %lu %lu %lu %lu %lu\n", n,
         p->game_info->pos.x, p->game_info->pos.y, inv[0], inv[1], inv[2],
         inv[3], inv[4], inv[5], inv[6]);
-
-    return send_string(&server->client_infos[index].to_send, buffer);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }

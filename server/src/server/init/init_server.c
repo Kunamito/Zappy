@@ -11,23 +11,31 @@
 #include <sys/socket.h>
 #include "arguments.h"
 #include "game_infos.h"
+#include "map.h"
 #include "server.h"
 #include "vector.h"
 
-static bool init_eggs(server_t *server, team_infos_t *tmp)
+static pos_t *init_egg(pos_t *egg_vector, map_size_t const *map_size)
 {
-    pos_t pos = {.x = (rand() % server->map.size.x),
-        .y = (rand() % server->map.size.y)};
+    pos_t pos = {.x = (rand() % map_size->x),
+        .y = (rand() % map_size->y)};
 
+    return push_back_vector(egg_vector, &pos);
+}
+
+static bool init_eggs(server_t *server, team_infos_t *tmp, arguments_t const *args)
+{
     tmp->egg_vector = init_vector(sizeof(pos_t));
     if (!tmp->egg_vector) {
         perror("init_vector");
         return false;
     }
-    tmp->egg_vector = push_back_vector(tmp->egg_vector, &pos);
-    if (!tmp->egg_vector) {
-        perror("push_back_vector");
-        return false;
+    for (ssize_t i = 0; i < args->client_number; i++) {
+        tmp->egg_vector = init_egg(tmp->egg_vector, &server->map.size);
+        if (!tmp->egg_vector) {
+            perror("push_back_vector");
+            return false;
+        }
     }
     return true;
 }
@@ -40,7 +48,7 @@ static bool init_team(server_t *server, arguments_t const *args, size_t index)
     if (!tmp.name) {
         return false;
     }
-    if (!init_eggs(server, &tmp)) {
+    if (!init_eggs(server, &tmp, args)) {
         return false;
     }
     tmp.max_clients = args->client_number;
@@ -59,7 +67,6 @@ static bool init_teams(server_t *server, arguments_t const *args)
         perror("init_vector_length");
         return false;
     }
-
     for (size_t i = 0; i < vector_size(args->name_vector); i++) {
         if (!init_team(server, args, i)) {
             return false;

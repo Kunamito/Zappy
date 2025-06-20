@@ -40,6 +40,7 @@ class AIResponseHandler:
     @staticmethod
     def updateTiles(ai: IAI, respond: str) -> None:
         elements: list[str] = respond[1:-1].split(",")
+        print(elements)
         vision: list[Coord] = AIResponseHandler.__getVisionCoord(ai)
         for pos, tile in zip(vision, elements):
             resources: dict[Resource, int] = defaultdict(int)
