@@ -20,3 +20,5 @@ vgcore*
 .clang-format
 *.log
 __pycache__
+zappy_ai.spec
+zappy_client

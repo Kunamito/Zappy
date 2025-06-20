@@ -53,6 +53,7 @@ SRC	=	$(addprefix src/,\
 				)	\
 				client_handling.c	\
 				clock.c	\
+				getters.c	\
 				start.c	\
 			)	\
 		)	\
@@ -113,13 +114,8 @@ debug: re
 asan: CC = clang -fsanitize=address
 asan: re
 
-$(TEST_NAME): libs $(OBJ_TEST)
-	$(CC) -o $(TEST_NAME) $(CFLAGS) $(CPPFLAGS)	\
-	$(OBJ_TEST) $(SRC_TO_TEST) $(LDFLAGS) $(LDLIB)	\
-	$(TEST_FLAGS) $(TEST_LIB)
-
-tests_run:	$(TEST_NAME)
-	./$(TEST_NAME)
+tests_run: all
+	python3 tests/tests.py
 	make $@ -C lib/lib_vector
 	make $@ -C lib/lib_linked_lists
 

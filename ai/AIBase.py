@@ -19,6 +19,7 @@ from game.Map import Map
 from utils.Coord import Coord
 from network.Protocol import PROTOCOL_TABLE
 from game.Direction import Direction
+import time
 
 class AIState(Enum):
     SEARCH_FOOD = 0
@@ -32,15 +33,18 @@ class AIBase(AIInit, IAI):
 
         self._currentState = AIState.SEARCH_FOOD
         self._previousState = None
-        
+
         self._level: int = 1
         self._inventory: dict[Resource, int] = defaultdict(int)
 
         self._position: Coord = Coord()
+        self._pastStone : Coord = Coord(0, 0)
+        self._pastFood : Coord = Coord(0, 0)
         self._direction: Direction = random.choice(list(Direction))
         self._map: Map = None
 
         self._connectNbr: int = None
+        self._time = time.time()
 
         self.run()
 
@@ -51,7 +55,7 @@ class AIBase(AIInit, IAI):
     @currentState.setter
     def currentState(self, value: AIState) -> None:
         self._currentState = value
-    
+
     @property
     def previousState(self) -> AIState:
         return self._previousState
@@ -128,6 +132,25 @@ class AIBase(AIInit, IAI):
                 self._currentState = self._previousState
                 self._previousState = None
 
+    def __getCloserPositionStone(self) -> Coord:
+        for currentPos in self.__getVisionCoord():
+            count : int = 0
+            for data in Resource:
+                currentStone = self._map._tiles[currentPos]._resources[Resource(count)]
+                if currentStone > 0 and data != "food" and data != "player":
+                    return currentPos
+        return Coord(0, 0)
+
+    def __getCloserPositionFood(self) -> Coord:
+        for currentPos in self.__getVisionCoord():
+            count : int = 0
+            for data in Resource:
+                currentFood = self._map._tiles[currentPos]._resources[Resource(data)]
+                if data == Resource.FOOD and currentFood > 0:
+                    return currentPos
+                count += 1
+        return Coord(0, 0)
+
     def __handleState(self) -> None:
         if self._currentState == AIState.SEARCH_FOOD:
             self.__handleSearchFood()
@@ -143,6 +166,7 @@ class AIBase(AIInit, IAI):
             self._map = Map(self.mapSize.x,self.mapSize.y)
             while (not self.stopProcess):
                 self.__handleRequest()
+                self.__handleSetState()
                 self.__handleState()
                 self._sendCommand()
         except ServerDisconnectedError:
@@ -167,17 +191,67 @@ class AIBase(AIInit, IAI):
                 vision.append(pos)
         return vision
 
+    def __handleSetState(self) -> None:
+        if self._time > 7000000:
+            self.network.addToSendQueue("Look\n")
+            self._time = time.time()
+        if self.inventory["food"] < 2:
+            self._previousState = self._currentState
+            self._currentState = AIState.SEARCH_FOOD
+            return
+        if not self.__checkElevation():
+            self._previousState = self._currentState
+            self._currentState = AIState.SEARCH_STONES
+            return
+        else:
+            self._previousState = self._currentState
+            self._currentState = AIState.ELEVATION
+            return
+
     def __handleSearchFood(self) -> None:
-        #Chercher la nourritures la plus proche en fonction de l'indice de confiance et de la position des joueurs
-        self._previousState = self._currentState
-        self._currentState = AIState.INACTIVE
-        self.network.addToSendQueue("Forward\n")
+        posFood : Coord = self._pastFood
+        if posFood == Coord(0, 0):
+            posFood = self.__getCloserPositionFood()
+        if posFood == Coord(0, 0):
+            if self.position == posFood:
+                self.network.addToSendQueue("Take\n")
+            self._previousState = self._currentState
+            self._currentState = AIState.INACTIVE
+            self.network.addToSendQueue("Forward\n")
+            return
+        if self._position._y > posFood._y:
+            self.network.addToSendQueue("Right\n")
+            self.network.addToSendQueue("Forward\n")
+            self.network.addToSendQueue("Left\n")
+            return
+        if self._position._y < posFood._y:
+            self.network.addToSendQueue("Left\n")
+            self.network.addToSendQueue("Forward\n")
+            self.network.addToSendQueue("Right\n")
+            return
+        if self._position._y == posFood._y and self._position._x != posFood._x:
+            self.network.addToSendQueue("Forward\n")#aller tout droit
+            return
+        #Checher les pierres requises les plus proches en fonction de l'indice de confiance et de la position des joueurs
+
 
     def __handleSearchStones(self) -> None:
+        posStone : Coord = self._pastStone
+        if posStone == Coord(0, 0):
+            posStone = self.__getCloserPositionStone()
+        if posStone == Coord(0, 0):
+            self._previousState = self._currentState
+            self._currentState = AIState.INACTIVE
+            self.network.addToSendQueue("Forward\n")
+            return
+        if self._position._x > posStone._x:
+            # aller a droite
+            pass
+        if self._position._x < posStone._x:
+            #aller a gauche
+            pass
+        #aller tout droit
         #Checher les pierres requises les plus proches en fonction de l'indice de confiance et de la position des joueurs
-        self._previousState = self._currentState
-        self._currentState = AIState.INACTIVE
-        self.network.addToSendQueue("Forward\n")
 
     def __handleElevation(self) -> None:
         #BroadCast des message au autre IA  pour venir à sa position en boucle jusqu'à qu'il y ai les bonnes conditions (bon nombre de personne)
@@ -194,6 +268,6 @@ class AIBase(AIInit, IAI):
                         continue
                     if (stone not in self._inventory or self._inventory[stone] < quantity):
                         return False
-            if (len(ELEVATION_TABLE) == index - 1):
+            if (len(ELEVATION_TABLE) is index - 1):
                 return False
         return True

@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "getters.h"
 #include "queries/commands.h"
 #include "server.h"
 #include "vector.h"
@@ -21,7 +22,7 @@ bool team_names(server_t *server, size_t index, char const *)
     for (size_t i = 0; i < vector_size(server->team_infos); ++i) {
         snprintf(buffer, 127, "tna %s\n", server->team_infos[i].name);
     }
-    return send_string(&server->client_infos[index].to_send, buffer);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
 bool time_unit_get(server_t *server, size_t index, char const *)
@@ -29,7 +30,7 @@ bool time_unit_get(server_t *server, size_t index, char const *)
     char buffer[128] = {0};
 
     snprintf(buffer, 127, "sgt %f\n", server->frequency);
-    return send_string(&server->client_infos[index].to_send, buffer);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
 bool time_unit_set(server_t *server, size_t index, char const *command)
@@ -39,9 +40,9 @@ bool time_unit_set(server_t *server, size_t index, char const *command)
     int e = sscanf(command, "%lf", &t);
 
     if (e == EOF) {
-        return send_string(&server->client_infos[index].to_send, "suc\n");
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
     server->frequency = t;
     snprintf(buffer, 127, "sst %f\n", server->frequency);
-    return send_string(&server->client_infos[index].to_send, buffer);
+    return send_string(&client_infos(server, index)->to_send, buffer);
 }

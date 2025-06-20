@@ -6,21 +6,17 @@
 ##
 
 from network.handleResponse import AIResponseHandler
-from interfaces.IAI import IAI
 
 PROTOCOL_TABLE = {
     "Forward": AIResponseHandler.moveForward,
     "Right": AIResponseHandler.turnRight,
     "Left": AIResponseHandler.turnLeft,
-
     "Look": AIResponseHandler.updateTiles,
     "Inventory": AIResponseHandler.updateInventory,
     "Broadcast": AIResponseHandler.broadcast,
-
     "Connect_nbr": AIResponseHandler.getConnectNbr,
     "Fork": AIResponseHandler.fork,
     "Eject": AIResponseHandler.ejectPlayer,
-
     "Take": AIResponseHandler.takeObject,
     "Set": AIResponseHandler.setObjectDown,
     "Incantation": AIResponseHandler.makeIncantation,

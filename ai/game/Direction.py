@@ -8,6 +8,7 @@
 from enum import Enum
 from utils.Coord import Coord
 
+
 class Direction(Enum):
     UP = Coord(0, -1)
     RIGHT = Coord(1, 0)

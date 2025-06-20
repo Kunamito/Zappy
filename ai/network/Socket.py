@@ -8,8 +8,9 @@
 import logging
 import socket as s
 
+
 class Socket:
-    def __init__(self, logger : logging.Logger = None) -> None:
+    def __init__(self, logger: logging.Logger = None) -> None:
         self._logger = logger or logging.getLogger(__name__)
         self._sock = s.socket(s.AF_INET, s.SOCK_STREAM)
 
@@ -29,14 +30,16 @@ class Socket:
         self._sock.connect((host, port))
         self._logger.debug("Socket - Connection to host %s in port %d", host, port)
 
-    def send(self, content : bytes) -> int:
-        sent : int = self._sock.send(content)
+    def send(self, content: bytes) -> int:
+        sent: int = self._sock.send(content)
         self._logger.debug("Socket - Send %d bytes to server", len(content))
         return sent
 
     def receive(self) -> bytes:
-        content : bytes = self._sock.recv(1080)
+        content: bytes = self._sock.recv(1080)
         if len(content) == 0:
             return content
-        self._logger.debug("Socket - Receive %d bytes from the server", len(content))
+        self._logger.debug(
+            "Socket - Receive %d bytes from the server: %s", len(content), content
+        )
         return content

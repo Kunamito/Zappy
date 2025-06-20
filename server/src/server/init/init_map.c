@@ -8,39 +8,44 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "arguments.h"
+#include "game_infos.h"
 #include "inventory.h"
 #include "map.h"
 #include "server.h"
 
-static void init_base_ressources(size_t *ressources, map_size_t *size)
+void set_ressource(map_t *map,
+    ressource_t ressource, pos_t const *pos, int change)
 {
-    for (size_t i = 0; i < NB_RESSOURCE; i++) {
-        ressources[i] = size->x * size->y * DENSITY_TAB[i];
+    if (((int)(map->map[pos->y][pos->x].inventory[ressource]) +
+        change) >= 0) {
+        map->map[pos->y][pos->x].inventory[ressource] += change;
+        map->global_map_inventory[ressource] += change;
     }
 }
 
-static void place_ressource(map_t *map, size_t *nbs, size_t ressource_index)
+static void place_ressource(map_t *map, size_t ressource_index)
 {
-    size_t x = 0;
-    size_t y = 0;
+    pos_t poses = {
+        .x = rand() % map->size.x,
+        .y = rand() % map->size.y,
+    };
 
-    for (size_t index = 0; nbs[ressource_index] > 0; index++) {
-        y = (index / map->size.x) % map->size.y;
-        x = index % map->size.x;
+    for (size_t index = 0;
+        map->global_map_inventory[ressource_index] <
+        (map->size.x * map->size.y * DENSITY_TAB[ressource_index]);
+        index++) {
+        poses.y = (index / map->size.x) % map->size.y;
+        poses.x = index % map->size.x;
         if ((rand() % 100) <= (DENSITY_TAB[ressource_index] * 100)) {
-            nbs[ressource_index]--;
-            map->map[y][x].inventory[ressource_index] += 1;
+            set_ressource(map, ressource_index, &poses, 1);
         }
     }
 }
 
-static void init_ressources(map_t *map)
+void place_ressources(map_t *map)
 {
-    size_t base_ressources[_NB_RESSOURCE] = {0};
-
-    init_base_ressources(base_ressources, &map->size);
     for (size_t i = 0; i < NB_RESSOURCE; i++) {
-        place_ressource(map, base_ressources, i);
+        place_ressource(map, i);
     }
 }
 
@@ -60,6 +65,6 @@ bool init_map(server_t *server, arguments_t const *args)
             return false;
         }
     }
-    init_ressources(&server->map);
+    place_ressources(&server->map);
     return true;
 }
