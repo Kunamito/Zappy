@@ -32,6 +32,7 @@ public:
     this->lenght_ = scale.z;
   };
   void setColor(Color color) override { this->color_ = color; }
+  void setMoving(bool moving) override { this->moving_ = moving; };
 
   Math::Vector3D getPos(void) const override { return this->pos_; };
   Math::Vector3D getRotation(void) const override { return this->rotation_; };
@@ -39,6 +40,7 @@ public:
     return Math::Vector3D(width_, height_, lenght_);
   };
   Color getColor(void) const override { return this->color_; }
+  bool isMoving(void) const override { return this->moving_; };
 
 protected:
   Math::Vector3D pos_;
@@ -47,6 +49,7 @@ protected:
   double width_;
   double height_;
   double lenght_;
+  bool moving_ = false;
 };
 
 #endif /* !ARAYLIBOBJECT_HPP_ */
