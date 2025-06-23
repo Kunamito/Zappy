@@ -98,14 +98,12 @@ def assertIncantation(prout: str) -> bool:
 
 def endPlayer(prout: str) -> bool:
     if assertPlayerExist(prout.split(" ")[1]):
-        currentPlayers.remove(prout.split(" ")[1])
         return True
     return False
 
 
 def endEgg(prout: str) -> bool:
     if prout.split(" ")[1] in currentEggs:
-        currentEggs.remove(prout.split(" ")[1])
         return True
     return False
 
@@ -139,7 +137,7 @@ def assertIncantationEnd(prout: str) -> bool:
 graphicTab: dict[str, Callable[[str], bool]] = {
     "msz": lambda prout: len(prout.split(" ")) == 3
     and len([x for x in prout.split(" ") if x.isdigit()]) == 2,
-    "bct": lambda prout: len(prout.split(" ")) == 9
+    "bct": lambda prout: len(prout.split(" ")) == 10
     and len([x for x in prout.split(" ") if x.isdigit()]) == 9,
     "tna": lambda prout: len(prout.split(" ")) == 1
     and len([x for x in prout.split(" ") if x == "test" or x == "test2"]) == 1,
@@ -210,5 +208,6 @@ if __name__ == "__main__":
     networkGraphic.send()
 
     networkGraphic.addToSendQueue("msz\n")
+    networkGraphic.addToSendQueue("mct\n")
     networkGraphic.send()
     unittest.main()

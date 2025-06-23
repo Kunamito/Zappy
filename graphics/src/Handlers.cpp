@@ -27,8 +27,8 @@ void Handlers::mapSize(GameInfo &info, Response &response) {
     info._mapY = Y;
     info._tiles.modify([Y, X](std::vector<std::vector<Tile>> &tiles) {
         tiles.resize(Y);
-        for (auto i : tiles) {
-            i.resize(X);
+        for (int i = 0; i < Y; i++) {
+            tiles[i].resize(X);
         }
     });
 }
@@ -44,6 +44,9 @@ void Handlers::TileContent(GameInfo &info, Response &response) {
     try {
         Ressources r(data);
         info._tiles.modify([r, Y, X](std::vector<std::vector<Tile>> &tiles) {
+            std::cout << X << "x y" << Y << std::endl;
+            std::cout << tiles.size() << "X" << std::endl;
+            std::cout << tiles[0].size() << "Y" << std::endl;
             tiles[Y][X]._ressources = r;
         });
     } catch (SerializeException &e) {
@@ -252,7 +255,7 @@ void Handlers::PlayerIncantationEnd(GameInfo &info, Response &response) {
     bool success = s == "ok" ? true : false;
 
     info._players.modify([X, Y, success,
-                           &info](std::map<std::string, Player> &players) {
+                          &info](std::map<std::string, Player> &players) {
         for (auto i : players) {
             if (i.second._Xpos == X && i.second._Ypos == Y &&
                 i.second._incanting) {

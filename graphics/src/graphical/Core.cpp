@@ -163,6 +163,7 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
       cam_(camPos, CAMERA_PERSPECTIVE, {0}),
       gameInfos_(infos) {
     infos.updateMapSize();
+    infos.updateAllTiles();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
     int temp = 0;
     ModelAnimation *anims =
@@ -327,12 +328,14 @@ void Core::updateUI(void) {
     if (!this->window_.isCrossair_()) return;
     if (!tiles.has_value()) return;
 
-    this->gameInfos_.get().updateTileContent(this->selectedTile_.first, this->selectedTile_.second);
+    this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
+                                             this->selectedTile_.second);
 
     std::cout << tiles.value().size() << std::endl;
-    Ressources ressources =
-        tiles.value().at(selectedTile_.first).at(selectedTile_.second)
-            .getRessources();
+    Ressources ressources = tiles.value()
+                                .at(selectedTile_.first)
+                                .at(selectedTile_.second)
+                                .getRessources();
     std::cout << "drawing text" << std::endl;
     DrawText(TextFormat("Food: %i",
                         ressources.getRessourceAmmount(Ressources::food)),
