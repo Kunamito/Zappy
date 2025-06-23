@@ -24,19 +24,11 @@ static void drop_items(server_t *server, size_t index)
     }
 }
 
-static bool update_guis(server_t *server, size_t i)
-{
-    char buffer[256] = {0};
-
-    snprintf(buffer, 255, "pex #%s\n", server->client_infos[i].id);
-    return send_to_gui(server, buffer);
-}
-
 void exterminate_client_from_universer_surface_and_beyond(
     server_t *server, size_t index)
 {
     printf("close: %ld\n", index);
-    update_guis(server, index);
+    gui_player_kicked(server, index);
     if (client_infos(server, index)->type == PLAYER) {
         drop_items(server, index);
     }

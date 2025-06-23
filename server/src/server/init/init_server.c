@@ -10,20 +10,34 @@
 #include <sys/poll.h>
 #include <sys/socket.h>
 #include "arguments.h"
-#include "game_infos.h"
 #include "map.h"
 #include "server.h"
 #include "vector.h"
+#include "game_infos.h"
 
-static pos_t *init_egg(pos_t *egg_vector, map_size_t const *map_size)
+static void generate_uuid(char *buffer)
 {
-    pos_t pos = {.x = (rand() % map_size->x),
-        .y = (rand() % map_size->y)};
+    uuid_t uuid_int;
 
-    return push_back_vector(egg_vector, &pos);
+    uuid_generate_random(uuid_int);
+    uuid_unparse(uuid_int, buffer);
 }
 
-static bool init_eggs(server_t *server, team_infos_t *tmp, arguments_t const *args)
+/**
+ * Updates guis.
+ */
+static egg_t *init_egg(egg_t *egg_vector, map_size_t const *map_size)
+{
+    pos_t pos = {.x = (rand() % map_size->x), .y = (rand() % map_size->y)};
+    egg_t egg = {0};
+
+    generate_uuid(egg.id);
+    egg.pos = pos;
+    return push_back_vector(egg_vector, &egg);
+}
+
+static bool init_eggs(
+    server_t *server, team_infos_t *tmp, arguments_t const *args)
 {
     tmp->egg_vector = init_vector(sizeof(pos_t));
     if (!tmp->egg_vector) {
@@ -61,8 +75,8 @@ static bool init_team(server_t *server, arguments_t const *args, size_t index)
 
 static bool init_teams(server_t *server, arguments_t const *args)
 {
-    server->team_infos = init_vector_length(sizeof(team_infos_t),
-        vector_size(args->name_vector));
+    server->team_infos = init_vector_length(
+        sizeof(team_infos_t), vector_size(args->name_vector));
     if (!server->team_infos) {
         perror("init_vector_length");
         return false;
@@ -77,19 +91,15 @@ static bool init_teams(server_t *server, arguments_t const *args)
 
 static bool init_clients(server_t *server, const arguments_t *args)
 {
-    server->server = init_vector_length(
-        sizeof(struct pollfd),
-        (args->client_number * vector_size(server->team_infos)) + 1
-    );
+    server->server = init_vector_length(sizeof(struct pollfd),
+        (args->client_number * vector_size(server->team_infos)) + 1);
     if (!server->server) {
         perror("init_vector_lenght");
         return false;
     }
     server->clients = server->server + 1;
-    server->client_infos = init_vector_length(
-        sizeof(client_infos_t),
-        (args->client_number * vector_size(server->team_infos)) + 1
-    );
+    server->client_infos = init_vector_length(sizeof(client_infos_t),
+        (args->client_number * vector_size(server->team_infos)) + 1);
     if (!server->client_infos) {
         perror("init_vector_lenght");
         return false;
@@ -100,8 +110,8 @@ static bool init_clients(server_t *server, const arguments_t *args)
 static bool listen_server(server_t *server)
 {
     if (listen(server->server->fd, MAX_QUEUE) == -1) {
-            perror("listen");
-            return false;
+        perror("listen");
+        return false;
     }
     return 84;
 }
@@ -110,11 +120,7 @@ bool init_server(server_t *server, const arguments_t *args)
 {
     server->frequency = args->frequency;
     server->evolution_counter = 1;
-    return (
-        init_map(server, args) &&
-        init_teams(server, args) &&
-        init_clients(server, args) &&
-        bind_server(server, args) &&
-        listen_server(server)
-    );
+    return (init_map(server, args) && init_teams(server, args)
+        && init_clients(server, args) && bind_server(server, args)
+        && listen_server(server));
 }

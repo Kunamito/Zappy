@@ -60,15 +60,6 @@ void Handlers::TeamName(GameInfo &info, Response &response) {
     });
 }
 
-std::string Handlers::getId(std::stringstream &stream) {
-    std::string id;
-    stream >> id;
-    if (stream.fail()) {
-        return "";
-    }
-    return id;
-}
-
 void Handlers::NewPlayer(GameInfo &info, Response &response) {
     if (response.content == "") {
         return;
@@ -76,9 +67,10 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
 
     try {
         std::stringstream stream(response.content);
-        std::string n = getId(stream);
-        if (n == "") {
-            throw SerializeException("player id");
+        std::string n;
+        stream >> n;
+        if (stream.fail()) {
+            throw SerializeException("id");
         }
         Player p(stream, n);
         info._players.modifie([n, p](std::map<std::string, Player> &players) {
@@ -97,9 +89,10 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
 void Handlers::PlayerPos(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     int X, Y;
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     std::string orient;
     stream >> X >> Y >> orient;
@@ -122,9 +115,10 @@ void Handlers::PlayerPos(GameInfo &info, Response &response) {
 void Handlers::PlayerLevel(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     int L;
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     stream >> L;
     if (stream.fail() || L < 0) {
@@ -141,9 +135,10 @@ void Handlers::PlayerLevel(GameInfo &info, Response &response) {
 void Handlers::PlayerInventory(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     int X, Y;
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     stream >> X >> Y;
     if (stream.fail() || X < 0 || Y < 0) {
@@ -166,9 +161,10 @@ void Handlers::PlayerInventory(GameInfo &info, Response &response) {
 
 void Handlers::PlayerExpulsion(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     info._players.modifie([n](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
@@ -182,9 +178,10 @@ void Handlers::PlayerExpulsion(GameInfo &info, Response &response) {
 
 void Handlers::PlayerDie(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     info._players.modifie([n](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
@@ -198,9 +195,10 @@ void Handlers::PlayerDie(GameInfo &info, Response &response) {
 
 void Handlers::PlayerBroadCast(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     info._broadcasts.modifie([n, &stream](CircularBuffer &bd) {
         std::string s;
@@ -222,8 +220,9 @@ void Handlers::PlayerIncantation(GameInfo &info, Response &response) {
     while (std::getline(stream, s, ' ')) {
         std::stringstream l;
         l = std::stringstream(s);
-        std::string n = getId(l);
-        if (n == "") {
+        std::string n;
+        stream >> n;
+        if (stream.fail()) {
             break;
         }
         playersid.push_back(n);
@@ -269,9 +268,10 @@ void Handlers::PlayerIncantationEnd(GameInfo &info, Response &response) {
 
 void Handlers::PlayerEggLayer(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     info._players.modifie([n](std::map<std::string, Player> &p) {
         p.find(n)->second._islaying = true;
@@ -281,9 +281,10 @@ void Handlers::PlayerEggLayer(GameInfo &info, Response &response) {
 void Handlers::RessourceDropped(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     int i;
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     stream >> i;
     Player p = info._players.accesscpy<Player>(
@@ -302,9 +303,10 @@ void Handlers::RessourceDropped(GameInfo &info, Response &response) {
 void Handlers::RessourceCollected(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     int i;
-    std::string n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
     }
     stream >> i;
     Player p = info._players.accesscpy<Player>(
@@ -323,18 +325,10 @@ void Handlers::RessourceCollected(GameInfo &info, Response &response) {
 void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     int X, Y;
-    int e;
-    std::string n;
-    if (stream.get() != '#') {
-        throw SerializeException("egg id");
-    }
-    stream >> e;
+    std::string n, e;
+    stream >> e >> n;
     if (stream.fail()) {
-        throw SerializeException("egg id");
-    }
-    n = getId(stream);
-    if (n == "") {
-        throw SerializeException("player id");
+        throw SerializeException("ids");
     }
     stream >> X >> Y;
     if (stream.fail() || X < 0 || Y < 0) {
@@ -344,41 +338,37 @@ void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
     Player p = info._players.accesscpy<Player>(
         [n](std::map<std::string, Player> &p) { return p.find(n)->second; });
 
-    info._eggs.modifie([e, n, X, Y, p](std::map<int, Egg> &eggs) {
+    info._eggs.modifie([e, n, X, Y, p](std::map<std::string, Egg> &eggs) {
         eggs.insert({e, {n, p._teamName, X, Y}});
     });
 }
 
 void Handlers::EggConnection(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
-    int e;
-    if (stream.get() != '#') {
-        throw SerializeException("egg id");
-    }
+    std::string e;
     stream >> e;
     if (stream.fail()) {
         throw SerializeException("egg id");
     }
     Egg p = info._eggs.accesscpy<Egg>(
-        [e](std::map<int, Egg> &eggs) { return eggs.find(e)->second; });
+        [e](std::map<std::string, Egg> &eggs) { return eggs.find(e)->second; });
 
-    info._eggs.modifie([e, p](std::map<int, Egg> &eggs) { eggs.erase(e); });
+    info._eggs.modifie(
+        [e, p](std::map<std::string, Egg> &eggs) { eggs.erase(e); });
 }
 
 void Handlers::EggDeath(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
-    int e;
-    if (stream.get() != '#') {
-        throw SerializeException("egg id");
-    }
+    std::string e;
     stream >> e;
     if (stream.fail()) {
         throw SerializeException("egg id");
     }
     Egg p = info._eggs.accesscpy<Egg>(
-        [e](std::map<int, Egg> &eggs) { return eggs.find(e)->second; });
+        [e](std::map<std::string, Egg> &eggs) { return eggs.find(e)->second; });
 
-    info._eggs.modifie([e, p](std::map<int, Egg> &eggs) { eggs.erase(e); });
+    info._eggs.modifie(
+        [e, p](std::map<std::string, Egg> &eggs) { eggs.erase(e); });
 }
 
 void Handlers::TimeUnitSetter(GameInfo &info, Response &response) {

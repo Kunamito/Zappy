@@ -123,7 +123,7 @@ class Player {
     // Setters
     friend class Handlers;
 
-    //getters
+    // getters
     int getPosX() const {
         return this->_Xpos;
     }
@@ -219,7 +219,7 @@ class GameInfo {
     MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
     MutexWrapper<std::map<std::string, bool>> _teams;
     MutexWrapper<std::map<std::string, Player>> _players;
-    MutexWrapper<std::map<int, Egg>> _eggs;
+    MutexWrapper<std::map<std::string, Egg>> _eggs;
     MutexWrapper<EventsManager> _events;
     MutexWrapper<CircularBuffer> _broadcasts;
     MutexWrapper<CircularBuffer> _serverMessages;
