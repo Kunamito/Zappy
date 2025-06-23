@@ -12,14 +12,29 @@ from game.Elevation import Resource
 from utils.Coord import Coord
 from interfaces.IAI import IAI
 
+def isResponseInventory(response : list[str]):
+    for word in response:
+        splitsResponse : list[str] = word.split(' ')
+        if splitsResponse == [""]:
+            return False
+        print(splitsResponse[1][0].isnumeric())
+        return(splitsResponse[1][0].isnumeric())
+
 
 class AIResponseHandler:
     @staticmethod
     def updateInventory(ai: IAI, respond: str) -> None:
+        print(f"RESPONSE = {respond}")
         stones: list[str] = respond[1:-1].split(", ")
+        print(isResponseInventory(stones))
+        if stones == [""] or isResponseInventory(stones) == False:
+            return
+        print("this is a inventory", stones)
         for elem in stones:
+            print("caca", elem)
             items: list[str] = elem.split(" ")
-            ai.inventory[Resource(items[0])] += int(items[1])
+            ai.inventory[Resource(items[0])] = int(items[1])
+            print("i printed : ", items[0], ai.inventory[Resource(items[0])])
 
     @staticmethod
     def __getVisionCoord(ai: IAI) -> list[Coord]:
@@ -40,13 +55,19 @@ class AIResponseHandler:
     @staticmethod
     def updateTiles(ai: IAI, respond: str) -> None:
         elements: list[str] = respond[1:-1].split(",")
-        print(elements)
+        print("this is not a inventory")
+        if elements == [""]:
+            return
+        if isResponseInventory(elements) == True:
+            return
         vision: list[Coord] = AIResponseHandler.__getVisionCoord(ai)
+        print("list index error is not here")
         for pos, tile in zip(vision, elements):
             resources: dict[Resource, int] = defaultdict(int)
             for item in tile.strip().split():
                 resources[Resource(item)] += 1
             ai.map.updateTiles(pos, resources)
+            print("sheesh")
 
     @staticmethod
     def moveForward(ai: IAI, respond: str) -> None:
