@@ -130,6 +130,9 @@ class Player {
     int getPosY() const {
         return this->_Ypos;
     }
+    Orientation getOrientation() const {
+        return this->_orientation;
+    }
 
     void setPos(int X, int Y) {
         this->_Xpos = X;

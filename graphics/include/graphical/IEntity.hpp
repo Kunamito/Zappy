@@ -19,10 +19,12 @@ public:
   virtual void move(Math::Vector3D offset) = 0;
   virtual void setRotation(Math::Vector3D rotation) = 0;
   virtual void setScale(Math::Vector3D scale) = 0;
-
+  virtual void setMoving(bool moving) = 0;
+  
   virtual Math::Vector3D getPos(void) const = 0;
   virtual Math::Vector3D getRotation(void) const = 0;
   virtual Math::Vector3D getScale(void) const = 0;
+  virtual bool isMoving(void) const = 0;
 
 };
 

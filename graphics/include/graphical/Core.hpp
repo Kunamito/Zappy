@@ -33,6 +33,7 @@ public:
 private:
   void updateMapSize(void);
   void movePlayer(const std::string &key);
+  void rotatePlayer(const std::string &key);
   void updatePlayers(void);
   void updateObjects(void);
 
