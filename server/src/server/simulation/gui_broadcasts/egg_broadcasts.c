@@ -9,7 +9,6 @@
 #include "getters.h"
 #include "queries/commands.h"
 #include "server.h"
-#include "math_vector.h"
 
 bool gui_player_lay_egg(server_t *server, size_t i)
 {
@@ -19,28 +18,27 @@ bool gui_player_lay_egg(server_t *server, size_t i)
     return send_to_gui(server, buffer);
 }
 
-bool gui_player_egg_born(server_t *server, size_t i, int eggn)
+bool gui_player_egg_born(server_t *server, size_t, egg_t *egg)
 {
     char buffer[4096] = {0};
 
-    snprintf(buffer, 4095, "ebo #%d\n", eggn);
+    snprintf(buffer, 4095, "ebo #%s\n", egg->id);
     return send_to_gui(server, buffer);
 }
 
-bool gui_player_egg_death(server_t *server, size_t i, int eggn)
+bool gui_player_egg_death(server_t *server, size_t, egg_t *egg)
 {
     char buffer[4096] = {0};
 
-    snprintf(buffer, 4095, "edi #%d\n", eggn);
+    snprintf(buffer, 4095, "edi #%s\n", egg->id);
     return send_to_gui(server, buffer);
 }
 
-bool gui_player_egg_layed(
-    server_t *server, size_t i, int eggn, coord_t *coords)
+bool gui_player_egg_layed(server_t *server, size_t i, egg_t *egg)
 {
     char buffer[4096] = {0};
 
-    snprintf(buffer, 4095, "enw #%d #%s %d %d\n", eggn,
-        client_infos(server, i)->id, coords->x, coords->y);
+    snprintf(buffer, 4095, "enw #%s #%s %lu %lu\n", egg->id,
+        client_infos(server, i)->id, egg->pos.x, egg->pos.y);
     return send_to_gui(server, buffer);
 }

@@ -95,13 +95,11 @@ static const manager_t MANAGER_TAB[] = {
 
 static const size_t NB_MANAGER = sizeof(MANAGER_TAB) / sizeof(manager_t);
 
-bool gui_player_layEgg(server_t *server, size_t i);
-bool gui_player_egg_born(server_t *server, size_t i, int eggn);
-bool gui_player_egg_death(server_t *server, size_t i, int eggn);
-bool gui_player_egg_layed(
-    server_t *server, size_t i, int eggn, coord_t *coords);
+bool gui_player_egg_layed(server_t *server, size_t i, egg_t *egg);
+bool gui_player_egg_death(server_t *server, size_t i, egg_t *egg);
+bool gui_player_egg_born(server_t *server, size_t i, egg_t *egg);
+bool gui_player_lay_egg(server_t *server, size_t i);bool gui_player_death(server_t *server, size_t i);
 
-bool gui_player_death(server_t *server, size_t i);
 bool gui_player_broadcast(server_t *server, size_t i, char const *args);
 bool gui_player_connection(server_t *server, size_t i);
 bool gui_player_kicked(server_t *server, size_t i);

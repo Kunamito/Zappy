@@ -28,7 +28,7 @@ bool gui_player_collect(server_t *server, size_t i, int ressource)
     return send_to_gui(server, buffer);
 }
 
-bool gui_end_of_game(server_t *server, size_t i, char const *winnerTeam)
+bool gui_end_of_game(server_t *server, char const *winnerTeam)
 {
     char buffer[4096] = {0};
 
@@ -36,7 +36,7 @@ bool gui_end_of_game(server_t *server, size_t i, char const *winnerTeam)
     return send_to_gui(server, buffer);
 }
 
-bool gui_message(server_t *server, size_t i, char const *msg)
+bool gui_message(server_t *server, char const *msg)
 {
     char buffer[4096] = {0};
 
