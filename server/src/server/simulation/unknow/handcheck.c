@@ -49,6 +49,8 @@ static void init_position(server_t *server, size_t index, size_t team_index)
     size_t egg_index =
         rand() % vector_size(server->team_infos[team_index].egg_vector);
 
+    gui_player_egg_born(
+        server, 0, &server->team_infos[team_index].egg_vector[egg_index]);
     game_infos(server, index)->pos.x =
         server->team_infos[team_index].egg_vector[egg_index].pos.x;
     game_infos(server, index)->pos.y =

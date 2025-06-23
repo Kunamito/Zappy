@@ -10,6 +10,7 @@
 #include "queries/commands.h"
 #include "server.h"
 
+//
 bool gui_player_death(server_t *server, size_t i)
 {
     char buffer[256] = {0};
@@ -18,6 +19,7 @@ bool gui_player_death(server_t *server, size_t i)
     return send_to_gui(server, buffer);
 }
 
+//
 bool gui_player_kicked(server_t *server, size_t i)
 {
     char buffer[256] = {0};
@@ -26,6 +28,7 @@ bool gui_player_kicked(server_t *server, size_t i)
     return send_to_gui(server, buffer);
 }
 
+//
 bool gui_player_connection(server_t *server, size_t i)
 {
     char buffer[256] = {0};
@@ -39,6 +42,7 @@ bool gui_player_connection(server_t *server, size_t i)
     return send_to_gui(server, buffer);
 }
 
+//
 bool gui_player_broadcast(server_t *server, size_t i, char const *args)
 {
     char buffer[4096] = {0};

@@ -14,19 +14,23 @@
 #include "names/ressource.h"
 #include "queries/commands.h"
 #include "server.h"
+#include "utils.h"
 #include "vector.h"
 #include "game_infos.h"
 
 bool dup_player(server_t *server, size_t index, char const *)
 {
-    pos_t const *pos = &game_infos(server, index)->pos;
+    egg_t egg = {game_infos(server, index)->pos, NULL};
     team_infos_t *team =
         &server->team_infos[client_infos(server, index)->team_id];
 
     if ((team->max_clients
             - (team->current_clients + vector_size(team->egg_vector)))
         > 0) {
-        team->egg_vector = push_back_vector(team->egg_vector, pos);
+        generate_uuid(egg.id);
+        team->egg_vector = push_back_vector(team->egg_vector, &egg);
+        gui_player_lay_egg(server, index);
+        gui_player_egg_layed(server, index, &egg);
         if (!team->egg_vector) {
             return false;
         }
@@ -48,12 +52,14 @@ static bool eject_player(
     return send_string(&client->to_send, buffer);
 }
 
-static void remove_team_eggs(pos_t *pos, team_infos_t *team, size_t *counter)
+static void remove_team_eggs(
+    pos_t *pos, team_infos_t *team, size_t *counter, server_t *server)
 {
     for (size_t i = 0; i < vector_size(team->egg_vector); i++) {
         if ((pos->x == team->egg_vector[i].pos.x)
             && (pos->y == team->egg_vector[i].pos.y)) {
             *counter += 1;
+            gui_player_egg_death(server, 0, &team->egg_vector[i]);
             pop_index_vector(team->egg_vector, i, NULL);
         }
     }
@@ -75,8 +81,8 @@ bool eject_players(server_t *server, size_t index, char const *)
         }
     }
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
-        remove_team_eggs(
-            &game_infos(server, index)->pos, &server->team_infos[i], &counter);
+        remove_team_eggs(&game_infos(server, index)->pos,
+            &server->team_infos[i], &counter, server);
     }
     return counter == 0 ? send_ko(server, index, "") : send_ok(server, index);
 }

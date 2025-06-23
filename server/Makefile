@@ -10,6 +10,7 @@ SRC	=	$(addprefix src/,\
 			zappy.c	\
 			$(addprefix utils/,\
 				integer_conversion.c	\
+				uuid.c	\
 			)	\
 			$(addprefix argument_manager/,\
 				fill_args.c	\

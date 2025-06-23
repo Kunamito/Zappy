@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include <uuid/uuid.h>
 #include "server.h"
+#include "utils.h"
 #include "vector.h"
 #include "linked_lists.h"
 
@@ -26,14 +27,6 @@ static int get_client_fd(int socket_fd)
     if (client_fd == -1)
         perror("accept");
     return client_fd;
-}
-
-static void generate_uuid(char *buffer)
-{
-    uuid_t uuid_int;
-
-    uuid_generate_random(uuid_int);
-    uuid_unparse(uuid_int, buffer);
 }
 
 static bool say_welcome(client_infos_t *client)

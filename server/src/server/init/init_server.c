@@ -12,16 +12,9 @@
 #include "arguments.h"
 #include "map.h"
 #include "server.h"
+#include "utils.h"
 #include "vector.h"
 #include "game_infos.h"
-
-static void generate_uuid(char *buffer)
-{
-    uuid_t uuid_int;
-
-    uuid_generate_random(uuid_int);
-    uuid_unparse(uuid_int, buffer);
-}
 
 /**
  * Updates guis.

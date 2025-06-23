@@ -10,6 +10,7 @@
 #include "queries/commands.h"
 #include "server.h"
 
+//
 bool gui_player_lay_egg(server_t *server, size_t i)
 {
     char buffer[4096] = {0};
@@ -18,6 +19,7 @@ bool gui_player_lay_egg(server_t *server, size_t i)
     return send_to_gui(server, buffer);
 }
 
+//
 bool gui_player_egg_born(server_t *server, size_t, egg_t *egg)
 {
     char buffer[4096] = {0};
@@ -26,6 +28,7 @@ bool gui_player_egg_born(server_t *server, size_t, egg_t *egg)
     return send_to_gui(server, buffer);
 }
 
+//
 bool gui_player_egg_death(server_t *server, size_t, egg_t *egg)
 {
     char buffer[4096] = {0};
@@ -34,6 +37,7 @@ bool gui_player_egg_death(server_t *server, size_t, egg_t *egg)
     return send_to_gui(server, buffer);
 }
 
+//
 bool gui_player_egg_layed(server_t *server, size_t i, egg_t *egg)
 {
     char buffer[4096] = {0};
