@@ -10,6 +10,7 @@ SRC	=	$(addprefix src/,\
 			zappy.c	\
 			$(addprefix utils/,\
 				integer_conversion.c	\
+				uuid.c	\
 			)	\
 			$(addprefix argument_manager/,\
 				fill_args.c	\
@@ -49,6 +50,12 @@ SRC	=	$(addprefix src/,\
 						map_requests.c	\
 						other_requests.c	\
 						player_requests.c	\
+					)	\
+					$(addprefix gui_broadcasts/,\
+						egg_broadcasts.c	\
+						misc_broadcasts.c	\
+						player_broadcasts.c	\
+						incantation_broadcasts.c	\
 					)	\
 				)	\
 				client_handling.c	\

@@ -2,6 +2,7 @@
 #include <netinet/in.h>
 #include <sys/poll.h>
 
+#include <optional>
 #include <string>
 #include <vector>
 

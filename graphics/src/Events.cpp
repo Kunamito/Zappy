@@ -6,7 +6,7 @@ bool EventsManager::getEvents(Events &evt) {
     if (_events.size() == 0) {
         return false;
     }
-    Events ev = _events.front();
+    evt = _events.front();
     _events.pop();
     return true;
 }

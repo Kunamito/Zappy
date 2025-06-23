@@ -60,13 +60,13 @@ enum Orientation {
     West,
 };
 
-static std::map<std::string, Orientation> STR_ORIENT = {
+static const std::map<std::string, Orientation> STR_ORIENT = {
     {"N", North},
     {"S", South},
     {"E", East},
     {"W", West},
 };
-static std::map<Orientation, std::string> ORIENT_STR = {
+static const std::map<Orientation, std::string> ORIENT_STR = {
     {North, "N"},
     {South, "S"},
     {East, "E"},
@@ -123,11 +123,15 @@ class Player {
     // Setters
     friend class Handlers;
 
+    // getters
     int getPosX() const {
         return this->_Xpos;
     }
     int getPosY() const {
         return this->_Ypos;
+    }
+    Orientation getOrientation() const {
+        return this->_orientation;
     }
 
     void setPos(int X, int Y) {
@@ -215,7 +219,7 @@ class GameInfo {
     MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
     MutexWrapper<std::map<std::string, bool>> _teams;
     MutexWrapper<std::map<std::string, Player>> _players;
-    MutexWrapper<std::map<int, Egg>> _eggs;
+    MutexWrapper<std::map<std::string, Egg>> _eggs;
     MutexWrapper<EventsManager> _events;
     MutexWrapper<CircularBuffer> _broadcasts;
     MutexWrapper<CircularBuffer> _serverMessages;

@@ -109,14 +109,6 @@ static bool send_to_client(
     return send_string(&server->client_infos[i].to_send, buffer);
 }
 
-static bool update_guis(server_t *server, size_t i, char const *args)
-{
-    char buffer[4096] = {0};
-
-    snprintf(buffer, 4095, "pbc %s %s\n", server->client_infos[i].id, args);
-    return send_to_gui(server, buffer);
-}
-
 bool send_broadcast(server_t *server, size_t index, char const *args)
 {
     while (*args == ' ') {
@@ -127,6 +119,6 @@ bool send_broadcast(server_t *server, size_t index, char const *args)
             return false;
         }
     }
-    update_guis(server, index, args);
+    gui_player_broadcast(server, index, args);
     return send_ok(server, index);
 }

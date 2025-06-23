@@ -20,6 +20,7 @@ public:
   ~Window();
 
   bool shouldClose(void) { return !WindowShouldClose(); }
+  bool windowFocused(void) { return IsWindowFocused(); }
   void startDrawing(void) { BeginDrawing(); }
   void stopDrawing(void) { EndDrawing(); }
   void clear(Color color) { ClearBackground(color); }

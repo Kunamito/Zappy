@@ -5,9 +5,12 @@
 ** RayLibModel
 */
 
-#include "graphical/RayLibModel.hpp"
-#include "raylib.h"
+#include <raylib.h>
+#include <raymath.h>
 #include <ctime>
+
+#include "graphical/RayLibModel.hpp"
+
 
 RayLibModel::RayLibModel(
     Math::Vector3D pos, std::reference_wrapper<Model> model,
@@ -36,6 +39,12 @@ void RayLibModel::update(void) {
     UpdateModelAnimation(this->model_.get(),
                          this->animations_.value().get().at(this->currentAnim_),
                          this->currentFrame_);
+    this->model_.get().transform = MatrixRotateXYZ(Vector3(this->rotation_.x, this->rotation_.y, this->rotation_.z));
+    if (this->moving_) {
+      this->currentAnim_ = 10;
+    } else {
+      this->currentAnim_ = 0;
+    }
   }
 }
 
