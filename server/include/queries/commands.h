@@ -98,11 +98,7 @@ static const size_t NB_MANAGER = sizeof(MANAGER_TAB) / sizeof(manager_t);
 bool gui_player_egg_layed(server_t *server, size_t i, egg_t *egg);
 bool gui_player_egg_death(server_t *server, size_t i, egg_t *egg);
 bool gui_player_egg_born(server_t *server, size_t i, egg_t *egg);
-bool gui_player_lay_egg(server_t *server, size_t i);bool gui_player_death(server_t *server, size_t i);
-
-bool gui_player_broadcast(server_t *server, size_t i, char const *args);
-bool gui_player_connection(server_t *server, size_t i);
-bool gui_player_kicked(server_t *server, size_t i);
+bool gui_player_lay_egg(server_t *server, size_t i);
 
 bool gui_player_broadcast(server_t *server, size_t i, char const *args);
 bool gui_player_connection(server_t *server, size_t i);
@@ -111,4 +107,10 @@ bool gui_player_death(server_t *server, size_t i);
 
 bool gui_player_incantation_end(
     server_t *server, size_t i, coord_t *tile, bool result);
+bool gui_player_incantation(server_t *server, size_t i, char const *args);
+
+bool gui_end_of_game(server_t *server, char const *winnerTeam);
+bool gui_message(server_t *server, char const *msg);
+bool gui_player_collect(server_t *server, size_t i, int ressource);
+bool gui_player_drop_ressource(server_t *server, size_t i, int ressource);
 #endif

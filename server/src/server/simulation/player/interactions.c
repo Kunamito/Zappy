@@ -97,6 +97,7 @@ static bool take_ressource(
     }
     set_ressource(&server->map, ressource, pos, -1);
     game_infos(server, index)->inventory[ressource] += 1;
+    gui_player_collect(server, index, ressource);
     return true;
 }
 
@@ -124,6 +125,7 @@ static bool drop_ressource(
     }
     server->map.map[pos->y][pos->x].inventory[ressource] += 1;
     game_infos(server, index)->inventory[ressource] -= 1;
+    gui_player_drop_ressource(server, index, ressource);
     return true;
 }
 
