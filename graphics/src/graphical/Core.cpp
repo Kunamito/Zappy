@@ -4,7 +4,6 @@
 ** File description:
 ** Core
 */
-#include "graphical/Core.hpp"
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -17,12 +16,11 @@
 #include <optional>
 #include <string>
 
-#include "Events.hpp"
+#include "graphical/Core.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
 #include "graphical/RayLibCube.hpp"
-#include "graphical/RayLibCylinder.hpp"
 #include "graphical/RayLibModel.hpp"
 #include "graphical/Window.hpp"
 #include "utils/Vector.hpp"
@@ -318,27 +316,9 @@ void Core::handleMouse(void) {
     }
     objects_.at(hitObjectName)->setColor(LIGHTGRAY);
     selectedTile_.first = objects_.at(hitObjectName)->getPos().x / 2;
-    selectedTile_.second = objects_.at(hitObjectName)->getPos().y / 2;
-}
-
-void Core::updateUI(void) {
-    std::optional<std::vector<std::vector<Tile>>> tiles =
-        gameInfos_.get().getTiles();
-
-    if (!this->window_.isCrossair_()) return;
-    if (!tiles.has_value()) return;
-
-    this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
-                                             this->selectedTile_.second);
-
-    Ressources ressources = tiles.value()
-                                .at(selectedTile_.first)
-                                .at(selectedTile_.second)
-                                .getRessources();
-    std::cout << "drawing text" << std::endl;
-    DrawText(TextFormat("Food: %i",
-                        ressources.getRessourceAmmount(Ressources::food)),
-             10, 5, 10, BLACK);
+    selectedTile_.second = objects_.at(hitObjectName)->getPos().z / 2;
+    std::cout << "Selected tile: " << selectedTile_.first << ", "
+              << selectedTile_.second << std::endl;
 }
 
 void Core::run(std::atomic<bool> &running) {
@@ -346,7 +326,7 @@ void Core::run(std::atomic<bool> &running) {
     this->cam_.setMode(CAMERA_FREE);
 
     while (this->window_.shouldClose() && running) {
-        if (this->window_.windowFocused()) this->cam_.update();
+        if (this->window_.windowFocused() && !this->window_.isCrossair_()) this->cam_.update();
         SetWindowTitle(std::to_string(GetFPS()).c_str());
         this->window_.startDrawing();
         this->window_.clear(WHITE);
@@ -355,10 +335,10 @@ void Core::run(std::atomic<bool> &running) {
         this->updatePlayers();
         this->updateObjects();
         this->cam_.end3dMode();
+        this->updateUI();
         this->window_.stopDrawing();
         this->handleKeyboard();
         this->handleMouse();
-        this->updateUI();
     }
 }
 
