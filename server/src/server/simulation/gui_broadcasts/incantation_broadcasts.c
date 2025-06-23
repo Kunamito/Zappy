@@ -6,15 +6,13 @@
 */
 
 #include <stdbool.h>
-#include "game_infos.h"
-#include "getters.h"
 #include "queries/commands.h"
 #include "server.h"
-#include "math_vector.h"
 #include "vector.h"
+#include "game_infos.h"
 
-bool gui_player_incantation(server_t *server,
-    client_infos_t **players, pos_t const *pos)
+bool gui_player_incantation(
+    server_t *server, client_infos_t **players, pos_t const *pos)
 {
     char buffer[4096] = {0};
     size_t len = 0;

@@ -335,12 +335,22 @@ void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
         return;
     }
 
-    Player p = info._players.accesscpy<Player>(
-        [n](std::map<std::string, Player> &p) { return p.find(n)->second; });
+    if (info._players.access<bool>([n](std::map<std::string, Player> const &p) {
+            return p.find(n) != p.end();
+        })) {
+        Player p = info._players.accesscpy<Player>(
+            [n](std::map<std::string, Player> &p) {
+                return p.find(n)->second;
+            });
 
-    info._eggs.modifie([e, n, X, Y, p](std::map<std::string, Egg> &eggs) {
-        eggs.insert({e, {n, p._teamName, X, Y}});
-    });
+        info._eggs.modifie([e, n, X, Y, p](std::map<std::string, Egg> &eggs) {
+            eggs.insert({e, {n, p._teamName, X, Y}});
+        });
+    } else {
+        info._eggs.modifie([e, n, X, Y](std::map<std::string, Egg> &eggs) {
+            eggs.insert({e, {n, n, X, Y}});
+        });
+    }
 }
 
 void Handlers::EggConnection(GameInfo &info, Response &response) {

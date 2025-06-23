@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 import logging
-from os import remove
-import re
 import time
 from queue import Queue
 from typing import Callable
@@ -15,6 +13,18 @@ from network.Socket import Socket
 
 
 currentPlayers = []
+currentEggs = []
+
+
+def assertNewEgg(strr: str) -> bool:
+    pInfo = strr.split(" ")
+    try:
+        uuid.UUID(pInfo[1].split("#")[1], version=5)
+        currentEggs.append(pInfo[1])
+    except ValueError:
+        print("invalid id")
+        return False
+    return True
 
 
 def assertNewPlayerGraphical(str: str) -> bool:
@@ -22,17 +32,17 @@ def assertNewPlayerGraphical(str: str) -> bool:
     try:
         uuid.UUID(pInfo[1].split("#")[1], version=5)
         currentPlayers.append(pInfo[1])
-    except:  # noqa: E722
+    except ValueError:
         print("invalid id")
         return False
     try:
         int(pInfo[2])
-    except:  # noqa: E722
+    except ValueError:
         print("invalid posX")
         return False
     try:
         int(pInfo[3])
-    except:  # noqa: E722
+    except ValueError:
         print("invalid posY")
         return False
     if pInfo[4] != "W" and pInfo[4] != "E" and pInfo[4] != "N" and pInfo[4] != "S":
@@ -40,14 +50,13 @@ def assertNewPlayerGraphical(str: str) -> bool:
         return False
     try:
         int(pInfo[5])
-    except:  # noqa: E722
+    except ValueError:
         print("invalid level")
         return False
     return pInfo[6] == "test" or pInfo[6] == "test2"
 
 
 def assertPlayerExist(n: str) -> bool:
-    print(currentPlayers, n, n in currentPlayers)
     return n in currentPlayers
 
 
@@ -65,6 +74,24 @@ def endPlayer(prout: str) -> bool:
     return False
 
 
+def endEgg(prout: str) -> bool:
+    if prout.split(" ")[1] in currentEggs:
+        currentEggs.remove(prout.split(" ")[1])
+        return True
+    return False
+
+
+def assertRessource(prout: str) -> bool:
+    if prout.split(" ")[1] not in currentPlayers:
+        return False
+    try:
+        if int(prout.split(" ")[2]) < 0 or int(prout.split(" ")[2]) > 7:
+            return False
+    except ValueError:
+        return False
+    return True
+
+
 graphicTab: dict[str, Callable[[str], bool]] = {
     "msz": lambda prout: len(prout.split(" ")) == 2
     and len([x for x in prout.split(" ") if x.isdigit()]) == 2,
@@ -72,7 +99,7 @@ graphicTab: dict[str, Callable[[str], bool]] = {
     and len([x for x in prout.split(" ") if x.isdigit()]) == 9,
     "tna": lambda prout: len(prout.split(" ")) == 1
     and len([x for x in prout.split(" ") if x == "test" or x == "test2"]) == 1,
-    "pnw": lambda prout: assertNewPlayerGraphical(prout),
+    "pnw": assertNewPlayerGraphical,
     "ppo": lambda prout: assertPlayerExist(prout.split(" ")[1])
     and len(prout.split(" ")) == 4,
     "plv": lambda prout: assertPlayerExist(prout.split(" ")[1])
@@ -83,6 +110,9 @@ graphicTab: dict[str, Callable[[str], bool]] = {
     "pdi": endPlayer,
     "pic": assertIncantation,
     "suc": lambda prout: False,
+    "ebo": assertNewEgg,
+    "pgt": assertRessource,
+    "pdr": assertRessource,
 }
 
 
@@ -125,7 +155,7 @@ class TestServer(unittest.TestCase):
                         testedCommands[command] = 1
                 else:
                     self.fail("failed at " + response)
-        print(testedCommands)
+        print("tested commands:", testedCommands)
 
 
 if __name__ == "__main__":

@@ -79,6 +79,7 @@ bool check_team(server_t *server, size_t index, char const *command)
 {
     if (strcmp(command, "GRAPHIC") == 0) {
         client_infos(server, index)->type = GRAPHICAL;
+        welcome_bundle(server, index);
         return true;
     }
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {

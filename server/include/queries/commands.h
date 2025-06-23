@@ -114,4 +114,5 @@ bool gui_end_of_game(server_t *server, char const *winnerTeam);
 bool gui_message(server_t *server, char const *msg);
 bool gui_player_collect(server_t *server, size_t i, int ressource);
 bool gui_player_drop_ressource(server_t *server, size_t i, int ressource);
+bool welcome_bundle(server_t *server, size_t index);
 #endif

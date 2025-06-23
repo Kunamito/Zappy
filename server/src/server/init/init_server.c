@@ -32,7 +32,7 @@ static egg_t *init_egg(egg_t *egg_vector, map_size_t const *map_size)
 static bool init_eggs(
     server_t *server, team_infos_t *tmp, arguments_t const *args)
 {
-    tmp->egg_vector = init_vector(sizeof(pos_t));
+    tmp->egg_vector = init_vector(sizeof(egg_t));
     if (!tmp->egg_vector) {
         perror("init_vector");
         return false;
