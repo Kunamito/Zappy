@@ -33,6 +33,7 @@ public:
 private:
   void updateMapSize(void);
   void movePlayer(const std::string &key);
+  void rotatePlayer(const std::string &key);
   void updatePlayers(void);
   void updateObjects(void);
 
@@ -44,6 +45,7 @@ private:
   std::map<std::string, Model> models_;
   std::map<std::string, std::pair<std::vector<ModelAnimation>, int>>
       animations_;
+  std::map<std::string, Font> fonts_;
   std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
 };
 
