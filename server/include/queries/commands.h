@@ -7,6 +7,7 @@
 
 #ifndef COMMANDS_H
 #define COMMANDS_H
+#include "game_infos.h"
 #include "server.h"
 #include "math_vector.h"
 
@@ -53,7 +54,7 @@ static const command_t AI_COMMAND_TAB[] = {
     {"Eject", eject_players, 7},
     {"Take", take_object, 7},
     {"Set", set_object, 7},
-    {"Incantation", incantate, 300},
+    {"Incantation", incantate, 0},
 };
 
 bool map_size(server_t *, size_t, char const *);
@@ -106,9 +107,9 @@ bool gui_player_kicked(server_t *server, size_t i);
 bool gui_player_death(server_t *server, size_t i);
 
 bool gui_player_incantation_end(
-    server_t *server, size_t i, coord_t *tile, bool result);
-bool gui_player_incantation(server_t *server, size_t i, char const *args);
-
+    server_t *server, size_t i, pos_t *tile, bool result);
+bool gui_player_incantation(server_t *server,
+    client_infos_t **players, pos_t const *pos);
 bool gui_end_of_game(server_t *server, char const *winnerTeam);
 bool gui_message(server_t *server, char const *msg);
 bool gui_player_collect(server_t *server, size_t i, int ressource);

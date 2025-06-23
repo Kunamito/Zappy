@@ -91,9 +91,13 @@ bool finish_incantation(server_t *server, size_t index, char const *)
     }
     if (!check_ingredients(&server->map.map[pos->y][pos->x],
         game_infos(server, index)->level)) {
+        gui_player_incantation_end(server,
+            index, &game_infos(server, index)->pos, true);
         return send_kos(player_vector);
     }
     r_value = update_clients(player_vector);
     free_vector(player_vector, NULL);
+    gui_player_incantation_end(server,
+        index, &game_infos(server, index)->pos, true);
     return r_value;
 }
