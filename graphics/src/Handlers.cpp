@@ -44,9 +44,6 @@ void Handlers::TileContent(GameInfo &info, Response &response) {
     try {
         Ressources r(data);
         info._tiles.modify([r, Y, X](std::vector<std::vector<Tile>> &tiles) {
-            std::cout << X << "x y" << Y << std::endl;
-            std::cout << tiles.size() << "X" << std::endl;
-            std::cout << tiles[0].size() << "Y" << std::endl;
             tiles[Y][X]._ressources = r;
         });
     } catch (SerializeException &e) {

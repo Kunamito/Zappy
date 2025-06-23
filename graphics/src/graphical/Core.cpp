@@ -331,7 +331,6 @@ void Core::updateUI(void) {
     this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
                                              this->selectedTile_.second);
 
-    std::cout << tiles.value().size() << std::endl;
     Ressources ressources = tiles.value()
                                 .at(selectedTile_.first)
                                 .at(selectedTile_.second)

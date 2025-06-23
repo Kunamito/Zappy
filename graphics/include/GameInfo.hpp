@@ -4,6 +4,7 @@
 #include <atomic>
 #include <map>
 #include <optional>
+#include <ostream>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -21,15 +22,12 @@ class Ressources {
     }
 
     Ressources(std::stringstream &stream) {
-        Ressources copy;
-
-        for (auto i : copy._ressources) {
-            stream >> i;
+        for (int i = 0; i < _ressources.size(); i++) {
+            stream >> _ressources[i];
             if (stream.fail()) {
                 throw SerializeException("ressources: " + stream.str());
             }
         }
-        _ressources = copy._ressources;
     }
 
     enum RessourcesIdx {
@@ -45,8 +43,21 @@ class Ressources {
     int getRessourceAmmount(RessourcesIdx ressource) {
         return _ressources[ressource];
     }
+
     void setRessourceAmmount(RessourcesIdx ressource, int incc) {
         _ressources[ressource] += incc;
+    }
+
+    friend std::ostream &operator<<(std::ostream &stream,
+                                    const Ressources &res) {
+        stream << "food: " << res._ressources[food] << std::endl;
+        stream << "linemate: " << res._ressources[linemate] << std::endl;
+        stream << "deraumere: " << res._ressources[deraumere] << std::endl;
+        stream << "sibur: " << res._ressources[sibur] << std::endl;
+        stream << "mendiane: " << res._ressources[mendiane] << std::endl;
+        stream << "phiras: " << res._ressources[phiras] << std::endl;
+        stream << "thystame: " << res._ressources[thystame] << std::endl;
+        return stream;
     }
 
    private:
@@ -78,6 +89,14 @@ struct Egg {
     std::string TeamName;
     int _Ypos;
     int _Xpos;
+
+    friend std::ostream &operator<<(std::ostream &stream, const Egg &res) {
+        stream << "playerid: " << res.playerid << std::endl;
+        stream << "TeamName: " << res.TeamName << std::endl;
+        stream << "X: " << res._Xpos << std::endl;
+        stream << "Y: " << res._Ypos << std::endl;
+        return stream;
+    }
 };
 
 class Tile {
@@ -87,6 +106,12 @@ class Tile {
     }
     // Setters
     friend class Handlers;
+    friend std::ostream &operator<<(std::ostream &stream, const Tile &res) {
+        stream << "ressources: " << std::endl << res._ressources;
+        stream << "X: " << res._Xpos << std::endl;
+        stream << "Y: " << res._Ypos << std::endl;
+        return stream;
+    }
 
    private:
     Ressources _ressources;
@@ -139,6 +164,13 @@ class Player {
         this->_Ypos = Y;
     }
 
+    friend std::ostream &operator<<(std::ostream &stream, const Player &res) {
+        stream << "inventory: " << std::endl << res._inventory;
+        stream << "X: " << res._Xpos << std::endl;
+        stream << "Y: " << res._Ypos << std::endl;
+        return stream;
+    }
+
    private:
     std::string _id;
     Orientation _orientation;
@@ -160,7 +192,6 @@ class GameInfo {
         queries.push({"msz"});
     }
     void updateTileContent(int X, int Y) {
-        std::cout << "query ??" << std::endl;
         queries.push({"bct", std::to_string(X) + " " + std::to_string(Y)});
     }
     void updateAllTiles() {
