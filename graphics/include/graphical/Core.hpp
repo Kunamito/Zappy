@@ -36,6 +36,11 @@ private:
   void rotatePlayer(const std::string &key);
   void updatePlayers(void);
   void updateObjects(void);
+  void handleKeyboard(void);
+  void handleMouse(void);
+  void updateUI(void);
+
+  void disableCrossair(void);
 
   int mapX_;
   int mapY_;
@@ -43,10 +48,16 @@ private:
   Window window_;
   Cam cam_;
   std::map<std::string, Model> models_;
+  std::map<std::string, Texture2D> textures_;
   std::map<std::string, std::pair<std::vector<ModelAnimation>, int>>
       animations_;
   std::map<std::string, Font> fonts_;
   std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
+  std::pair<int, int> selectedTile_ = {0, 0};
+
+  const std::map<KeyboardKey, std::function<void (void)>> keyboardFunctions_ {
+    {KEY_K, [this] (void) {disableCrossair();}}
+  };
 };
 
 #endif /* !CORE_HPP_ */

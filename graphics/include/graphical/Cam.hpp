@@ -28,10 +28,12 @@ public:
   void setMode(CameraMode mode) { this->mode_ = mode; }
   void setPos(Math::Vector3D pos) { this->pos_ = pos; }
   void setTarget(Math::Vector3D target) { this->target_ = target; }
+  void setCamera(Camera &camera) {this->cam = camera;}
 
-  CameraMode getMode(void) { return mode_; }
-  Math::Vector3D getPos(void) { return this->pos_; }
-  Math::Vector3D getTarget(void) { return this->target_; }
+  Camera getCamera(void) const {return this->cam;}
+  CameraMode getMode(void) const { return mode_; }
+  Math::Vector3D getPos(void) const { return this->pos_; }
+  Math::Vector3D getTarget(void) const { return this->target_; }
 
 private:
   Camera cam;

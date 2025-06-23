@@ -9,6 +9,7 @@
 #include <raylib.h>
 #include <rlgl.h>
 
+#include <cfloat>
 #include <cstddef>
 #include <cstdlib>
 #include <functional>
@@ -20,6 +21,7 @@
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
+#include "graphical/RayLibCube.hpp"
 #include "graphical/RayLibCylinder.hpp"
 #include "graphical/RayLibModel.hpp"
 #include "graphical/Window.hpp"
@@ -168,6 +170,8 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     std::vector<ModelAnimation> modelAnims(anims, anims + temp);
     animations_.insert_or_assign("2", std::make_pair(modelAnims, temp));
     this->fonts_.insert_or_assign("1", GetFontDefault());
+    Texture2D texture = LoadTexture("graphics/assets/textures/iron.png");
+    textures_.insert_or_assign("grass", texture);
 }
 
 void Core::updateMapSize(void) {
@@ -179,20 +183,16 @@ void Core::updateMapSize(void) {
     for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
         for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
             std::string name =
-                "cylinder_" + std::to_string(i) + "_" + std::to_string(j);
+                "platform_" + std::to_string(i) + "_" + std::to_string(j);
             if (objects_.find(name) != objects_.end()) {
                 objects_.at(name)->setPos(
                     Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f));
                 continue;
             }
             objects_.insert_or_assign(
-                name,
-                std::make_unique<RayLibCylinder>(
-                    Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f), 1.0f, 1.0f, 32,
-                    Color{(unsigned char)(std::rand() % 255),
-                          (unsigned char)(std::rand() % 255),
-                          (unsigned char)(std::rand() % 255),
-                          (unsigned char)(std::rand() % 255)}));
+                name, std::make_unique<RayLibCube>(
+                          Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f), 2.0f,
+                          std::ref(textures_.at("grass"))));
         }
     }
 }
@@ -237,9 +237,6 @@ void Core::rotatePlayer(const std::string &key) {
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
     Math::Vector3D rotation = objects_.at(key)->getRotation();
-    std::cout << "Player " << key
-              << " orientation: " << player.value().getOrientation()
-              << std::endl;
     if (player.value().getOrientation() == Orientation::North)
         rotation.y = DEG2RAD * 180;
     else if (player.value().getOrientation() == Orientation::South)
@@ -256,7 +253,7 @@ void Core::updateObjects(void) {
     for (auto const &[key, object] : objects_) {
         object->draw();
         object->update();
-        if (key.find("cylinder_") != std::string::npos) {
+        if (key.find("platform_") != std::string::npos) {
             std::string coords = std::to_string((int)(object->getPos().x / 2)) +
                                  ",\n" +
                                  std::to_string((int)(object->getPos().z / 2));
@@ -266,6 +263,80 @@ void Core::updateObjects(void) {
                        0.6, 0.1f, 0, false, BLACK);
         }
     }
+}
+
+void Core::disableCrossair(void) {
+    if (IsKeyPressed(KEY_K)) {
+        if (window_.isCrossair_()) {
+            this->window_.setCrossair_(false);
+            DisableCursor();
+        } else {
+            this->window_.setCrossair_(true);
+            EnableCursor();
+        }
+    }
+}
+
+void Core::handleKeyboard(void) {
+    for (const auto &[key, function] : keyboardFunctions_) {
+        if (IsKeyPressed(key)) {
+            function();
+        }
+    }
+}
+
+void Core::handleMouse(void) {
+    if (!this->window_.isCrossair_() ||
+        !IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+        return;
+    Ray pickingRay = {0};
+    RayCollision collision = {0};
+    collision.distance = FLT_MAX;
+    std::string hitObjectName("");
+
+    for (const auto &[key, object] : objects_) {
+        if (key.find("platform_") != std::string::npos) {
+            object->setColor(WHITE);
+            pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
+            RayCollision temp = GetRayCollisionBox(
+                pickingRay,
+                {Vector3(object->getPos().x - object->getScale().x,
+                         object->getPos().y - object->getScale().y,
+                         object->getPos().z - object->getScale().z),
+                 Vector3(object->getPos().x + object->getScale().x,
+                         object->getPos().y + object->getScale().y,
+                         object->getPos().z + object->getScale().z)});
+            if (temp.hit && temp.distance < collision.distance) {
+                hitObjectName = key;
+                collision = temp;
+            }
+        }
+    }
+    if (hitObjectName.empty()) {
+        return;
+    }
+    objects_.at(hitObjectName)->setColor(LIGHTGRAY);
+    selectedTile_.first = objects_.at(hitObjectName)->getPos().x / 2;
+    selectedTile_.second = objects_.at(hitObjectName)->getPos().y / 2;
+}
+
+void Core::updateUI(void) {
+    std::optional<std::vector<std::vector<Tile>>> tiles =
+        gameInfos_.get().getTiles();
+
+    if (!this->window_.isCrossair_()) return;
+    if (!tiles.has_value()) return;
+
+    this->gameInfos_.get().updateTileContent(this->selectedTile_.first, this->selectedTile_.second);
+
+    std::cout << tiles.value().size() << std::endl;
+    Ressources ressources =
+        tiles.value().at(selectedTile_.first).at(selectedTile_.second)
+            .getRessources();
+    std::cout << "drawing text" << std::endl;
+    DrawText(TextFormat("Food: %i",
+                        ressources.getRessourceAmmount(Ressources::food)),
+             10, 5, 10, BLACK);
 }
 
 void Core::run(std::atomic<bool> &running) {
@@ -283,6 +354,9 @@ void Core::run(std::atomic<bool> &running) {
         this->updateObjects();
         this->cam_.end3dMode();
         this->window_.stopDrawing();
+        this->handleKeyboard();
+        this->handleMouse();
+        this->updateUI();
     }
 }
 

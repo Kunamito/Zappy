@@ -53,6 +53,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/graphical/Window.cpp
     src/graphical/Cam.cpp
     src/graphical/RayLibModel.cpp
+    src/graphical/RayLibCube.cpp
     src/graphical/Core.cpp
 )
 

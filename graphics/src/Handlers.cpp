@@ -25,7 +25,7 @@ void Handlers::mapSize(GameInfo &info, Response &response) {
     }
     info._mapX = X;
     info._mapY = Y;
-    info._tiles.modifie([Y, X](std::vector<std::vector<Tile>> &tiles) {
+    info._tiles.modify([Y, X](std::vector<std::vector<Tile>> &tiles) {
         tiles.resize(Y);
         for (auto i : tiles) {
             i.resize(X);
@@ -43,7 +43,7 @@ void Handlers::TileContent(GameInfo &info, Response &response) {
     }
     try {
         Ressources r(data);
-        info._tiles.modifie([r, Y, X](std::vector<std::vector<Tile>> &tiles) {
+        info._tiles.modify([r, Y, X](std::vector<std::vector<Tile>> &tiles) {
             tiles[Y][X]._ressources = r;
         });
     } catch (SerializeException &e) {
@@ -55,7 +55,7 @@ void Handlers::TeamName(GameInfo &info, Response &response) {
     if (response.content == "") {
         return;
     }
-    info._teams.modifie([response](std::map<std::string, bool> &t) {
+    info._teams.modify([response](std::map<std::string, bool> &t) {
         t.insert({response.content, true});
     });
 }
@@ -73,11 +73,11 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
             throw SerializeException("id");
         }
         Player p(stream, n);
-        info._players.modifie([n, p](std::map<std::string, Player> &players) {
+        info._players.modify([n, p](std::map<std::string, Player> &players) {
             players.insert({n, p});
         });
 
-        info._events.modifie([n](EventsManager &evts) {
+        info._events.modify([n](EventsManager &evts) {
             evts.pushEvent(Events::playerBorn(n));
         });
         Logger::log(Logger::LogLevel::DEBUG, "New player: " + n);
@@ -101,7 +101,7 @@ void Handlers::PlayerPos(GameInfo &info, Response &response) {
         return;
     }
 
-    info._players.modifie(
+    info._players.modify(
         [n, X, Y, orient](std::map<std::string, Player> &players) {
             if (players.find(n) == players.end()) {
                 return;
@@ -124,7 +124,7 @@ void Handlers::PlayerLevel(GameInfo &info, Response &response) {
     if (stream.fail() || L < 0) {
         return;
     }
-    info._players.modifie([n, L](std::map<std::string, Player> &players) {
+    info._players.modify([n, L](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
             return;
         }
@@ -149,7 +149,7 @@ void Handlers::PlayerInventory(GameInfo &info, Response &response) {
         r = Ressources(stream);
     } catch (SerializeException &e) {
     }
-    info._players.modifie([n, X, Y, r](std::map<std::string, Player> &players) {
+    info._players.modify([n, X, Y, r](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
             return;
         }
@@ -166,13 +166,13 @@ void Handlers::PlayerExpulsion(GameInfo &info, Response &response) {
     if (stream.fail()) {
         throw SerializeException("id");
     }
-    info._players.modifie([n](std::map<std::string, Player> &players) {
+    info._players.modify([n](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
             return;
         }
         players.erase(n);
     });
-    info._events.modifie(
+    info._events.modify(
         [n](EventsManager &evts) { evts.pushEvent(Events::playerDeath(n)); });
 }
 
@@ -183,13 +183,13 @@ void Handlers::PlayerDie(GameInfo &info, Response &response) {
     if (stream.fail()) {
         throw SerializeException("id");
     }
-    info._players.modifie([n](std::map<std::string, Player> &players) {
+    info._players.modify([n](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
             return;
         }
         players.erase(n);
     });
-    info._events.modifie(
+    info._events.modify(
         [n](EventsManager &evts) { evts.pushEvent(Events::playerDeath(n)); });
 }
 
@@ -200,7 +200,7 @@ void Handlers::PlayerBroadCast(GameInfo &info, Response &response) {
     if (stream.fail()) {
         throw SerializeException("id");
     }
-    info._broadcasts.modifie([n, &stream](CircularBuffer &bd) {
+    info._broadcasts.modify([n, &stream](CircularBuffer &bd) {
         std::string s;
         stream >> s;
         bd.push(s);
@@ -227,12 +227,12 @@ void Handlers::PlayerIncantation(GameInfo &info, Response &response) {
         }
         playersid.push_back(n);
     }
-    info._players.modifie(
+    info._players.modify(
         [X, Y, playersid, &info](std::map<std::string, Player> &players) {
             players.find(playersid[0])->second._incanter = true;
             for (auto i : playersid) {
                 players.find(i)->second._incanting = true;
-                info._events.modifie([i, X, Y](EventsManager &evts) {
+                info._events.modify([i, X, Y](EventsManager &evts) {
                     evts.pushEvent(Events::playerEncant(i, X, Y));
                 });
             }
@@ -251,7 +251,7 @@ void Handlers::PlayerIncantationEnd(GameInfo &info, Response &response) {
     stream >> s;
     bool success = s == "ok" ? true : false;
 
-    info._players.modifie([X, Y, success,
+    info._players.modify([X, Y, success,
                            &info](std::map<std::string, Player> &players) {
         for (auto i : players) {
             if (i.second._Xpos == X && i.second._Ypos == Y &&
@@ -259,7 +259,7 @@ void Handlers::PlayerIncantationEnd(GameInfo &info, Response &response) {
                 i.second._incanting = false;
                 i.second._incanter = false;
             }
-            info._events.modifie([i, X, Y, success](EventsManager &evts) {
+            info._events.modify([i, X, Y, success](EventsManager &evts) {
                 evts.pushEvent(Events::playerEncantEnd(i.first, X, Y, success));
             });
         }
@@ -273,7 +273,7 @@ void Handlers::PlayerEggLayer(GameInfo &info, Response &response) {
     if (stream.fail()) {
         throw SerializeException("id");
     }
-    info._players.modifie([n](std::map<std::string, Player> &p) {
+    info._players.modify([n](std::map<std::string, Player> &p) {
         p.find(n)->second._islaying = true;
     });
 }
@@ -294,7 +294,7 @@ void Handlers::RessourceDropped(GameInfo &info, Response &response) {
             return p.find(n)->second;
         });
 
-    info._tiles.modifie([n, p, i](std::vector<std::vector<Tile>> &bd) {
+    info._tiles.modify([n, p, i](std::vector<std::vector<Tile>> &bd) {
         bd[p._Ypos][p._Xpos]._ressources.setRessourceAmmount(
             (Ressources::RessourcesIdx)i, 1);
     });
@@ -316,7 +316,7 @@ void Handlers::RessourceCollected(GameInfo &info, Response &response) {
             return p.find(n)->second;
         });
 
-    info._tiles.modifie([n, p, i](std::vector<std::vector<Tile>> &bd) {
+    info._tiles.modify([n, p, i](std::vector<std::vector<Tile>> &bd) {
         bd[p._Ypos][p._Xpos]._ressources.setRessourceAmmount(
             (Ressources::RessourcesIdx)i, -1);
     });
@@ -343,12 +343,12 @@ void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
                 return p.find(n)->second;
             });
 
-        info._eggs.modifie([e, n, X, Y, p](std::map<std::string, Egg> &eggs) {
+        info._eggs.modify([e, n, X, Y, p](std::map<std::string, Egg> &eggs) {
             eggs.insert({e, {n, p._teamName, X, Y}});
         });
     } else {
         n.erase(0, 1);
-        info._eggs.modifie([e, n, X, Y](std::map<std::string, Egg> &eggs) {
+        info._eggs.modify([e, n, X, Y](std::map<std::string, Egg> &eggs) {
             eggs.insert({e, {n, n, X, Y}});
         });
     }
@@ -364,7 +364,7 @@ void Handlers::EggConnection(GameInfo &info, Response &response) {
     Egg p = info._eggs.accesscpy<Egg>(
         [e](std::map<std::string, Egg> &eggs) { return eggs.find(e)->second; });
 
-    info._eggs.modifie(
+    info._eggs.modify(
         [e, p](std::map<std::string, Egg> &eggs) { eggs.erase(e); });
 }
 
@@ -378,7 +378,7 @@ void Handlers::EggDeath(GameInfo &info, Response &response) {
     Egg p = info._eggs.accesscpy<Egg>(
         [e](std::map<std::string, Egg> &eggs) { return eggs.find(e)->second; });
 
-    info._eggs.modifie(
+    info._eggs.modify(
         [e, p](std::map<std::string, Egg> &eggs) { eggs.erase(e); });
 }
 
@@ -393,14 +393,14 @@ void Handlers::ServerMessage(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     std::string ss;
     stream >> ss;
-    info._serverMessages.modifie([ss](CircularBuffer &s) { s.push(ss); });
+    info._serverMessages.modify([ss](CircularBuffer &s) { s.push(ss); });
 }
 
 void Handlers::EndGame(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     std::string ss;
     stream >> ss;
-    info._endGameString.modifie([ss](std::string &s) { s = ss; });
+    info._endGameString.modify([ss](std::string &s) { s = ss; });
     info._running = false;
 }
 

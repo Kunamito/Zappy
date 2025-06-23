@@ -160,9 +160,10 @@ class GameInfo {
         queries.push({"msz"});
     }
     void updateTileContent(int X, int Y) {
+        std::cout << "query ??" << std::endl;
         queries.push({"bct", std::to_string(X) + " " + std::to_string(Y)});
     }
-    void uptdateAllTiles() {
+    void updateAllTiles() {
         queries.push({"mct"});
     }
     void updateTeamNames() {
