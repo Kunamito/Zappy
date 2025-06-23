@@ -347,6 +347,7 @@ void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
             eggs.insert({e, {n, p._teamName, X, Y}});
         });
     } else {
+        n.erase(0, 1);
         info._eggs.modifie([e, n, X, Y](std::map<std::string, Egg> &eggs) {
             eggs.insert({e, {n, n, X, Y}});
         });

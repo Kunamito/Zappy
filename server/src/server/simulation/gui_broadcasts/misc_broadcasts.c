@@ -72,7 +72,7 @@ static bool egg(
 bool welcome_bundle(server_t *server, size_t index)
 {
     for (size_t i = 0; i < vector_size(server->client_infos); i++) {
-        if (server->client_infos[i].type != GRAPHICAL
+        if (server->client_infos[i].type == PLAYER
             && !player(server, index, i)) {
             return false;
         }

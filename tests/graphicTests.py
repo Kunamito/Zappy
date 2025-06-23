@@ -14,15 +14,44 @@ from network.Socket import Socket
 
 currentPlayers = []
 currentEggs = []
+teamnames = ["test", "test2"]
 
 
-def assertNewEgg(strr: str) -> bool:
+def assertNewPlayer(strr: str) -> bool:
     pInfo = strr.split(" ")
+    try:
+        uuid.UUID(pInfo[1].split("#")[1], version=5)
+        currentEggs.remove(pInfo[1])
+    except ValueError:
+        print("invalid id")
+        return False
+    return True
+
+
+def assertNewEggReal(str: str) -> bool:
+    pInfo = str.split(" ")
     try:
         uuid.UUID(pInfo[1].split("#")[1], version=5)
         currentEggs.append(pInfo[1])
     except ValueError:
         print("invalid id")
+        return False
+    try:
+        uuid.UUID(pInfo[2].split("#")[1], version=5)
+        currentPlayers.append(pInfo[1])
+    except ValueError:
+        if pInfo[2].split("#")[1] not in teamnames:
+            print("invalid id")
+            return False
+    try:
+        int(pInfo[3])
+    except ValueError:
+        print("invalid posX")
+        return False
+    try:
+        int(pInfo[4])
+    except ValueError:
+        print("invalid posY")
         return False
     return True
 
@@ -53,7 +82,7 @@ def assertNewPlayerGraphical(str: str) -> bool:
     except ValueError:
         print("invalid level")
         return False
-    return pInfo[6] == "test" or pInfo[6] == "test2"
+    return pInfo[6] in teamnames
 
 
 def assertPlayerExist(n: str) -> bool:
@@ -92,8 +121,23 @@ def assertRessource(prout: str) -> bool:
     return True
 
 
+def assertIncantationEnd(prout: str) -> bool:
+    pInfo = prout.split(" ")
+    try:
+        int(pInfo[1])
+    except ValueError:
+        print("invalid posX")
+        return False
+    try:
+        int(pInfo[2])
+    except ValueError:
+        print("invalid posX")
+        return False
+    return pInfo[3] in ["ok", "ko"]
+
+
 graphicTab: dict[str, Callable[[str], bool]] = {
-    "msz": lambda prout: len(prout.split(" ")) == 2
+    "msz": lambda prout: len(prout.split(" ")) == 3
     and len([x for x in prout.split(" ") if x.isdigit()]) == 2,
     "bct": lambda prout: len(prout.split(" ")) == 9
     and len([x for x in prout.split(" ") if x.isdigit()]) == 9,
@@ -110,9 +154,11 @@ graphicTab: dict[str, Callable[[str], bool]] = {
     "pdi": endPlayer,
     "pic": assertIncantation,
     "suc": lambda prout: False,
-    "ebo": assertNewEgg,
+    "ebo": endEgg,
     "pgt": assertRessource,
     "pdr": assertRessource,
+    "enw": assertNewEggReal,
+    "pie": assertIncantationEnd,
 }
 
 
@@ -163,4 +209,6 @@ if __name__ == "__main__":
     networkGraphic.addToSendQueue("GRAPHIC\n")
     networkGraphic.send()
 
+    networkGraphic.addToSendQueue("msz\n")
+    networkGraphic.send()
     unittest.main()
