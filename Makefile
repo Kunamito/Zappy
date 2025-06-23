@@ -37,7 +37,19 @@ fclean: clean
 
 re: fclean all
 
-tests_run:
+run_server_test: $(GRAPHIC_NAME)
+	./zappy_server -c 2 -n test test2 -p 4242 -x 10 -y 10 -f 200
+
+run_graphical_tests: $(GRAPHIC_NAME)
+	python ./tests/graphicTests.py
+
+run_ai_tests: $(AI_NAME)
+	python ./tests/tests.py
+
+functional_tests: all
+	make -j 2 run_graphical_tests  run_ai_tests
+
+tests_run: functional_tests
 	make $@ -C  server
 
 .PHONY: all clean fclean re

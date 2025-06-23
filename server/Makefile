@@ -115,7 +115,6 @@ asan: CC = clang -fsanitize=address
 asan: re
 
 tests_run: all
-	python3 tests/tests.py
 	make $@ -C lib/lib_vector
 	make $@ -C lib/lib_linked_lists
 
