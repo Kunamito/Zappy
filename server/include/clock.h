@@ -8,7 +8,7 @@
 #ifndef CLOCK_H
     #define CLOCK_H
 
-    #include <stdio.h>
+    #include <unistd.h>
 
 ssize_t get_now(void);
 

@@ -50,6 +50,12 @@ SRC	=	$(addprefix src/,\
 						other_requests.c	\
 						player_requests.c	\
 					)	\
+					$(addprefix gui_broadcasts/,\
+						egg_broadcasts.c	\
+						misc_broadcasts.c	\
+						player_broadcasts.c	\
+						incantation_broadcasts.c	\
+					)	\
 				)	\
 				client_handling.c	\
 				clock.c	\

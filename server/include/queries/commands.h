@@ -6,9 +6,9 @@
 */
 
 #ifndef COMMANDS_H
-    #define COMMANDS_H
-
-    #include "server.h"
+#define COMMANDS_H
+#include "server.h"
+#include "math_vector.h"
 
 typedef bool (*command_f_t)(server_t *, size_t, char const *);
 
@@ -16,14 +16,14 @@ typedef struct command_s {
     char *symbol;
     command_f_t command;
     size_t cast_time;
-}command_t;
+} command_t;
 
 typedef struct manager_s {
     client_type_t type;
     command_t *command_tab;
     size_t nb_command;
     command_f_t default_command;
-}manager_t;
+} manager_t;
 
 bool move_forward(server_t *, size_t, char const *);
 bool turn_right(server_t *, size_t, char const *);
@@ -86,14 +86,31 @@ bool send_to_gui(server_t *server, char const *message);
 bool check_team(server_t *, size_t, char const *);
 
 static const manager_t MANAGER_TAB[] = {
-    {PLAYER, (command_t *)AI_COMMAND_TAB,
+    {PLAYER, (command_t *) AI_COMMAND_TAB,
         sizeof(AI_COMMAND_TAB) / sizeof(command_t), send_ko},
-    {GRAPHICAL, (command_t *)GUI_COMMAND_TAB,
+    {GRAPHICAL, (command_t *) GUI_COMMAND_TAB,
         sizeof(GUI_COMMAND_TAB) / sizeof(command_t), send_ko},
     {UNKNOW, NULL, 0, check_team},
 };
 
 static const size_t NB_MANAGER = sizeof(MANAGER_TAB) / sizeof(manager_t);
 
+bool gui_player_layEgg(server_t *server, size_t i);
+bool gui_player_egg_born(server_t *server, size_t i, int eggn);
+bool gui_player_egg_death(server_t *server, size_t i, int eggn);
+bool gui_player_egg_layed(
+    server_t *server, size_t i, int eggn, coord_t *coords);
 
+bool gui_player_death(server_t *server, size_t i);
+bool gui_player_broadcast(server_t *server, size_t i, char const *args);
+bool gui_player_connection(server_t *server, size_t i);
+bool gui_player_kicked(server_t *server, size_t i);
+
+bool gui_player_broadcast(server_t *server, size_t i, char const *args);
+bool gui_player_connection(server_t *server, size_t i);
+bool gui_player_kicked(server_t *server, size_t i);
+bool gui_player_death(server_t *server, size_t i);
+
+bool gui_player_incantation_end(
+    server_t *server, size_t i, coord_t *tile, bool result);
 #endif
