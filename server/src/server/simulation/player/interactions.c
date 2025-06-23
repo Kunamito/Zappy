@@ -20,7 +20,7 @@
 
 bool dup_player(server_t *server, size_t index, char const *)
 {
-    egg_t egg = {game_infos(server, index)->pos, NULL};
+    egg_t egg = {game_infos(server, index)->pos, {0}};
     team_infos_t *team =
         &server->team_infos[client_infos(server, index)->team_id];
 
