@@ -8,11 +8,12 @@
 #ifndef CORE_HPP_
 #define CORE_HPP_
 
+#include <raylib.h>
+
 #include <cstddef>
 #include <functional>
 #include <map>
 #include <memory>
-#include <raylib.h>
 #include <vector>
 
 #include "GameInfo.hpp"
@@ -22,42 +23,44 @@
 #include "utils/Vector.hpp"
 
 class Core {
-public:
-  Core(double width, double height, Math::Vector3D camPos, size_t framerate,
-       GameInfo &infos);
-  ~Core();
+   public:
+    Core(double width, double height, Math::Vector3D camPos, size_t framerate,
+         GameInfo &infos);
+    ~Core();
 
-  void setGameInfos(GameInfo &infos) { gameInfos_ = infos; }
-  void run(std::atomic<bool> &running);
+    void setGameInfos(GameInfo &infos) {
+        gameInfos_ = infos;
+    }
+    void run(std::atomic<bool> &running);
 
-private:
-  void updateMapSize(void);
-  void movePlayer(const std::string &key);
-  void rotatePlayer(const std::string &key);
-  void updatePlayers(void);
-  void updateObjects(void);
-  void handleKeyboard(void);
-  void handleMouse(void);
-  void updateUI(void);
+   private:
+    void updateMapSize(void);
+    void movePlayer(const std::string &key);
+    void rotatePlayer(const std::string &key);
+    void updatePlayers(void);
+    void updateObjects(void);
+    void handleKeyboard(void);
+    void handleMouse(void);
+    void updateUI(void);
+    void handleEvents(void);
 
-  void disableCrossair(void);
+    void disableCrossair(void);
 
-  int mapX_;
-  int mapY_;
-  std::reference_wrapper<GameInfo> gameInfos_;
-  Window window_;
-  Cam cam_;
-  std::map<std::string, Model> models_;
-  std::map<std::string, Texture2D> textures_;
-  std::map<std::string, std::pair<std::vector<ModelAnimation>, int>>
-      animations_;
-  std::map<std::string, Font> fonts_;
-  std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
-  std::pair<int, int> selectedTile_ = {0, 0};
+    int mapX_;
+    int mapY_;
+    std::reference_wrapper<GameInfo> gameInfos_;
+    Window window_;
+    Cam cam_;
+    std::map<std::string, Model> models_;
+    std::map<std::string, Texture2D> textures_;
+    std::map<std::string, std::pair<std::vector<ModelAnimation>, int>>
+        animations_;
+    std::map<std::string, Font> fonts_;
+    std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
+    std::pair<int, int> selectedTile_ = {0, 0};
 
-  const std::map<KeyboardKey, std::function<void (void)>> keyboardFunctions_ {
-    {KEY_K, [this] (void) {disableCrossair();}}
-  };
+    const std::map<KeyboardKey, std::function<void(void)>> keyboardFunctions_{
+        {KEY_K, [this](void) { disableCrossair(); }}};
 };
 
 #endif /* !CORE_HPP_ */

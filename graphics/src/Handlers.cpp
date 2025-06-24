@@ -77,9 +77,7 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
             players.insert({n, p});
         });
 
-        info._events.modify([n](EventsManager &evts) {
-            evts.pushEvent(Events::playerBorn(n));
-        });
+        info._events.pushEvent(Events::playerBorn(n, p.getPosX(), p.getPosY()));
         Logger::log(Logger::LogLevel::DEBUG, "New player: " + n);
     } catch (SerializeException &e) {
         Logger::log(Logger::LogLevel::ERR, e.what());
@@ -100,16 +98,28 @@ void Handlers::PlayerPos(GameInfo &info, Response &response) {
         STR_ORIENT.find(orient) == STR_ORIENT.end()) {
         return;
     }
+    Orientation newOrientation = STR_ORIENT.find(orient)->second;
 
-    info._players.modify(
-        [n, X, Y, orient](std::map<std::string, Player> &players) {
-            if (players.find(n) == players.end()) {
-                return;
-            }
-            players[n]._orientation = STR_ORIENT.find(orient)->second;
-            players[n]._Xpos = X;
-            players[n]._Ypos = Y;
-        });
+    info._players.modify([&info, n, X, Y, newOrientation](
+                             std::map<std::string, Player> &players) {
+        if (players.find(n) == players.end()) {
+            return;
+        }
+        if (players[n]._orientation != newOrientation) {
+            info._events.pushEvent(
+                Events::playerRotate(players[n], newOrientation));
+        }
+        if (players[n]._Xpos != X) {
+            info._events.pushEvent(Events::playerMove(players[n], X, 0));
+        }
+        if (players[n]._Xpos != Y) {
+            info._events.pushEvent(Events::playerMove(players[n], Y, 0));
+        }
+
+        players[n]._orientation = newOrientation;
+        players[n]._Xpos = X;
+        players[n]._Ypos = Y;
+    });
 }
 
 void Handlers::PlayerLevel(GameInfo &info, Response &response) {
@@ -166,14 +176,13 @@ void Handlers::PlayerExpulsion(GameInfo &info, Response &response) {
     if (stream.fail()) {
         throw SerializeException("id");
     }
-    info._players.modify([n](std::map<std::string, Player> &players) {
+    info._players.modify([&info, n](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
             return;
         }
         players.erase(n);
+        info._events.pushEvent(Events::playerDeath(n));
     });
-    info._events.modify(
-        [n](EventsManager &evts) { evts.pushEvent(Events::playerDeath(n)); });
 }
 
 void Handlers::PlayerDie(GameInfo &info, Response &response) {
@@ -183,14 +192,13 @@ void Handlers::PlayerDie(GameInfo &info, Response &response) {
     if (stream.fail()) {
         throw SerializeException("id");
     }
-    info._players.modify([n](std::map<std::string, Player> &players) {
+    info._players.modify([&info, n](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
             return;
         }
         players.erase(n);
+        info._events.pushEvent(Events::playerDeath(n));
     });
-    info._events.modify(
-        [n](EventsManager &evts) { evts.pushEvent(Events::playerDeath(n)); });
 }
 
 void Handlers::PlayerBroadCast(GameInfo &info, Response &response) {
@@ -232,9 +240,7 @@ void Handlers::PlayerIncantation(GameInfo &info, Response &response) {
             players.find(playersid[0])->second._incanter = true;
             for (auto i : playersid) {
                 players.find(i)->second._incanting = true;
-                info._events.modify([i, X, Y](EventsManager &evts) {
-                    evts.pushEvent(Events::playerEncant(i, X, Y));
-                });
+                info._events.pushEvent(Events::playerEncant(i, X, Y));
             }
         });
 }
@@ -251,31 +257,18 @@ void Handlers::PlayerIncantationEnd(GameInfo &info, Response &response) {
     stream >> s;
     bool success = s == "ok" ? true : false;
 
-    info._players.modify([X, Y, success,
-                          &info](std::map<std::string, Player> &players) {
-        for (auto i : players) {
-            if (i.second._Xpos == X && i.second._Ypos == Y &&
-                i.second._incanting) {
-                i.second._incanting = false;
-                i.second._incanter = false;
+    info._players.modify(
+        [X, Y, success, &info](std::map<std::string, Player> &players) {
+            for (auto i : players) {
+                if (i.second._Xpos == X && i.second._Ypos == Y &&
+                    i.second._incanting) {
+                    i.second._incanting = false;
+                    i.second._incanter = false;
+                }
+                info._events.pushEvent(
+                    Events::playerEncantEnd(i.first, X, Y, success));
             }
-            info._events.modify([i, X, Y, success](EventsManager &evts) {
-                evts.pushEvent(Events::playerEncantEnd(i.first, X, Y, success));
-            });
-        }
-    });
-}
-
-void Handlers::PlayerEggLayer(GameInfo &info, Response &response) {
-    std::stringstream stream(response.content);
-    std::string n;
-    stream >> n;
-    if (stream.fail()) {
-        throw SerializeException("id");
-    }
-    info._players.modify([n](std::map<std::string, Player> &p) {
-        p.find(n)->second._islaying = true;
-    });
+        });
 }
 
 void Handlers::RessourceDropped(GameInfo &info, Response &response) {
@@ -294,9 +287,11 @@ void Handlers::RessourceDropped(GameInfo &info, Response &response) {
             return p.find(n)->second;
         });
 
-    info._tiles.modify([n, p, i](std::vector<std::vector<Tile>> &bd) {
+    info._tiles.modify([&info, n, p, i](std::vector<std::vector<Tile>> &bd) {
         bd[p._Ypos][p._Xpos]._ressources.setRessourceAmmount(
             (Ressources::RessourcesIdx)i, 1);
+        info._events.pushEvent(
+            Events::playerDrop(p, (Ressources::RessourcesIdx)i));
     });
 }
 
@@ -316,9 +311,24 @@ void Handlers::RessourceCollected(GameInfo &info, Response &response) {
             return p.find(n)->second;
         });
 
-    info._tiles.modify([n, p, i](std::vector<std::vector<Tile>> &bd) {
+    info._tiles.modify([&info, n, p, i](std::vector<std::vector<Tile>> &bd) {
         bd[p._Ypos][p._Xpos]._ressources.setRessourceAmmount(
             (Ressources::RessourcesIdx)i, -1);
+        info._events.pushEvent(
+            Events::playerDrop(p, (Ressources::RessourcesIdx)i));
+    });
+}
+
+void Handlers::PlayerEggLayer(GameInfo &info, Response &response) {
+    std::stringstream stream(response.content);
+    std::string n;
+    stream >> n;
+    if (stream.fail()) {
+        throw SerializeException("id");
+    }
+    info._players.modify([&info, n](std::map<std::string, Player> &p) {
+        p.find(n)->second._islaying = true;
+        info._events.pushEvent(Events::playerLayingEgg(p.find(n)->second));
     });
 }
 
@@ -340,18 +350,21 @@ void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
         })) {
         Player p = info._players.accesscpy<Player>(
             [n](std::map<std::string, Player> &p) {
+                p.find(n)->second._islaying = false;
                 return p.find(n)->second;
             });
 
         info._eggs.modify([e, n, X, Y, p](std::map<std::string, Egg> &eggs) {
             eggs.insert({e, {n, p._teamName, X, Y}});
         });
+        info._events.pushEvent(Events::playerLayingEgg(p));
     } else {
         n.erase(0, 1);
         info._eggs.modify([e, n, X, Y](std::map<std::string, Egg> &eggs) {
             eggs.insert({e, {n, n, X, Y}});
         });
     }
+    info._events.pushEvent(Events::EggCreation(X, Y));
 }
 
 void Handlers::EggConnection(GameInfo &info, Response &response) {
@@ -365,7 +378,8 @@ void Handlers::EggConnection(GameInfo &info, Response &response) {
         [e](std::map<std::string, Egg> &eggs) { return eggs.find(e)->second; });
 
     info._eggs.modify(
-        [e, p](std::map<std::string, Egg> &eggs) { eggs.erase(e); });
+        [&info, e, p](std::map<std::string, Egg> &eggs) { eggs.erase(e); });
+    info._events.pushEvent(Events::EggBorn(e));
 }
 
 void Handlers::EggDeath(GameInfo &info, Response &response) {
@@ -380,6 +394,7 @@ void Handlers::EggDeath(GameInfo &info, Response &response) {
 
     info._eggs.modify(
         [e, p](std::map<std::string, Egg> &eggs) { eggs.erase(e); });
+    info._events.pushEvent(Events::EggDeath(e));
 }
 
 void Handlers::TimeUnitSetter(GameInfo &info, Response &response) {

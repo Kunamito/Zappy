@@ -5,6 +5,8 @@
 ** Core
 */
 
+#include "graphical/Core.hpp"
+
 #include <raylib.h>
 #include <rlgl.h>
 
@@ -16,7 +18,7 @@
 #include <optional>
 #include <string>
 
-#include "graphical/Core.hpp"
+#include "Events.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
@@ -217,18 +219,8 @@ void Core::updatePlayers(void) {
         gameInfos_.get().updatePlayerPos(key);
     }
     for (auto const &[key, player] : players.value()) {
-        if (objects_.find(key) == objects_.end()) {
-            objects_.insert_or_assign(
-                key, std::make_unique<RayLibModel>(
-                         Math::Vector3D(player.getPosX() * 2, 1,
-                                        player.getPosY() * 2),
-                         std::ref(models_.at("1")),
-                         std::ref(animations_.at("2").first), 10, 0,
-                         Math::Vector3D(0.2, 0.2, 0.2)));
-        } else {
-            movePlayer(key);
-            rotatePlayer(key);
-        }
+        movePlayer(key);
+        rotatePlayer(key);
     }
 }
 
@@ -320,13 +312,34 @@ void Core::handleMouse(void) {
     std::cout << "Selected tile: " << selectedTile_.first << ", "
               << selectedTile_.second << std::endl;
 }
+void Core::handleEvents(void) {
+    Events events;
+
+    while (gameInfos_.get()._events.getEvents(events)) {
+        if (events.type == Events::PLAYER) {
+            if (events.desc == Events::DESTUCTION) {
+                objects_.erase(events.id);
+            }
+            if (events.desc == Events::CREATION) {
+                objects_.insert_or_assign(
+                    events.id,
+                    std::make_unique<RayLibModel>(
+                        Math::Vector3D(events.tileX * 2, 1, events.tileY * 2),
+                        std::ref(models_.at("1")),
+                        std::ref(animations_.at("2").first), 10, 0,
+                        Math::Vector3D(0.2, 0.2, 0.2)));
+            }
+        }
+    }
+}
 
 void Core::run(std::atomic<bool> &running) {
     this->updateMapSize();
     this->cam_.setMode(CAMERA_FREE);
 
     while (this->window_.shouldClose() && running) {
-        if (this->window_.windowFocused() && !this->window_.isCrossair_()) this->cam_.update();
+        if (this->window_.windowFocused() && !this->window_.isCrossair_())
+            this->cam_.update();
         SetWindowTitle(std::to_string(GetFPS()).c_str());
         this->window_.startDrawing();
         this->window_.clear(WHITE);
@@ -339,6 +352,7 @@ void Core::run(std::atomic<bool> &running) {
         this->window_.stopDrawing();
         this->handleKeyboard();
         this->handleMouse();
+        this->handleEvents();
     }
 }
 
