@@ -25,6 +25,7 @@
 #include "graphical/RayLibCube.hpp"
 #include "graphical/RayLibModel.hpp"
 #include "graphical/Window.hpp"
+#include "rlImGui.h"
 #include "utils/Vector.hpp"
 
 static void DrawTextCodepoint3D(Font font, int codepoint, Vector3 position,
@@ -173,6 +174,8 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     this->fonts_.insert_or_assign("1", GetFontDefault());
     Texture2D texture = LoadTexture("graphics/assets/textures/iron.png");
     textures_.insert_or_assign("grass", texture);
+
+    rlImGuiSetup(true);
 }
 
 void Core::updateMapSize(void) {
@@ -367,4 +370,5 @@ void Core::run(std::atomic<bool> &running) {
 }
 
 Core::~Core() {
+    rlImGuiShutdown();
 }

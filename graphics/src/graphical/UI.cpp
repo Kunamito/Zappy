@@ -6,6 +6,8 @@
 */
 
 #include "graphical/Core.hpp"
+#include "imgui.h"
+#include "rlImGui.h"
 
 void Core::updateUI(void) {
     std::optional<std::vector<std::vector<Tile>>> tiles =
@@ -59,4 +61,8 @@ void Core::updateUI(void) {
                    this->gameInfos_.get().getMapY());
     DrawText(mapSizeText, screenWidth - MeasureText(mapSizeText, 25) - 10, 30,
              25, DARKGREEN);
+    rlImGuiBegin();
+    ImGuiIO& io = ImGui::GetIO();
+    ImGui::Text("hello world");
+    rlImGuiEnd();
 }

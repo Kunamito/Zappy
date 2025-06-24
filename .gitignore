@@ -21,3 +21,4 @@ vgcore*
 *.log
 __pycache__
 zappy_client
+imgui.ini
