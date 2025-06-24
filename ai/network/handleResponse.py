@@ -14,7 +14,6 @@ from interfaces.IAI import IAI
 
 class AIResponseHandler:
     @staticmethod
-
     def updateInventory(ai: IAI, respond: str, request : str) -> None:
         stones: list[str] = respond[1:-1].split(", ")
         for elem in stones:
@@ -58,16 +57,14 @@ class AIResponseHandler:
     @staticmethod
     def turnRight(ai: IAI, respond: str, request : str) -> None:
         directions: list[Direction] = list(Direction)
-        for index, dir in enumerate(directions, 1):
-            if dir == ai.direction:
-                ai.direction = directions[((index + 1) % len(directions)) - 1]
+        current_index = directions.index(ai.direction)
+        ai.direction = directions[(current_index + 1) % len(directions)]
 
     @staticmethod
     def turnLeft(ai: IAI, respond: str, request : str) -> None:
         directions: list[Direction] = list(Direction)
-        for index, dir in enumerate(directions, 1):
-            if dir == ai.direction:
-                ai.direction = directions[((index - 1) % len(directions)) - 1]
+        current_index = directions.index(ai.direction)
+        ai.direction = directions[(current_index - 1) % len(directions)]
 
     @staticmethod
     def broadcast(ai: IAI, respond: str, request : str) -> None:
@@ -93,6 +90,8 @@ class AIResponseHandler:
             return
         object: Resource = Resource(request.split()[1])
         ai.inventory[object] += 1
+        ai.map.tiles[ai.position].resources[object] -= 1
+        print("\nTake", object)
 
     @staticmethod
     def setObjectDown(ai: IAI, respond: str, request : str) -> None:
@@ -100,9 +99,11 @@ class AIResponseHandler:
             return
         object: Resource = Resource(request.split()[1])
         ai.inventory[object] -= 1
+        ai.map.tiles[ai.position].resources[object] += 1
 
     @staticmethod
     def makeIncantation(ai: IAI, respond: str, request : str) -> None:
         if respond == "ko":
             return
         ai.level += 1
+        ai.logger.debug("AI - Elevation: %d -> %d", ai.level - 1, ai.level)
