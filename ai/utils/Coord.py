@@ -33,6 +33,8 @@ class Coord():
         return Coord(self._x % other._x, self._y % other._y)
 
     def __eq__(self, other: object) -> bool:
+        if (self is None or other is None):
+            return self is None and other is None
         return self._x == other._x and self._y == other._y
 
     def __hash__(self) -> int:

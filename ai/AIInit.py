@@ -96,6 +96,7 @@ class AIInit:
                         return
                     ##
                     self.__respondQueue.put(message)
+                    
 
                     print("Receive:", message)
         except ServerDisconnectedError:

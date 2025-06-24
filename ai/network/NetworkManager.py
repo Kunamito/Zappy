@@ -74,6 +74,9 @@ class NetworkManager:
         except ServerDisconnectedError:
             self._logger.warning("Network - Server closed the connection.")
             raise
+        except BrokenPipeError:
+            self._logger.warning("Network - Server closed the connection.")
+            raise ServerDisconnectedError("Server closed the connection.")
         except Exception as e:
             self._logger.debug("Network - Error send: %s", e)
             raise NetworkError("Error occurred") from e
