@@ -1,0 +1,112 @@
+##
+## EPITECH PROJECT, 2025
+## B-YEP-400-PAR-4-1-zappy-abel.daverio
+## File description:
+## ResourceFinder
+##
+
+from interfaces.IAI import IAI
+from game.Elevation import Resource
+from utils.Coord import Coord
+from game.Direction import Direction
+from collections import deque
+
+class ResourceFinder():
+    def __init__(self, ai: IAI, targets: list[Resource]):
+        self._ai = ai
+        self._targets : list[Resource] = targets
+        self._currentTarget : Coord = None
+        self._targetCounter : int = 0
+        self._recentTiles : deque[Coord] = deque(maxlen=3)
+
+    @property
+    def ai(self) -> IAI:
+        return self._ai
+
+    @ai.setter
+    def ai(self, value: IAI) -> None:
+        self._ai = value
+
+    @property
+    def targets(self) -> list[Resource]:
+        return self._targets
+
+    @targets.setter
+    def targets(self, value: list[Resource]) -> None:
+        self._targets = value
+
+    def findBestTile(self) -> Coord:
+        if self._currentTarget is not None:
+            if self._targetCounter < 5:
+                self._targetCounter += 1
+                return self._currentTarget
+            else:
+                self._currentTarget = None
+
+        best_score : float = 0
+        best_tile : Coord = None
+
+        for coord, tile in self._ai.map.tiles.items():
+            if coord in self._recentTiles:
+                continue
+            total_score = 0
+            for res in self._targets:
+                quantity = tile.resources[res]
+                if quantity == 0:
+                    continue
+                distance = abs(self._ai.position.x - coord.x) + abs(self._ai.position.y - coord.y)
+                if distance == 0:
+                    distance = 0.1
+                total_score += (tile.trust * quantity) / distance
+            if total_score > best_score + 0.1:
+                best_score = total_score
+                best_tile = coord
+
+        if best_tile is None:
+            self._recentTiles.clear()
+            return best_tile
+
+        self._currentTarget = best_tile
+        self._targetCounter = 0
+        self._recentTiles.append(best_tile)
+        return best_tile
+
+    def getAction(self, targetCoord : Coord) -> str:
+        tile = self._ai.map.tiles.get(self._ai.position)
+        actions = ""
+        if tile:
+            for res in self._targets:
+                if tile.resources[res] > 0:
+                    actions += "Take {}\n".format(res.value)
+            if len(actions) > 0:
+                return actions
+
+        if (self._ai.position == targetCoord):
+            return "Forward\n"
+
+        nextDir = self.__getDirection(self._ai.position, targetCoord)
+        if nextDir != self._ai.direction:
+            return self.__turnTowards(nextDir)
+        return "Forward\n"
+
+    def __turnTowards(self, wanted: Direction) -> str:
+        directions : list[Direction] = list(Direction)
+        current : int = directions.index(self._ai.direction)
+        target : int = directions.index(wanted)
+
+        if (target - current) % 4 == 1:
+            return "Right\n"
+        elif (current - target) % 4 == 1:
+            return "Left\n"
+        else:
+            return "Right\nRight\n"
+
+    def __getDirection(self, src: Coord, dst: Coord) -> Direction:
+        if src.y < dst.y:
+            return Direction.DOWN
+        elif src.y > dst.y:
+            return Direction.UP
+        elif src.x < dst.x:
+            return Direction.RIGHT
+        else:
+            return Direction.LEFT

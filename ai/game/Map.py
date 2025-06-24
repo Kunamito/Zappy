@@ -12,12 +12,12 @@ from collections import defaultdict
 
 class TileInfo:
     def __init__(
-        self, resources: dict[Resource, int] = None, trust: int = None
+        self, resources: dict[Resource, int] = None, trust: float = None
     ) -> None:
         self._resources: dict[Resource, int] = (
             resources if resources is not None else defaultdict(int)
         )
-        self._trust: int = trust if trust is not None else 0
+        self._trust: float = trust if trust is not None else 1.0
 
     def __str__(self) -> str:
         tileStr: str = "Tile:\n"
@@ -71,9 +71,9 @@ class Map:
         return self._tiles
 
     def updateTiles(self, position: Coord, resources: dict[Resource, int]) -> None:
-        tile: TileInfo = TileInfo(resources, 0)
+        tile: TileInfo = TileInfo(resources, 1.0)
         self._tiles[position] = tile
 
     def updateTrust(self) -> None:
         for tile in self._tiles.values():
-            tile.trust += 0.1
+            tile.trust = max(0.0, tile.trust - 0.05)
