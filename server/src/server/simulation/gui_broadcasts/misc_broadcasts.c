@@ -60,7 +60,7 @@ static bool player(server_t *server, size_t index, int i)
 }
 
 static bool egg(
-    server_t *server, size_t index, egg_t const *egg, char const *teamname)
+    server_t *server, size_t, egg_t const *egg, char const *teamname)
 {
     char buffer[4096] = {0};
 
@@ -78,7 +78,7 @@ bool welcome_bundle(server_t *server, size_t index)
         }
     }
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
-        for (int e = 0; e < vector_size(server->team_infos[i].egg_vector);
+        for (size_t e = 0; e < vector_size(server->team_infos[i].egg_vector);
             e++) {
             if (!egg(server, index, &server->team_infos[i].egg_vector[e],
                     server->team_infos[i].name)) {
