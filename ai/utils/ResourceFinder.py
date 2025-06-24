@@ -10,6 +10,7 @@ from game.Elevation import Resource
 from utils.Coord import Coord
 from game.Direction import Direction
 from collections import deque
+from game.Map import TileInfo
 
 class ResourceFinder():
     def __init__(self, ai: IAI, targets: list[Resource]):
@@ -34,6 +35,30 @@ class ResourceFinder():
     @targets.setter
     def targets(self, value: list[Resource]) -> None:
         self._targets = value
+
+    @property
+    def currentTarget(self) -> Coord:
+        return self._currentTarget
+
+    @currentTarget.setter
+    def currentTarget(self, value: Coord) -> None:
+        self._currentTarget = value
+
+    @property
+    def targetCounter(self) -> int:
+        return self._targetCounter
+
+    @targetCounter.setter
+    def targetCounter(self, value: int) -> None:
+        self._targetCounter = value
+
+    @property
+    def recentTiles(self) -> deque[Coord]:
+        return self._recentTiles
+
+    @recentTiles.setter
+    def recentTiles(self, value: deque[Coord]) -> None:
+        self._recentTiles = value
 
     def findBestTile(self) -> Coord:
         if self._currentTarget is not None:
@@ -72,8 +97,8 @@ class ResourceFinder():
         return best_tile
 
     def getAction(self, targetCoord : Coord) -> str:
-        tile = self._ai.map.tiles.get(self._ai.position)
-        actions = ""
+        tile : TileInfo = self._ai.map.tiles[self._ai.position]
+        actions : str = ""
         if tile:
             for res in self._targets:
                 if tile.resources[res] > 0:
@@ -94,9 +119,9 @@ class ResourceFinder():
         current : int = directions.index(self._ai.direction)
         target : int = directions.index(wanted)
 
-        if (target - current) % 4 == 1:
+        if (target - current) % len(directions) == 1:
             return "Right\n"
-        elif (current - target) % 4 == 1:
+        elif (current - target) % len(directions) == 1:
             return "Left\n"
         else:
             return "Right\nRight\n"

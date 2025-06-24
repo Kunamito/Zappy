@@ -54,7 +54,7 @@ class AIBase(AIInit, IAI):
         return self._expectedResponses
 
     @expectedResponses.setter
-    def clientId(self, value: int) -> None:
+    def expectedResponses(self, value: int) -> None:
         self._expectedResponses = value
 
     @property
@@ -156,7 +156,7 @@ class AIBase(AIInit, IAI):
                 self._currentState = self._previousState
                 self._previousState = None
                 self.level += 1
-                self.logger.debug("\n- %s -\nAI - Elevation suffered: %d -> %d", self.clientId, self.level - 1, self.level)
+                self.logger.debug(" - %s -\n\tAI - Elevation suffered: %d -> %d", self.clientId, self.level - 1, self.level)
                 continue
 
             if (self.expectedResponses == 0):
@@ -167,7 +167,7 @@ class AIBase(AIInit, IAI):
 
             for command, action in PROTOCOL_TABLE.items():
                 if (request.split()[0] == command):
-                    self.logger.debug("\n- %s -\nAI - handle command: %s", self.clientId, command)
+                    self.logger.debug(" - %s -\n\tAI - handle command: %s", self.clientId, command)
                     action(self, response, request)
             if self._previousState is not None and self._expectedResponses == 0:
                 self._currentState = self._previousState
