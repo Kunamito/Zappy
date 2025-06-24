@@ -18,6 +18,7 @@
 #include <optional>
 #include <string>
 
+#include "Data/Map.hpp"
 #include "Events.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
@@ -190,12 +191,12 @@ void Core::updateMapSize(void) {
                 "platform_" + std::to_string(i) + "_" + std::to_string(j);
             if (objects_.find(name) != objects_.end()) {
                 objects_.at(name)->setPos(
-                    Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f));
+                    Math::Vector3D(i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR));
                 continue;
             }
             objects_.insert_or_assign(
                 name, std::make_unique<RayLibCube>(
-                          Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f), 2.0f,
+                          Math::Vector3D(i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR), TILE_MULTIPLICATOR,
                           std::ref(textures_.at("grass"))));
         }
     }
@@ -205,8 +206,8 @@ void Core::movePlayer(const std::string &key) {
     objects_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(player.value().getPosX() * 2, 1,
-                           player.value().getPosY() * 2);
+    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR, 1,
+                           player.value().getPosY() * TILE_MULTIPLICATOR);
     Math::Vector3D offset = nextPos - objects_.at(key)->getPos();
     if (offset.length() < 0.06) return;
     objects_.at(key)->setMoving(true);
@@ -337,10 +338,10 @@ void Core::handleEvents(void) {
                 objects_.insert_or_assign(
                     events.id,
                     std::make_unique<RayLibModel>(
-                        Math::Vector3D(events.tileX * 2, 1, events.tileY * 2),
+                        Math::Vector3D(events.tileX * TILE_MULTIPLICATOR, TILE_MULTIPLICATOR, events.tileY * TILE_MULTIPLICATOR),
                         std::ref(models_.at("1")),
                         std::ref(animations_.at("2").first), 10, 0,
-                        Math::Vector3D(0.2, 0.2, 0.2)));
+                        Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
             }
         }
     }

@@ -22,6 +22,9 @@
 #include "graphical/Window.hpp"
 #include "utils/Vector.hpp"
 
+
+#define TILE_MULTIPLICATOR 4
+
 class Core {
    public:
     Core(double width, double height, Math::Vector3D camPos, size_t framerate,
