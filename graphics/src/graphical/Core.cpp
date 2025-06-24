@@ -206,7 +206,7 @@ void Core::movePlayer(const std::string &key) {
     objects_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR, 1,
+    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR, objects_.at(key)->getPos().y,
                            player.value().getPosY() * TILE_MULTIPLICATOR);
     Math::Vector3D offset = nextPos - objects_.at(key)->getPos();
     if (offset.length() < 0.06) return;
@@ -224,7 +224,6 @@ void Core::updatePlayers(void) {
     }
     for (auto const &[key, player] : players.value()) {
         movePlayer(key);
-        rotatePlayer(key);
     }
 }
 
@@ -249,9 +248,9 @@ void Core::updateObjects(void) {
         object->draw();
         object->update();
         if (key.find("platform_") != std::string::npos) {
-            std::string coords = std::to_string((int)(object->getPos().x / 2)) +
+            std::string coords = std::to_string((int)(object->getPos().x / TILE_MULTIPLICATOR)) +
                                  ",\n" +
-                                 std::to_string((int)(object->getPos().z / 2));
+                                 std::to_string((int)(object->getPos().z / TILE_MULTIPLICATOR));
             DrawText3D(this->fonts_.at("1"), coords.c_str(),
                        Vector3(object->getPos().x, object->getPos().y + 2,
                                object->getPos().z),
@@ -320,8 +319,8 @@ void Core::handleMouse(void) {
         return;
     }
     objects_.at(hitObjectName)->setColor(LIGHTGRAY);
-    selectedTile_.first = objects_.at(hitObjectName)->getPos().x / 2;
-    selectedTile_.second = objects_.at(hitObjectName)->getPos().z / 2;
+    selectedTile_.second = objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
+    selectedTile_.first = objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
     std::cout << "Selected tile: " << selectedTile_.first << ", "
               << selectedTile_.second << std::endl;
               std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos() << std::endl;
@@ -338,10 +337,13 @@ void Core::handleEvents(void) {
                 objects_.insert_or_assign(
                     events.id,
                     std::make_unique<RayLibModel>(
-                        Math::Vector3D(events.tileX * TILE_MULTIPLICATOR, TILE_MULTIPLICATOR, events.tileY * TILE_MULTIPLICATOR),
+                        Math::Vector3D(events.tileX * TILE_MULTIPLICATOR, TILE_MULTIPLICATOR / 2., events.tileY * TILE_MULTIPLICATOR),
                         std::ref(models_.at("1")),
                         std::ref(animations_.at("2").first), 10, 0,
                         Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
+            }
+            if (events.desc == Events::ROTATION) {
+                rotatePlayer(events.id);
             }
         }
     }

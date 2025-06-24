@@ -18,6 +18,7 @@ class Events {
     enum EventsDescriptor {
         NODESC,
         MOVEMENT,
+        ROTATION,
         CREATION,
         DEATH,
         DESTUCTION,
@@ -125,7 +126,7 @@ class Events {
     static Events playerRotate(Player const &p, Orientation newOrientation) {
         return {
             .type = PLAYER,
-            .desc = MOVEMENT,
+            .desc = ROTATION,
             .id = p.getId(),
             .orientation = newOrientation,
             .OldOrientation = p.getOrientation(),
