@@ -19,8 +19,10 @@ from AIInit import AIInit
 from game.Elevation import ELEVATION_TABLE, Resource
 from game.Map import Map
 from game.Direction import Direction
+from game.Direction import DIRECTION_NUMBER
 from utils.Coord import Coord
 from utils.ResourceFinder import ResourceFinder
+from collections.abc import Callable
 
 class AIState(Enum):
     SEARCH_FOOD = 0
@@ -262,6 +264,7 @@ class AIBase(AIInit, IAI):
         self.network.addToSendQueue(actions)
 
     def __handleElevation(self) -> None:
+        print("current level", self.level)
         if (self._lastDirection == None):
             if (self.map.tiles[self.position].resources[Resource.PLAYER] >= ELEVATION_TABLE[self.level - 1].nbPlayer):
                 self._expectedResponses += 1
@@ -275,7 +278,11 @@ class AIBase(AIInit, IAI):
             if (self.map.tiles[self.position].resources[Resource.PLAYER] >= 1):
                 self._currentState = AIState.INACTIVE
                 return
-            # Suivre la direction du broadcast
+            for iterator, _ in DIRECTION_NUMBER:
+                if iterator == self._lastDirection:
+                    self.network.addToSendQueue(DIRECTION_NUMBER[iterator][1])
+                    self._expectedResponses += DIRECTION_NUMBER[iterator][1].count('\n')
+
 
     def __checkElevation(self) -> bool:
         for index, elevation in enumerate(ELEVATION_TABLE):
