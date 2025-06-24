@@ -268,6 +268,15 @@ void Core::disableCrossair(void) {
     }
 }
 
+void Core::tacticMode(void) {
+    if (this->cam_.getMoving()) {
+        this->cam_.setMoving(false);
+    }
+    this->cam_.setMoving(true);
+    this->cam_.setDestinationPos(Math::Vector3D(this->mapX_, this->mapX_ * this->mapY_ / 4., this->mapY_));
+    this->cam_.setDestinationTarget(Math::Vector3D(this->mapX_, 0, this->mapY_));
+}
+
 void Core::handleKeyboard(void) {
     for (const auto &[key, function] : keyboardFunctions_) {
         if (IsKeyPressed(key)) {
@@ -311,6 +320,7 @@ void Core::handleMouse(void) {
     selectedTile_.second = objects_.at(hitObjectName)->getPos().z / 2;
     std::cout << "Selected tile: " << selectedTile_.first << ", "
               << selectedTile_.second << std::endl;
+              std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos() << std::endl;
 }
 void Core::handleEvents(void) {
     Events events;

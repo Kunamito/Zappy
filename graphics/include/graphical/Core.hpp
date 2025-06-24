@@ -45,6 +45,7 @@ class Core {
     void handleEvents(void);
 
     void disableCrossair(void);
+    void tacticMode(void);
 
     int mapX_;
     int mapY_;
@@ -60,7 +61,9 @@ class Core {
     std::pair<int, int> selectedTile_ = {0, 0};
 
     const std::map<KeyboardKey, std::function<void(void)>> keyboardFunctions_{
-        {KEY_K, [this](void) { disableCrossair(); }}};
+        {KEY_K, [this](void) { disableCrossair(); }},
+        {KEY_I, [this](void) { tacticMode(); }}
+    };
 };
 
 #endif /* !CORE_HPP_ */
