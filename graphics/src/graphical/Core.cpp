@@ -16,6 +16,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 
 #include "Data/Map.hpp"
@@ -190,14 +191,15 @@ void Core::updateMapSize(void) {
             std::string name =
                 "platform_" + std::to_string(i) + "_" + std::to_string(j);
             if (objects_.find(name) != objects_.end()) {
-                objects_.at(name)->setPos(
-                    Math::Vector3D(i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR));
+                objects_.at(name)->setPos(Math::Vector3D(
+                    i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR));
                 continue;
             }
             objects_.insert_or_assign(
                 name, std::make_unique<RayLibCube>(
-                          Math::Vector3D(i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR), TILE_MULTIPLICATOR,
-                          std::ref(textures_.at("grass"))));
+                          Math::Vector3D(i * TILE_MULTIPLICATOR, 0.0f,
+                                         j * TILE_MULTIPLICATOR),
+                          TILE_MULTIPLICATOR, std::ref(textures_.at("grass"))));
         }
     }
 }
@@ -220,9 +222,11 @@ void Core::updatePlayers(void) {
         this->gameInfos_.get().getPlayers();
     if (!players.has_value()) return;
     for (auto const &[key, player] : players.value()) {
+        if (objects_.find(key) == objects_.end()) break;
         gameInfos_.get().updatePlayerPos(key);
     }
     for (auto const &[key, player] : players.value()) {
+        if (objects_.find(key) == objects_.end()) break;
         movePlayer(key);
         rotatePlayer(key);
     }
@@ -277,8 +281,10 @@ void Core::tacticMode(void) {
         this->cam_.setMoving(false);
     }
     this->cam_.setMoving(true);
-    this->cam_.setDestinationPos(Math::Vector3D(this->mapX_, this->mapX_ * this->mapY_ / 4., this->mapY_));
-    this->cam_.setDestinationTarget(Math::Vector3D(this->mapX_, 0, this->mapY_));
+    this->cam_.setDestinationPos(Math::Vector3D(
+        this->mapX_, this->mapX_ * this->mapY_ / 4., this->mapY_));
+    this->cam_.setDestinationTarget(
+        Math::Vector3D(this->mapX_, 0, this->mapY_));
 }
 
 void Core::handleKeyboard(void) {
@@ -324,7 +330,8 @@ void Core::handleMouse(void) {
     selectedTile_.second = objects_.at(hitObjectName)->getPos().z / 2;
     std::cout << "Selected tile: " << selectedTile_.first << ", "
               << selectedTile_.second << std::endl;
-              std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos() << std::endl;
+    std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
+              << std::endl;
 }
 void Core::handleEvents(void) {
     Events events;
@@ -338,7 +345,9 @@ void Core::handleEvents(void) {
                 objects_.insert_or_assign(
                     events.id,
                     std::make_unique<RayLibModel>(
-                        Math::Vector3D(events.tileX * TILE_MULTIPLICATOR, TILE_MULTIPLICATOR, events.tileY * TILE_MULTIPLICATOR),
+                        Math::Vector3D(events.tileX * TILE_MULTIPLICATOR,
+                                       TILE_MULTIPLICATOR,
+                                       events.tileY * TILE_MULTIPLICATOR),
                         std::ref(models_.at("1")),
                         std::ref(animations_.at("2").first), 10, 0,
                         Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
