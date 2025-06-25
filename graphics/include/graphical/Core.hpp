@@ -41,6 +41,7 @@ class Core {
     void rotatePlayer(const std::string &key);
     void updatePlayers(void);
     void updateObjects(void);
+    void updateRessources(void);
     void handleKeyboard(void);
     void handleMouse(void);
     void updateUI(void);
