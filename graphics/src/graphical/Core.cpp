@@ -11,7 +11,9 @@
 #include <rlgl.h>
 
 #include <cfloat>
+#include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
@@ -33,135 +35,6 @@
 #include "rlImGui.h"
 #include "utils/Vector.hpp"
 
-static void DrawTextCodepoint3D(Font font, int codepoint, Vector3 position,
-                                float fontSize, bool backface, Color tint) {
-    // Character index position in sprite font
-    // NOTE: In case a codepoint is not available in the font, index returned
-    // points to '?'
-    int index = GetGlyphIndex(font, codepoint);
-    float scale = fontSize / (float)font.baseSize;
-
-    // Character destination rectangle on screen
-    // NOTE: We consider charsPadding on drawing
-    position.x +=
-        (float)(font.glyphs[index].offsetX - font.glyphPadding) * scale;
-    position.z +=
-        (float)(font.glyphs[index].offsetY - font.glyphPadding) * scale;
-
-    // Character source rectangle from font texture atlas
-    // NOTE: We consider chars padding when drawing, it could be required for
-    // outline/glow shader effects
-    Rectangle srcRec = {font.recs[index].x - (float)font.glyphPadding,
-                        font.recs[index].y - (float)font.glyphPadding,
-                        font.recs[index].width + 2.0f * font.glyphPadding,
-                        font.recs[index].height + 2.0f * font.glyphPadding};
-
-    float width =
-        (float)(font.recs[index].width + 2.0f * font.glyphPadding) * scale;
-    float height =
-        (float)(font.recs[index].height + 2.0f * font.glyphPadding) * scale;
-
-    if (font.texture.id > 0) {
-        const float x = 0.0f;
-        const float y = 0.0f;
-        const float z = 0.0f;
-
-        // normalized texture coordinates of the glyph inside the font texture
-        // (0.0f -> 1.0f)
-        const float tx = srcRec.x / font.texture.width;
-        const float ty = srcRec.y / font.texture.height;
-        const float tw = (srcRec.x + srcRec.width) / font.texture.width;
-        const float th = (srcRec.y + srcRec.height) / font.texture.height;
-
-        rlCheckRenderBatchLimit(4 + 4 * backface);
-        rlSetTexture(font.texture.id);
-
-        rlPushMatrix();
-        rlTranslatef(position.x, position.y, position.z);
-
-        rlBegin(RL_QUADS);
-        rlColor4ub(tint.r, tint.g, tint.b, tint.a);
-
-        // Front Face
-        rlNormal3f(0.0f, 1.0f, 0.0f);  // Normal Pointing Up
-        rlTexCoord2f(tx, ty);
-        rlVertex3f(x, y, z);  // Top Left Of The Texture and Quad
-        rlTexCoord2f(tx, th);
-        rlVertex3f(x, y, z + height);  // Bottom Left Of The Texture and Quad
-        rlTexCoord2f(tw, th);
-        rlVertex3f(x + width, y,
-                   z + height);  // Bottom Right Of The Texture and Quad
-        rlTexCoord2f(tw, ty);
-        rlVertex3f(x + width, y, z);  // Top Right Of The Texture and Quad
-
-        if (backface) {
-            // Back Face
-            rlNormal3f(0.0f, -1.0f, 0.0f);  // Normal Pointing Down
-            rlTexCoord2f(tx, ty);
-            rlVertex3f(x, y, z);  // Top Right Of The Texture and Quad
-            rlTexCoord2f(tw, ty);
-            rlVertex3f(x + width, y, z);  // Top Left Of The Texture and Quad
-            rlTexCoord2f(tw, th);
-            rlVertex3f(x + width, y,
-                       z + height);  // Bottom Left Of The Texture and Quad
-            rlTexCoord2f(tx, th);
-            rlVertex3f(x, y,
-                       z + height);  // Bottom Right Of The Texture and Quad
-        }
-        rlEnd();
-        rlPopMatrix();
-
-        rlSetTexture(0);
-    }
-}
-
-static void DrawText3D(Font font, const char *text, Vector3 position,
-                       float fontSize, float fontSpacing, float lineSpacing,
-                       bool backface, Color tint) {
-    int length = TextLength(text);  // Total length in bytes of the text,
-                                    // scanned by codepoints in loop
-
-    float textOffsetY = 0.0f;  // Offset between lines (on line break '\n')
-    float textOffsetX = 0.0f;  // Offset X to next character to draw
-
-    float scale = fontSize / (float)font.baseSize;
-
-    for (int i = 0; i < length;) {
-        // Get next codepoint from byte string and glyph index in font
-        int codepointByteCount = 0;
-        int codepoint = GetCodepoint(&text[i], &codepointByteCount);
-        int index = GetGlyphIndex(font, codepoint);
-
-        // NOTE: Normally we exit the decoding sequence as soon as a bad byte is
-        // found (and return 0x3f) but we need to draw all of the bad bytes
-        // using the '?' symbol moving one byte
-        if (codepoint == 0x3f) codepointByteCount = 1;
-
-        if (codepoint == '\n') {
-            // NOTE: Fixed line spacing of 1.5 line-height
-            // TODO: Support custom line spacing defined by user
-            textOffsetY += fontSize + lineSpacing;
-            textOffsetX = 0.0f;
-        } else {
-            if ((codepoint != ' ') && (codepoint != '\t')) {
-                DrawTextCodepoint3D(
-                    font, codepoint,
-                    (Vector3){position.x + textOffsetX, position.y,
-                              position.z + textOffsetY},
-                    fontSize, backface, tint);
-            }
-
-            if (font.glyphs[index].advanceX == 0)
-                textOffsetX +=
-                    (float)font.recs[index].width * scale + fontSpacing;
-            else
-                textOffsetX +=
-                    (float)font.glyphs[index].advanceX * scale + fontSpacing;
-        }
-
-        i += codepointByteCount;  // Move text bytes counter to next codepoint
-    }
-}
 
 Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
            GameInfo &infos)
@@ -193,6 +66,7 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
         }
     }
     rlImGuiSetup(true);
+    this->lastUpdate_ = std::chrono::high_resolution_clock::now();
 }
 
 void Core::updateMapSize(void) {
@@ -201,18 +75,16 @@ void Core::updateMapSize(void) {
     if (this->mapX_ == mapX && this->mapY_ == mapY) return;
     this->mapX_ = mapX;
     this->mapY_ = mapY;
+    this->heightMutliplcator_ = (TILE_MULTIPLICATOR * 2) * (this->mapX_ * this->mapY_) * 1 / 3000.;
+    this->img_ = GenImagePerlinNoise(this->mapX_, this->mapY_, 50, 50, 4);
     for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
         for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
             std::string name =
                 "platform_" + std::to_string(i) + "_" + std::to_string(j);
-            if (objects_.find(name) != objects_.end()) {
-                objects_.at(name)->setPos(Math::Vector3D(
-                    i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR));
-                continue;
-            }
+            if (objects_.find(name) != objects_.end()) continue;
             double height = ((GetImageColor(this->img_, i, j).r - (255. / 2)) /
                              (255. / 2)) *
-                            TILE_MULTIPLICATOR * 2;
+                            this->heightMutliplcator_;
             std::string texture =
                 (GetImageColor(this->img_, i, j).r < 80    ? "sand"
                  : GetImageColor(this->img_, i, j).r > 180 ? "stone"
@@ -221,6 +93,12 @@ void Core::updateMapSize(void) {
                 name,
                 std::make_unique<RayLibCube>(
                     Math::Vector3D(i * TILE_MULTIPLICATOR, height,
+                                   j * TILE_MULTIPLICATOR),
+                    TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
+            objects_.insert_or_assign(
+                name + "_under",
+                std::make_unique<RayLibCube>(
+                    Math::Vector3D(i * TILE_MULTIPLICATOR, height - TILE_MULTIPLICATOR,
                                    j * TILE_MULTIPLICATOR),
                     TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
         }
@@ -475,6 +353,19 @@ void Core::handleEvents(void) {
     }
 }
 
+void Core::serverCalls(void)
+{
+    size_t deltaTime = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::high_resolution_clock::now() - this->lastUpdate_)
+        .count();
+    for (size_t i = 0; i < deltaTimeFunctions_.size(); ++i) {
+        if (deltaTime >= deltaTimeFunctions_[i].second.second) {
+            deltaTimeFunctions_[i].first();
+            deltaTimeFunctions_[i].second.second += deltaTimeFunctions_[i].second.first;
+        }
+    }
+}
+
 void Core::run(std::atomic<bool> &running) {
     this->updateMapSize();
     this->cam_.setMode(CAMERA_FREE);
@@ -496,6 +387,7 @@ void Core::run(std::atomic<bool> &running) {
         this->handleKeyboard();
         this->handleMouse();
         this->handleEvents();
+        this->serverCalls();
     }
 }
 
