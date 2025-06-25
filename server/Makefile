@@ -61,6 +61,7 @@ SRC	=	$(addprefix src/,\
 				client_handling.c	\
 				clock.c	\
 				getters.c	\
+				sigint_handler.c	\
 				start.c	\
 			)	\
 		)	\

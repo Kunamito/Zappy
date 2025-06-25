@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/poll.h>
 #include <sys/socket.h>
+#include <signal.h>
 #include "arguments.h"
 #include "map.h"
 #include "server.h"
@@ -109,11 +110,26 @@ static bool listen_server(server_t *server)
     return 84;
 }
 
+static void handler(int)
+{
+    sigint_handler(true);
+}
+
+static bool signal_handling(void)
+{
+    struct sigaction sa;
+
+    sa.sa_handler = handler;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = SA_RESTART;
+    return sigaction(SIGINT, &sa, NULL) != -1;
+} 
+
 bool init_server(server_t *server, const arguments_t *args)
 {
     server->frequency = args->frequency;
     server->evolution_counter = 1;
     return (init_map(server, args) && init_teams(server, args)
         && init_clients(server, args) && bind_server(server, args)
-        && listen_server(server));
+        && listen_server(server) && signal_handling());
 }
