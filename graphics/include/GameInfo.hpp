@@ -42,8 +42,8 @@ class GameInfo {
     void updateTimeUnit() {
         queries.push({"sgt"});
     }
-    void setTimeUnit(std::string unit) {
-        queries.push({"sgt", unit});
+    void setTimeUnit(double unit) {
+        queries.push({"sst", std::to_string(unit)});
     }
 
     // Setters
@@ -74,11 +74,20 @@ class GameInfo {
     std::optional<std::map<std::string, Player>> getPlayers() {
         return _players.getterTry();
     }
-    std::optional<Player> getPlayer(std::string id) {
+    std::map<std::string, Player> getPlayersLoc() {
+        return _players.getter();
+    }
+    std::map<std::string, Egg> getEggsLoc() {
+        return _eggs.getter();
+    }
+    Player getPlayer(std::string id) {
         return _players.accesscpy<Player>(
             [id](std::map<std::string, Player> &p) {
                 return p.find(id)->second;
             });
+    }
+    double getSpeed() {
+        return _timeUnit;
     }
 
     EventsManager _events;

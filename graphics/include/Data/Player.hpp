@@ -48,23 +48,43 @@ class Player {
             throw SerializeException("player pos");
         }
     }
-    bool isEncanting() {
-        return _incanting;
-    }
 
     // Setters
     friend class Handlers;
 
     // getters
+    bool isEncanting() {
+        return _incanting;
+    }
+
     int getPosX() const {
         return this->_Xpos;
     }
+
     int getPosY() const {
         return this->_Ypos;
     }
+
     Orientation getOrientation() const {
         return this->_orientation;
     }
+
+    std::string getOrientationStr() const {
+        return ORIENT_STR.find(this->_orientation)->second;
+    }
+
+    Ressources getInventory() const {
+        return _inventory;
+    }
+
+    int getLevel() const {
+        return _level;
+    }
+
+    std::string getTeamName() const {
+        return _teamName;
+    }
+
     std::string getId() const {
         return this->_id;
     }

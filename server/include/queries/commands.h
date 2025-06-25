@@ -6,10 +6,9 @@
 */
 
 #ifndef COMMANDS_H
-#define COMMANDS_H
-#include "game_infos.h"
-#include "server.h"
-#include "math_vector.h"
+    #define COMMANDS_H
+    #include "game_infos.h"
+    #include "server.h"
 
 typedef bool (*command_f_t)(server_t *, size_t, char const *);
 

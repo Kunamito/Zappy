@@ -16,10 +16,9 @@
 #include <functional>
 #include <memory>
 #include <optional>
-#include <stdexcept>
 #include <string>
 
-#include "Data/Map.hpp"
+#include "Data/Egg.hpp"
 #include "Events.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
@@ -27,6 +26,7 @@
 #include "graphical/RayLibCube.hpp"
 #include "graphical/RayLibModel.hpp"
 #include "graphical/Window.hpp"
+#include "imgui.h"
 #include "rlImGui.h"
 #include "utils/Vector.hpp"
 
@@ -166,6 +166,7 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
       cam_(camPos, CAMERA_PERSPECTIVE, {0}),
       gameInfos_(infos) {
     infos.updateMapSize();
+    infos.updateTimeUnit();
     infos.updateAllTiles();
     infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
@@ -209,7 +210,8 @@ void Core::movePlayer(const std::string &key) {
     objects_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR, objects_.at(key)->getPos().y,
+    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR,
+                           objects_.at(key)->getPos().y,
                            player.value().getPosY() * TILE_MULTIPLICATOR);
     Math::Vector3D offset = nextPos - objects_.at(key)->getPos();
     if (offset.length() < 0.06) return;
@@ -253,9 +255,10 @@ void Core::updateObjects(void) {
         object->draw();
         object->update();
         if (key.find("platform_") != std::string::npos) {
-            std::string coords = std::to_string((int)(object->getPos().x / TILE_MULTIPLICATOR)) +
-                                 ",\n" +
-                                 std::to_string((int)(object->getPos().z / TILE_MULTIPLICATOR));
+            std::string coords =
+                std::to_string((int)(object->getPos().x / TILE_MULTIPLICATOR)) +
+                ",\n" +
+                std::to_string((int)(object->getPos().z / TILE_MULTIPLICATOR));
             DrawText3D(this->fonts_.at("1"), coords.c_str(),
                        Vector3(object->getPos().x, object->getPos().y + 2,
                                object->getPos().z),
@@ -299,40 +302,60 @@ void Core::handleMouse(void) {
     if (!this->window_.isCrossair_() ||
         !IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
         return;
+
+    ImGuiIO &io = ImGui::GetIO();
+    if (io.WantCaptureMouse) {
+        return;
+    }
     Ray pickingRay = {0};
     RayCollision collision = {0};
     collision.distance = FLT_MAX;
     std::string hitObjectName("");
 
     for (const auto &[key, object] : objects_) {
-        if (key.find("platform_") != std::string::npos) {
-            object->setColor(WHITE);
-            pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
-            RayCollision temp = GetRayCollisionBox(
-                pickingRay,
-                {Vector3(object->getPos().x - object->getScale().x,
-                         object->getPos().y - object->getScale().y,
-                         object->getPos().z - object->getScale().z),
-                 Vector3(object->getPos().x + object->getScale().x,
-                         object->getPos().y + object->getScale().y,
-                         object->getPos().z + object->getScale().z)});
-            if (temp.hit && temp.distance < collision.distance) {
-                hitObjectName = key;
-                collision = temp;
-            }
+        object->setColor(WHITE);
+        pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
+        RayCollision temp = GetRayCollisionBox(
+            pickingRay, {Vector3(object->getPos().x - object->getScale().x,
+                                 object->getPos().y - object->getScale().y,
+                                 object->getPos().z - object->getScale().z),
+                         Vector3(object->getPos().x + object->getScale().x,
+                                 object->getPos().y + object->getScale().y,
+                                 object->getPos().z + object->getScale().z)});
+        if (temp.hit && temp.distance < collision.distance) {
+            hitObjectName = key;
+            collision = temp;
         }
     }
     if (hitObjectName.empty()) {
         return;
     }
     objects_.at(hitObjectName)->setColor(LIGHTGRAY);
-    selectedTile_.second = objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
-    selectedTile_.first = objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
-    std::cout << "Selected tile: " << selectedTile_.first << ", "
-              << selectedTile_.second << std::endl;
-    std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
-              << std::endl;
+    if (hitObjectName.find("platform_") != std::string::npos) {
+        selectedTile_.second =
+            objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
+        selectedTile_.first =
+            objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
+        std::cout << "Selected tile: " << selectedTile_.first << ", "
+                  << selectedTile_.second << std::endl;
+        std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
+                  << std::endl;
+        return;
+    }
+    std::map<std::string, Player> players = gameInfos_.get().getPlayersLoc();
+    if (players.find(hitObjectName) != players.end()) {
+        selectedPlayer_ = hitObjectName;
+        std::cout << "Selected player: " << selectedPlayer_ << std::endl;
+        return;
+    }
+    std::map<std::string, Egg> eggs = gameInfos_.get().getEggsLoc();
+    if (eggs.find(hitObjectName) != eggs.end()) {
+        selectedEgg_ = hitObjectName;
+        std::cout << "Selected Egg: " << selectedEgg_ << std::endl;
+        return;
+    }
 }
+
 void Core::handleEvents(void) {
     Events events;
 
