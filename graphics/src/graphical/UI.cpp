@@ -36,7 +36,6 @@ void Core::updateUI(void) {
     if (!tiles.has_value()) return;
 
     rlImGuiBegin();
-    ImGuiIO &io = ImGui::GetIO();
 
     bool is_tile = true;
     if (selectedTile_.first != -1 && selectedTile_.second != -1) {

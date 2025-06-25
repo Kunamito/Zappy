@@ -26,6 +26,7 @@
 #include "graphical/RayLibCube.hpp"
 #include "graphical/RayLibModel.hpp"
 #include "graphical/Window.hpp"
+#include "imgui.h"
 #include "rlImGui.h"
 #include "utils/Vector.hpp"
 
@@ -301,6 +302,11 @@ void Core::handleMouse(void) {
     if (!this->window_.isCrossair_() ||
         !IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
         return;
+
+    ImGuiIO &io = ImGui::GetIO();
+    if (io.WantCaptureMouse) {
+        return;
+    }
     Ray pickingRay = {0};
     RayCollision collision = {0};
     collision.distance = FLT_MAX;
