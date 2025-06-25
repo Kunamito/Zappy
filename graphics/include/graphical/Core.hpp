@@ -49,8 +49,8 @@ class Core {
     void disableCrossair(void);
     void tacticMode(void);
 
-    int mapX_;
-    int mapY_;
+    int mapX_ = 0;
+    int mapY_ = 0;
     std::reference_wrapper<GameInfo> gameInfos_;
     Window window_;
     Cam cam_;
@@ -63,7 +63,7 @@ class Core {
     std::pair<int, int> selectedTile_ = {-1, -1};
     std::string selectedPlayer_;
     std::string selectedEgg_;
-
+    Image img_;
     const std::map<KeyboardKey, std::function<void(void)>> keyboardFunctions_{
         {KEY_K, [this](void) { disableCrossair(); }},
         {KEY_I, [this](void) { tacticMode(); }}};

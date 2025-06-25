@@ -13,6 +13,7 @@
 #include <cfloat>
 #include <cstddef>
 #include <cstdlib>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -176,9 +177,16 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     std::vector<ModelAnimation> modelAnims(anims, anims + temp);
     animations_.insert_or_assign("2", std::make_pair(modelAnims, temp));
     this->fonts_.insert_or_assign("1", GetFontDefault());
-    Texture2D texture = LoadTexture("graphics/assets/textures/iron.png");
-    textures_.insert_or_assign("grass", texture);
-
+    std::filesystem::path assetsPath =
+        std::filesystem::current_path() / "graphics/assets/textures";
+    for (const auto &entry :
+         std::filesystem::directory_iterator(assetsPath)) {
+        if (entry.path().extension() == ".png") {
+            std::string name = entry.path().stem().string();
+            this->textures_.insert_or_assign(
+                name, LoadTexture(entry.path().string().c_str()));
+        }
+    }
     rlImGuiSetup(true);
 }
 
@@ -188,6 +196,7 @@ void Core::updateMapSize(void) {
     if (this->mapX_ == mapX && this->mapY_ == mapY) return;
     this->mapX_ = mapX;
     this->mapY_ = mapY;
+    this->img_ = GenImagePerlinNoise(this->mapX_, this->mapY_, 50, 50, 4);
     for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
         for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
             std::string name =
@@ -197,11 +206,12 @@ void Core::updateMapSize(void) {
                     i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR));
                 continue;
             }
+            double height = ((GetImageColor(this->img_, i, j).r - (255. / 2)) / (255. / 2)) * TILE_MULTIPLICATOR * 2;
+            std::string texture = (GetImageColor(this->img_, i, j).r < 80 ? "sand" : GetImageColor(this->img_, i, j).r > 180 ? "stone" : "grass");
             objects_.insert_or_assign(
                 name, std::make_unique<RayLibCube>(
-                          Math::Vector3D(i * TILE_MULTIPLICATOR, 0.0f,
-                                         j * TILE_MULTIPLICATOR),
-                          TILE_MULTIPLICATOR, std::ref(textures_.at("grass"))));
+                          Math::Vector3D(i * TILE_MULTIPLICATOR, height, j * TILE_MULTIPLICATOR),
+                          TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
         }
     }
 }
@@ -285,9 +295,11 @@ void Core::tacticMode(void) {
     }
     this->cam_.setMoving(true);
     this->cam_.setDestinationPos(Math::Vector3D(
-        this->mapX_, this->mapX_ * this->mapY_ / 4., this->mapY_));
+        this->mapX_ * TILE_MULTIPLICATOR / 2., this->mapX_ * this->mapY_ / 2.,
+        this->mapY_ * TILE_MULTIPLICATOR / 2.));
     this->cam_.setDestinationTarget(
-        Math::Vector3D(this->mapX_, 0, this->mapY_));
+        Math::Vector3D(this->mapX_ * TILE_MULTIPLICATOR / 2., 0,
+                       this->mapY_ * TILE_MULTIPLICATOR / 2.));
 }
 
 void Core::handleKeyboard(void) {
