@@ -6,9 +6,10 @@ bool EventsManager::getEvents(Events &evt) {
     if (_events.size() == 0) {
         return false;
     }
-    evt = _events.front();
-    _events.pop();
-    return true;
+    if (_events.tryPop(evt)) {
+        return true;
+    }
+    return false;
 }
 
 void EventsManager::pushEvent(Events ev) {

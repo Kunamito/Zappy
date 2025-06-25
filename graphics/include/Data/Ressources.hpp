@@ -1,0 +1,52 @@
+#pragma once
+#include <array>
+#include <sstream>
+
+#include "CustomError.hpp"
+class Ressources {
+   public:
+    Ressources() {
+    }
+
+    Ressources(std::stringstream &stream) {
+        for (int i = 0; i < _ressources.size(); i++) {
+            stream >> _ressources[i];
+            if (stream.fail()) {
+                throw SerializeException("ressources: " + stream.str());
+            }
+        }
+    }
+
+    enum RessourcesIdx {
+        food = 0,
+        linemate = 1,
+        deraumere = 2,
+        sibur = 3,
+        mendiane = 4,
+        phiras = 5,
+        thystame = 6,
+    };
+
+    int getRessourceAmmount(RessourcesIdx ressource) const {
+        return _ressources[ressource];
+    }
+
+    void setRessourceAmmount(RessourcesIdx ressource, int incc) {
+        _ressources[ressource] += incc;
+    }
+
+    friend std::ostream &operator<<(std::ostream &stream,
+                                    const Ressources &res) {
+        stream << "food: " << res._ressources[food] << std::endl;
+        stream << "linemate: " << res._ressources[linemate] << std::endl;
+        stream << "deraumere: " << res._ressources[deraumere] << std::endl;
+        stream << "sibur: " << res._ressources[sibur] << std::endl;
+        stream << "mendiane: " << res._ressources[mendiane] << std::endl;
+        stream << "phiras: " << res._ressources[phiras] << std::endl;
+        stream << "thystame: " << res._ressources[thystame] << std::endl;
+        return stream;
+    }
+
+   private:
+    std::array<int, 7> _ressources = {0, 0, 0, 0, 0, 0, 0};
+};

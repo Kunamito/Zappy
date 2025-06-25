@@ -50,9 +50,6 @@ bool all_tile_content(server_t *server, size_t index, char const *command)
     size_t y = 0;
     size_t const *inv = NULL;
 
-    if (sscanf(command, "%lu %lu\n", &x, &y) == EOF) {
-        return send_string(&client_infos(server, index)->to_send, "suc\n");
-    }
     for (size_t y = 0; y < server->map.size.y; ++y) {
         for (size_t x = 0; x < server->map.size.x; ++x) {
             inv = server->map.map[y][x].inventory;

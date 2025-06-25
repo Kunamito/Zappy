@@ -22,3 +22,4 @@ vgcore*
 __pycache__
 zappy_ai.spec
 zappy_client
+imgui.ini

@@ -89,15 +89,10 @@ int main(int argc, char **argv) {
         return 84;
     }
     std::atomic<bool> running = true;
-    try {
-        std::thread servThread(CallServ, args.value(), std::ref(game),
-                               std::ref(running));
+    std::thread servThread(CallServ, args.value(), std::ref(game),
+                           std::ref(running));
 
-        RunGame(game, running);
-        servThread.join();
-        return 0;
-    } catch (std::exception &e) {
-        Logger::log(Logger::LogLevel::ERR, e.what());
-        return 84;
-    }
+    RunGame(game, running);
+    servThread.join();
+    return 0;
 }

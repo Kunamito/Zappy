@@ -13,7 +13,7 @@
 #include <uuid/uuid.h>
 
 #include "getters.h"
-#include "names/direction.h"
+#include "names/dirs.h"
 #include "queries/commands.h"
 #include "server.h"
 #include "game_infos.h"

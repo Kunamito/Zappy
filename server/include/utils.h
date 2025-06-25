@@ -20,5 +20,6 @@ static char const *const HELP_STRING =
 
 ssize_t get_positive_integer(char const *const str);
 double get_positive_double(char const *const str);
+void generate_uuid(char *buffer);
 
 #endif

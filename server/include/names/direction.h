@@ -16,11 +16,5 @@ static const char *DIRECTION_NAMES[] = {
     [RIGHT] = "RIGHT",
     [UP] = "UP",
 };
-static const char DIR_NAMES[] = {
-    [UP] = 'N',
-    [LEFT] = 'E',
-    [RIGHT] = 'W',
-    [DOWN] = 'S',
-};
 
 #endif

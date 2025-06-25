@@ -4,25 +4,31 @@
 ** File description:
 ** Core
 */
+
 #include "graphical/Core.hpp"
 
 #include <raylib.h>
 #include <rlgl.h>
 
+#include <cfloat>
 #include <cstddef>
 #include <cstdlib>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 
+#include "Data/Egg.hpp"
 #include "Events.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
-#include "graphical/RayLibCylinder.hpp"
+#include "graphical/RayLibCube.hpp"
 #include "graphical/RayLibModel.hpp"
 #include "graphical/Window.hpp"
+#include "imgui.h"
+#include "rlImGui.h"
 #include "utils/Vector.hpp"
 
 static void DrawTextCodepoint3D(Font font, int codepoint, Vector3 position,
@@ -161,6 +167,9 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
       cam_(camPos, CAMERA_PERSPECTIVE, {0}),
       gameInfos_(infos) {
     infos.updateMapSize();
+    infos.updateTimeUnit();
+    infos.updateAllTiles();
+    infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
     int temp = 0;
     ModelAnimation *anims =
@@ -168,6 +177,17 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     std::vector<ModelAnimation> modelAnims(anims, anims + temp);
     animations_.insert_or_assign("2", std::make_pair(modelAnims, temp));
     this->fonts_.insert_or_assign("1", GetFontDefault());
+    std::filesystem::path assetsPath =
+        std::filesystem::current_path() / "graphics/assets/textures";
+    for (const auto &entry :
+         std::filesystem::directory_iterator(assetsPath)) {
+        if (entry.path().extension() == ".png") {
+            std::string name = entry.path().stem().string();
+            this->textures_.insert_or_assign(
+                name, LoadTexture(entry.path().string().c_str()));
+        }
+    }
+    rlImGuiSetup(true);
 }
 
 void Core::updateMapSize(void) {
@@ -176,23 +196,22 @@ void Core::updateMapSize(void) {
     if (this->mapX_ == mapX && this->mapY_ == mapY) return;
     this->mapX_ = mapX;
     this->mapY_ = mapY;
+    this->img_ = GenImagePerlinNoise(this->mapX_, this->mapY_, 50, 50, 4);
     for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
         for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
             std::string name =
-                "cylinder_" + std::to_string(i) + "_" + std::to_string(j);
+                "platform_" + std::to_string(i) + "_" + std::to_string(j);
             if (objects_.find(name) != objects_.end()) {
-                objects_.at(name)->setPos(
-                    Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f));
+                objects_.at(name)->setPos(Math::Vector3D(
+                    i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR));
                 continue;
             }
+            double height = ((GetImageColor(this->img_, i, j).r - (255. / 2)) / (255. / 2)) * TILE_MULTIPLICATOR * 2;
+            std::string texture = (GetImageColor(this->img_, i, j).r < 80 ? "sand" : GetImageColor(this->img_, i, j).r > 180 ? "stone" : "grass");
             objects_.insert_or_assign(
-                name,
-                std::make_unique<RayLibCylinder>(
-                    Math::Vector3D(i * 2.0f, 0.0f, j * 2.0f), 1.0f, 1.0f, 32,
-                    Color{(unsigned char)(std::rand() % 255),
-                          (unsigned char)(std::rand() % 255),
-                          (unsigned char)(std::rand() % 255),
-                          (unsigned char)(std::rand() % 255)}));
+                name, std::make_unique<RayLibCube>(
+                          Math::Vector3D(i * TILE_MULTIPLICATOR, height, j * TILE_MULTIPLICATOR),
+                          TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
         }
     }
 }
@@ -201,8 +220,9 @@ void Core::movePlayer(const std::string &key) {
     objects_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(player.value().getPosX() * 2, 1,
-                           player.value().getPosY() * 2);
+    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR,
+                           objects_.at(key)->getPos().y,
+                           player.value().getPosY() * TILE_MULTIPLICATOR);
     Math::Vector3D offset = nextPos - objects_.at(key)->getPos();
     if (offset.length() < 0.06) return;
     objects_.at(key)->setMoving(true);
@@ -215,21 +235,12 @@ void Core::updatePlayers(void) {
         this->gameInfos_.get().getPlayers();
     if (!players.has_value()) return;
     for (auto const &[key, player] : players.value()) {
+        if (objects_.find(key) == objects_.end()) break;
         gameInfos_.get().updatePlayerPos(key);
     }
     for (auto const &[key, player] : players.value()) {
-        if (objects_.find(key) == objects_.end()) {
-            objects_.insert_or_assign(
-                key, std::make_unique<RayLibModel>(
-                         Math::Vector3D(player.getPosX() * 2, 1,
-                                        player.getPosY() * 2),
-                         std::ref(models_.at("1")),
-                         std::ref(animations_.at("2").first), 10, 0,
-                         Math::Vector3D(0.2, 0.2, 0.2)));
-        } else {
-            movePlayer(key);
-            rotatePlayer(key);
-        }
+        if (objects_.find(key) == objects_.end()) break;
+        movePlayer(key);
     }
 }
 
@@ -237,9 +248,6 @@ void Core::rotatePlayer(const std::string &key) {
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
     Math::Vector3D rotation = objects_.at(key)->getRotation();
-    std::cout << "Player " << key
-              << " orientation: " << player.value().getOrientation()
-              << std::endl;
     if (player.value().getOrientation() == Orientation::North)
         rotation.y = DEG2RAD * 180;
     else if (player.value().getOrientation() == Orientation::South)
@@ -256,14 +264,132 @@ void Core::updateObjects(void) {
     for (auto const &[key, object] : objects_) {
         object->draw();
         object->update();
-        if (key.find("cylinder_") != std::string::npos) {
-            std::string coords = std::to_string((int)(object->getPos().x / 2)) +
-                                 ",\n" +
-                                 std::to_string((int)(object->getPos().z / 2));
+        if (key.find("platform_") != std::string::npos) {
+            std::string coords =
+                std::to_string((int)(object->getPos().x / TILE_MULTIPLICATOR)) +
+                ",\n" +
+                std::to_string((int)(object->getPos().z / TILE_MULTIPLICATOR));
             DrawText3D(this->fonts_.at("1"), coords.c_str(),
                        Vector3(object->getPos().x, object->getPos().y + 2,
                                object->getPos().z),
                        0.6, 0.1f, 0, false, BLACK);
+        }
+    }
+}
+
+void Core::disableCrossair(void) {
+    if (IsKeyPressed(KEY_K)) {
+        if (window_.isCrossair_()) {
+            this->window_.setCrossair_(false);
+            DisableCursor();
+        } else {
+            this->window_.setCrossair_(true);
+            EnableCursor();
+        }
+    }
+}
+
+void Core::tacticMode(void) {
+    if (this->cam_.getMoving()) {
+        this->cam_.setMoving(false);
+    }
+    this->cam_.setMoving(true);
+    this->cam_.setDestinationPos(Math::Vector3D(
+        this->mapX_ * TILE_MULTIPLICATOR / 2., this->mapX_ * this->mapY_ / 2.,
+        this->mapY_ * TILE_MULTIPLICATOR / 2.));
+    this->cam_.setDestinationTarget(
+        Math::Vector3D(this->mapX_ * TILE_MULTIPLICATOR / 2., 0,
+                       this->mapY_ * TILE_MULTIPLICATOR / 2.));
+}
+
+void Core::handleKeyboard(void) {
+    for (const auto &[key, function] : keyboardFunctions_) {
+        if (IsKeyPressed(key)) {
+            function();
+        }
+    }
+}
+
+void Core::handleMouse(void) {
+    if (!this->window_.isCrossair_() ||
+        !IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+        return;
+
+    ImGuiIO &io = ImGui::GetIO();
+    if (io.WantCaptureMouse) {
+        return;
+    }
+    Ray pickingRay = {0};
+    RayCollision collision = {0};
+    collision.distance = FLT_MAX;
+    std::string hitObjectName("");
+
+    for (const auto &[key, object] : objects_) {
+        object->setColor(WHITE);
+        pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
+        RayCollision temp = GetRayCollisionBox(
+            pickingRay, {Vector3(object->getPos().x - object->getScale().x,
+                                 object->getPos().y - object->getScale().y,
+                                 object->getPos().z - object->getScale().z),
+                         Vector3(object->getPos().x + object->getScale().x,
+                                 object->getPos().y + object->getScale().y,
+                                 object->getPos().z + object->getScale().z)});
+        if (temp.hit && temp.distance < collision.distance) {
+            hitObjectName = key;
+            collision = temp;
+        }
+    }
+    if (hitObjectName.empty()) {
+        return;
+    }
+    objects_.at(hitObjectName)->setColor(LIGHTGRAY);
+    if (hitObjectName.find("platform_") != std::string::npos) {
+        selectedTile_.second =
+            objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
+        selectedTile_.first =
+            objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
+        std::cout << "Selected tile: " << selectedTile_.first << ", "
+                  << selectedTile_.second << std::endl;
+        std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
+                  << std::endl;
+        return;
+    }
+    std::map<std::string, Player> players = gameInfos_.get().getPlayersLoc();
+    if (players.find(hitObjectName) != players.end()) {
+        selectedPlayer_ = hitObjectName;
+        std::cout << "Selected player: " << selectedPlayer_ << std::endl;
+        return;
+    }
+    std::map<std::string, Egg> eggs = gameInfos_.get().getEggsLoc();
+    if (eggs.find(hitObjectName) != eggs.end()) {
+        selectedEgg_ = hitObjectName;
+        std::cout << "Selected Egg: " << selectedEgg_ << std::endl;
+        return;
+    }
+}
+
+void Core::handleEvents(void) {
+    Events events;
+
+    while (gameInfos_.get()._events.getEvents(events)) {
+        if (events.type == Events::PLAYER) {
+            if (events.desc == Events::DESTUCTION) {
+                objects_.erase(events.id);
+            }
+            if (events.desc == Events::CREATION) {
+                objects_.insert_or_assign(
+                    events.id,
+                    std::make_unique<RayLibModel>(
+                        Math::Vector3D(events.tileX * TILE_MULTIPLICATOR,
+                                       TILE_MULTIPLICATOR,
+                                       events.tileY * TILE_MULTIPLICATOR),
+                        std::ref(models_.at("1")),
+                        std::ref(animations_.at("2").first), 10, 0,
+                        Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
+            }
+            if (events.desc == Events::ROTATION) {
+                rotatePlayer(events.id);
+            }
         }
     }
 }
@@ -273,7 +399,8 @@ void Core::run(std::atomic<bool> &running) {
     this->cam_.setMode(CAMERA_FREE);
 
     while (this->window_.shouldClose() && running) {
-        if (this->window_.windowFocused()) this->cam_.update();
+        if (this->window_.windowFocused() && !this->window_.isCrossair_())
+            this->cam_.update();
         SetWindowTitle(std::to_string(GetFPS()).c_str());
         this->window_.startDrawing();
         this->window_.clear(WHITE);
@@ -282,9 +409,14 @@ void Core::run(std::atomic<bool> &running) {
         this->updatePlayers();
         this->updateObjects();
         this->cam_.end3dMode();
+        this->updateUI();
         this->window_.stopDrawing();
+        this->handleKeyboard();
+        this->handleMouse();
+        this->handleEvents();
     }
 }
 
 Core::~Core() {
+    rlImGuiShutdown();
 }

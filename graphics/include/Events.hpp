@@ -1,37 +1,135 @@
 #pragma once
 
-#include <queue>
 #include <string>
 
-enum EventsType {
-    PLAYER,
-    ITEM,
-};
-
-enum EventsDescriptor {
-    MOVEMENT,
-    CREATION,
-    DESTUCTION,
-    STATE_CHANGE,
-};
+#include "Data/Player.hpp"
+#include "Data/Ressources.hpp"
+#include "SafeQueue.hpp"
 
 class Events {
    public:
-    EventsType type;
-    EventsDescriptor desc;
-    std::string playerId = 0;
+    enum EventsType {
+        NOEVENT,
+        PLAYER,
+        ITEM,
+        EGG,
+    };
+
+    enum EventsDescriptor {
+        NODESC,
+        MOVEMENT,
+        ROTATION,
+        CREATION,
+        DEATH,
+        DESTUCTION,
+        STATE_CHANGE,
+    };
+
+    enum EventsPlayerCustom {
+        LAYING_EGG = 0,
+        LAYED_EGG = 1,
+        DROP_RESSOURCE = 2,
+        TAKE_RESSOURCE = 3,
+    };
+
+    EventsType type = NOEVENT;
+    EventsDescriptor desc = NODESC;
+    int customEvent = 0;
+    std::string id = "";
     int tileX = 0;
     int tileY = 0;
+    int oldTileX = 0;
+    int oldTileY = 0;
     bool isIncanting = 0;
     bool success = 0;
+    Orientation orientation;
+    Orientation OldOrientation;
+    Ressources::RessourcesIdx ressource;
 
-    static Events playerMove(int x, int y, std::string id) {
+    static Events playerLayingEgg(Player const &p) {
+        return {
+            .type = PLAYER,
+            .desc = STATE_CHANGE,
+            .customEvent = LAYING_EGG,
+            .id = p.getId(),
+        };
+    }
+
+    static Events playerLayedEgg(Player const &p) {
+        return {
+            .type = PLAYER,
+            .desc = STATE_CHANGE,
+            .customEvent = LAYED_EGG,
+            .id = p.getId(),
+        };
+    }
+
+    static Events EggCreation(int X, int Y) {
+        return {
+            .type = EGG,
+            .desc = CREATION,
+            .tileX = X,
+            .tileY = Y,
+        };
+    }
+
+    static Events EggDeath(std::string const &id) {
+        return {
+            .type = EGG,
+            .desc = DEATH,
+            .id = id,
+        };
+    }
+
+    static Events EggBorn(std::string const &id) {
+        return {
+            .type = EGG,
+            .desc = DESTUCTION,
+            .id = id,
+        };
+    }
+
+    static Events playerTake(Player const &p,
+                             Ressources::RessourcesIdx ressource) {
+        return {
+            .type = PLAYER,
+            .desc = STATE_CHANGE,
+            .customEvent = TAKE_RESSOURCE,
+            .id = p.getId(),
+            .ressource = ressource,
+        };
+    }
+
+    static Events playerDrop(Player const &p,
+                             Ressources::RessourcesIdx ressource) {
+        return {
+            .type = PLAYER,
+            .desc = STATE_CHANGE,
+            .customEvent = DROP_RESSOURCE,
+            .id = p.getId(),
+            .ressource = ressource,
+        };
+    }
+
+    static Events playerMove(Player const &p, int x, int y) {
         return {
             .type = PLAYER,
             .desc = MOVEMENT,
-            .playerId = id,
+            .id = p.getId(),
             .tileX = x,
             .tileY = y,
+            .oldTileX = p.getPosX(),
+            .oldTileY = p.getPosY(),
+        };
+    }
+
+    static Events playerRotate(Player const &p, Orientation newOrientation) {
+        return {
+            .type = PLAYER,
+            .desc = ROTATION,
+            .id = p.getId(),
+            .orientation = newOrientation,
+            .OldOrientation = p.getOrientation(),
         };
     }
 
@@ -39,22 +137,24 @@ class Events {
         return {
             .type = PLAYER,
             .desc = DESTUCTION,
-            .playerId = id,
+            .id = id,
         };
     }
 
-    static Events playerBorn(std::string id) {
+    static Events playerBorn(std::string id, int x, int y) {
         return {
             .type = PLAYER,
             .desc = CREATION,
-            .playerId = id,
+            .id = id,
+            .tileX = x,
+            .tileY = y,
         };
     }
     static Events playerEncant(std::string id, int x, int y) {
         return {
             .type = PLAYER,
             .desc = STATE_CHANGE,
-            .playerId = id,
+            .id = id,
             .tileX = x,
             .tileY = y,
             .isIncanting = true,
@@ -64,7 +164,7 @@ class Events {
         return {
             .type = PLAYER,
             .desc = STATE_CHANGE,
-            .playerId = id,
+            .id = id,
             .tileX = x,
             .tileY = y,
             .isIncanting = false,
@@ -79,5 +179,5 @@ class EventsManager {
     void pushEvent(Events ev);
 
    private:
-    std::queue<Events> _events;
+    SafeQueue<Events> _events;
 };

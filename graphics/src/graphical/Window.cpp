@@ -15,6 +15,7 @@ Window::Window(size_t width, size_t height, const std::string &title,
   InitWindow(width, height, title.c_str());
   SetTargetFPS(framerate);
   DisableCursor();
+  this->crossair_ = false;
 }
 
 Window::~Window() { CloseWindow(); }

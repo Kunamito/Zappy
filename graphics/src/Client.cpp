@@ -53,15 +53,16 @@ std::optional<std::vector<Response>> Cclient::processBroacasts() {
         Response r;
         if (_readBuffer_.find(" ") != std::string::npos) {
             r = {
-                _readBuffer_.substr(0, _readBuffer_.find(" ")),
-                _readBuffer_.substr(_readBuffer_.find(" "),
-                                    _readBuffer_.find("\n")),
+                _readBuffer_.substr(0, _readBuffer_.find(' ')),
+                _readBuffer_.substr(
+                    _readBuffer_.find(' ') + 1,
+                    _readBuffer_.find('\n') - _readBuffer_.find(' ') - 1),
             };
         } else {
-            r = {_readBuffer_.substr(0, _readBuffer_.find("\n"))};
+            r = {_readBuffer_.substr(0, _readBuffer_.find('\n'))};
         }
         if (_readBuffer_.size() != 0) {
-            _readBuffer_.erase(0, _readBuffer_.find("\n") + 1);
+            _readBuffer_.erase(0, _readBuffer_.find('\n') + 1);
         }
         responses.push_back(r);
     }

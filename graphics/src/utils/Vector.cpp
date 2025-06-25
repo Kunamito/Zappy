@@ -189,6 +189,16 @@ Vector3D &Vector3D::clamped(double min, double max) {
   return *this;
 }
 
+double Vector3D::radiusAngle2D(void) const {
+  double angle = std::atan2(this->y, this->x);
+  return angle;
+
+}
+
+double Vector3D::degreeAngle2D(void) const {
+  return this->radiusAngle2D() * 180 / M_PI;
+}
+
 std::ostream &operator<<(std::ostream &out, const Math::Vector3D &vec) {
   out << "Vector3D(" << vec.x << ", " << vec.y << ", " << vec.z << ")";
   return out;

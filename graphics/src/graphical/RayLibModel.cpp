@@ -41,7 +41,7 @@ void RayLibModel::update(void) {
                          this->currentFrame_);
     this->model_.get().transform = MatrixRotateXYZ(Vector3(this->rotation_.x, this->rotation_.y, this->rotation_.z));
     if (this->moving_) {
-      this->currentAnim_ = 10;
+      this->currentAnim_ = (10 % nbAnims_);
     } else {
       this->currentAnim_ = 0;
     }
@@ -49,6 +49,7 @@ void RayLibModel::update(void) {
 }
 
 void RayLibModel::draw(void) {
+  std::cout << pos_ << std::endl;
   DrawModel(this->model_, Vector3(this->pos_.x, this->pos_.y, this->pos_.z),
             this->getScale().x, this->color_);
 }

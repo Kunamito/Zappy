@@ -7,7 +7,7 @@
 
 #ifndef COMMANDS_H
     #define COMMANDS_H
-
+    #include "game_infos.h"
     #include "server.h"
 
 typedef bool (*command_f_t)(server_t *, size_t, char const *);
@@ -16,14 +16,14 @@ typedef struct command_s {
     char *symbol;
     command_f_t command;
     size_t cast_time;
-}command_t;
+} command_t;
 
 typedef struct manager_s {
     client_type_t type;
     command_t *command_tab;
     size_t nb_command;
     command_f_t default_command;
-}manager_t;
+} manager_t;
 
 bool move_forward(server_t *, size_t, char const *);
 bool turn_right(server_t *, size_t, char const *);
@@ -53,7 +53,7 @@ static const command_t AI_COMMAND_TAB[] = {
     {"Eject", eject_players, 7},
     {"Take", take_object, 7},
     {"Set", set_object, 7},
-    {"Incantation", incantate, 300},
+    {"Incantation", incantate, 0},
 };
 
 bool map_size(server_t *, size_t, char const *);
@@ -86,14 +86,32 @@ bool send_to_gui(server_t *server, char const *message);
 bool check_team(server_t *, size_t, char const *);
 
 static const manager_t MANAGER_TAB[] = {
-    {PLAYER, (command_t *)AI_COMMAND_TAB,
+    {PLAYER, (command_t *) AI_COMMAND_TAB,
         sizeof(AI_COMMAND_TAB) / sizeof(command_t), send_ko},
-    {GRAPHICAL, (command_t *)GUI_COMMAND_TAB,
+    {GRAPHICAL, (command_t *) GUI_COMMAND_TAB,
         sizeof(GUI_COMMAND_TAB) / sizeof(command_t), send_ko},
     {UNKNOW, NULL, 0, check_team},
 };
 
 static const size_t NB_MANAGER = sizeof(MANAGER_TAB) / sizeof(manager_t);
 
+bool gui_player_egg_layed(server_t *server, size_t i, egg_t *egg);
+bool gui_player_egg_death(server_t *server, size_t i, egg_t *egg);
+bool gui_player_egg_born(server_t *server, size_t i, egg_t *egg);
+bool gui_player_lay_egg(server_t *server, size_t i);
 
+bool gui_player_broadcast(server_t *server, size_t i, char const *args);
+bool gui_player_connection(server_t *server, size_t i);
+bool gui_player_kicked(server_t *server, size_t i);
+bool gui_player_death(server_t *server, size_t i);
+
+bool gui_player_incantation_end(
+    server_t *server, size_t i, pos_t *tile, bool result);
+bool gui_player_incantation(server_t *server,
+    client_infos_t **players, pos_t const *pos);
+bool gui_end_of_game(server_t *server, char const *winnerTeam);
+bool gui_message(server_t *server, char const *msg);
+bool gui_player_collect(server_t *server, size_t i, int ressource);
+bool gui_player_drop_ressource(server_t *server, size_t i, int ressource);
+bool welcome_bundle(server_t *server, size_t index);
 #endif

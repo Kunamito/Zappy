@@ -1,156 +1,18 @@
 #pragma once
 
-#include <array>
 #include <atomic>
 #include <map>
 #include <optional>
-#include <sstream>
 #include <string>
-#include <vector>
 
 #include "Cclient.hpp"
 #include "CircularBuffer.hpp"
-#include "CustomError.hpp"
+#include "Data/Egg.hpp"
+#include "Data/Map.hpp"
+#include "Data/Player.hpp"
 #include "Events.hpp"
 #include "MutexEncap.hpp"
 #include "SafeQueue.hpp"
-
-class Ressources {
-   public:
-    Ressources() {
-    }
-
-    Ressources(std::stringstream &stream) {
-        Ressources copy;
-
-        for (auto i : copy._ressources) {
-            stream >> i;
-            if (stream.fail()) {
-                throw SerializeException("ressources: " + stream.str());
-            }
-        }
-        _ressources = copy._ressources;
-    }
-
-    enum RessourcesIdx {
-        food = 0,
-        linemate = 1,
-        deraumere = 2,
-        sibur = 3,
-        mendiane = 4,
-        phiras = 5,
-        thystame = 6,
-    };
-
-    int getRessourceAmmount(RessourcesIdx ressource) {
-        return _ressources[ressource];
-    }
-    void setRessourceAmmount(RessourcesIdx ressource, int incc) {
-        _ressources[ressource] += incc;
-    }
-
-   private:
-    std::array<int, 7> _ressources = {0, 0, 0, 0, 0, 0, 0};
-};
-
-enum Orientation {
-    North,
-    South,
-    East,
-    West,
-};
-
-static const std::map<std::string, Orientation> STR_ORIENT = {
-    {"N", North},
-    {"S", South},
-    {"E", East},
-    {"W", West},
-};
-static const std::map<Orientation, std::string> ORIENT_STR = {
-    {North, "N"},
-    {South, "S"},
-    {East, "E"},
-    {West, "W"},
-};
-
-struct Egg {
-    std::string playerid;
-    std::string TeamName;
-    int _Ypos;
-    int _Xpos;
-};
-
-class Tile {
-   public:
-    Ressources getRessources() {
-        return _ressources;
-    }
-    // Setters
-    friend class Handlers;
-
-   private:
-    Ressources _ressources;
-    int _Ypos;
-    int _Xpos;
-};
-
-class Player {
-   public:
-    Player() {
-    }
-    Player(std::stringstream &stream, std::string id) {
-        stream >> _Xpos >> _Ypos;
-
-        if (stream.fail() || _Xpos < 0 || _Ypos < 0) {
-            throw SerializeException("player pos");
-        }
-        _id = id;
-        std::string orien;
-        stream >> orien;
-        if (STR_ORIENT.find(orien) == STR_ORIENT.end()) {
-            throw SerializeException("player orientation");
-        }
-        _orientation = STR_ORIENT.find(orien)->second;
-        stream >> _level >> _teamName;
-        if (stream.fail()) {
-            throw SerializeException("player pos");
-        }
-    }
-    bool isEncanting() {
-        return _incanting;
-    }
-
-    // Setters
-    friend class Handlers;
-
-    //getters
-    int getPosX() const {
-        return this->_Xpos;
-    }
-    int getPosY() const {
-        return this->_Ypos;
-    }
-    Orientation getOrientation() const {
-        return this->_orientation;
-    }
-
-    void setPos(int X, int Y) {
-        this->_Xpos = X;
-        this->_Ypos = Y;
-    }
-
-   private:
-    std::string _id;
-    Orientation _orientation;
-    int _level;
-    std::string _teamName;
-    int _Ypos;
-    int _Xpos;
-    Ressources _inventory;
-    bool _incanting = false;
-    bool _incanter = false;
-    bool _islaying = false;
-};
 
 class GameInfo {
    public:
@@ -162,7 +24,7 @@ class GameInfo {
     void updateTileContent(int X, int Y) {
         queries.push({"bct", std::to_string(X) + " " + std::to_string(Y)});
     }
-    void uptdateAllTiles() {
+    void updateAllTiles() {
         queries.push({"mct"});
     }
     void updateTeamNames() {
@@ -180,8 +42,8 @@ class GameInfo {
     void updateTimeUnit() {
         queries.push({"sgt"});
     }
-    void setTimeUnit(std::string unit) {
-        queries.push({"sgt", unit});
+    void setTimeUnit(double unit) {
+        queries.push({"sst", std::to_string(unit)});
     }
 
     // Setters
@@ -200,18 +62,35 @@ class GameInfo {
     std::optional<std::map<std::string, bool>> getTeams() {
         return _teams.getterTry();
     }
+    std::map<std::string, bool> getTeamsLoc() {
+        return _teams.getter();
+    }
+    CircularBuffer getBroadcastsLoc() {
+        return _broadcasts.getter();
+    }
+    CircularBuffer getServerMessages() {
+        return _serverMessages.getter();
+    }
     std::optional<std::map<std::string, Player>> getPlayers() {
         return _players.getterTry();
     }
-    std::optional<Player> getPlayer(std::string id) {
+    std::map<std::string, Player> getPlayersLoc() {
+        return _players.getter();
+    }
+    std::map<std::string, Egg> getEggsLoc() {
+        return _eggs.getter();
+    }
+    Player getPlayer(std::string id) {
         return _players.accesscpy<Player>(
             [id](std::map<std::string, Player> &p) {
                 return p.find(id)->second;
             });
     }
-    std::optional<EventsManager> getEvents() {
-        return _events.getterTry();
+    double getSpeed() {
+        return _timeUnit;
     }
+
+    EventsManager _events;
 
    private:
     std::atomic<int> _mapX;
@@ -219,8 +98,7 @@ class GameInfo {
     MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
     MutexWrapper<std::map<std::string, bool>> _teams;
     MutexWrapper<std::map<std::string, Player>> _players;
-    MutexWrapper<std::map<int, Egg>> _eggs;
-    MutexWrapper<EventsManager> _events;
+    MutexWrapper<std::map<std::string, Egg>> _eggs;
     MutexWrapper<CircularBuffer> _broadcasts;
     MutexWrapper<CircularBuffer> _serverMessages;
     std::atomic<double> _timeUnit;
