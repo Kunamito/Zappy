@@ -88,6 +88,8 @@ void free_team_infos(team_infos_t *s);
 void exterminate_client_from_universer_surface_and_beyond(
     server_t *server, size_t index);
 
+bool sigint_handler(bool set);
+
 void close_server(server_t *server);
 
 #endif

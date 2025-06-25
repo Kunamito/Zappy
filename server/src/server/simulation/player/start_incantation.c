@@ -103,7 +103,7 @@ bool incantate(server_t *server, size_t index, char const *)
     client_infos_t **player_vector = get_incantation_clients(server, index);
     bool r_value = true;
 
-    if (!player_vector
+    if (!player_vector || game_infos(server, index)->level >= EVO_NB
         || (vector_size(player_vector)
             < EVO_TAB[client_infos(server, index)->game_info->level]
                 .infos[PLAYER_REQUIRED])) {
