@@ -16,10 +16,9 @@
 #include <functional>
 #include <memory>
 #include <optional>
-#include <stdexcept>
 #include <string>
 
-#include "Data/Map.hpp"
+#include "Data/Egg.hpp"
 #include "Events.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
@@ -308,36 +307,49 @@ void Core::handleMouse(void) {
     std::string hitObjectName("");
 
     for (const auto &[key, object] : objects_) {
-        if (key.find("platform_") != std::string::npos) {
-            object->setColor(WHITE);
-            pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
-            RayCollision temp = GetRayCollisionBox(
-                pickingRay,
-                {Vector3(object->getPos().x - object->getScale().x,
-                         object->getPos().y - object->getScale().y,
-                         object->getPos().z - object->getScale().z),
-                 Vector3(object->getPos().x + object->getScale().x,
-                         object->getPos().y + object->getScale().y,
-                         object->getPos().z + object->getScale().z)});
-            if (temp.hit && temp.distance < collision.distance) {
-                hitObjectName = key;
-                collision = temp;
-            }
+        object->setColor(WHITE);
+        pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
+        RayCollision temp = GetRayCollisionBox(
+            pickingRay, {Vector3(object->getPos().x - object->getScale().x,
+                                 object->getPos().y - object->getScale().y,
+                                 object->getPos().z - object->getScale().z),
+                         Vector3(object->getPos().x + object->getScale().x,
+                                 object->getPos().y + object->getScale().y,
+                                 object->getPos().z + object->getScale().z)});
+        if (temp.hit && temp.distance < collision.distance) {
+            hitObjectName = key;
+            collision = temp;
         }
     }
     if (hitObjectName.empty()) {
         return;
     }
     objects_.at(hitObjectName)->setColor(LIGHTGRAY);
-    selectedTile_.second =
-        objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
-    selectedTile_.first =
-        objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
-    std::cout << "Selected tile: " << selectedTile_.first << ", "
-              << selectedTile_.second << std::endl;
-    std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
-              << std::endl;
+    if (hitObjectName.find("platform_") != std::string::npos) {
+        selectedTile_.second =
+            objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
+        selectedTile_.first =
+            objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
+        std::cout << "Selected tile: " << selectedTile_.first << ", "
+                  << selectedTile_.second << std::endl;
+        std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
+                  << std::endl;
+        return;
+    }
+    std::map<std::string, Player> players = gameInfos_.get().getPlayersLoc();
+    if (players.find(hitObjectName) != players.end()) {
+        selectedPlayer_ = hitObjectName;
+        std::cout << "Selected player: " << selectedPlayer_ << std::endl;
+        return;
+    }
+    std::map<std::string, Egg> eggs = gameInfos_.get().getEggsLoc();
+    if (eggs.find(hitObjectName) != eggs.end()) {
+        selectedEgg_ = hitObjectName;
+        std::cout << "Selected Egg: " << selectedEgg_ << std::endl;
+        return;
+    }
 }
+
 void Core::handleEvents(void) {
     Events events;
 

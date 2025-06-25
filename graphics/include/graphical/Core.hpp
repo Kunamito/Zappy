@@ -22,7 +22,6 @@
 #include "graphical/Window.hpp"
 #include "utils/Vector.hpp"
 
-
 #define TILE_MULTIPLICATOR 4
 
 class Core {
@@ -61,12 +60,13 @@ class Core {
         animations_;
     std::map<std::string, Font> fonts_;
     std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
-    std::pair<int, int> selectedTile_ = {0, 0};
+    std::pair<int, int> selectedTile_ = {-1, -1};
+    std::string selectedPlayer_;
+    std::string selectedEgg_;
 
     const std::map<KeyboardKey, std::function<void(void)>> keyboardFunctions_{
         {KEY_K, [this](void) { disableCrossair(); }},
-        {KEY_I, [this](void) { tacticMode(); }}
-    };
+        {KEY_I, [this](void) { tacticMode(); }}};
 };
 
 #endif /* !CORE_HPP_ */

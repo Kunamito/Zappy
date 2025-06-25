@@ -27,7 +27,7 @@ class Ressources {
         thystame = 6,
     };
 
-    int getRessourceAmmount(RessourcesIdx ressource) {
+    int getRessourceAmmount(RessourcesIdx ressource) const {
         return _ressources[ressource];
     }
 

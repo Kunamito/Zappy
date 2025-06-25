@@ -5,32 +5,15 @@
 ** UI
 */
 
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
 
+#include "Data/Player.hpp"
+#include "Data/Ressources.hpp"
 #include "graphical/Core.hpp"
 #include "imgui.h"
 #include "rlImGui.h"
 
-void Core::updateUI(void) {
-    std::optional<std::vector<std::vector<Tile>>> tiles =
-        gameInfos_.get().getTiles();
-
-    if (!this->window_.isCrossair_()) return;
-    if (!tiles.has_value()) return;
-
-    rlImGuiBegin();
-    ImGuiIO &io = ImGui::GetIO();
-
-    Ressources ressources = tiles.value()
-                                .at(selectedTile_.first)
-                                .at(selectedTile_.second)
-                                .getRessources();
-
-    ImGui::Begin("Tile Info");
-    ImGui::Text("Selected: %i %i", this->selectedTile_.first,
-                this->selectedTile_.second);
+static void DisplayRessources(Ressources const &ressources) {
     ImGui::Text("Food: %i", ressources.getRessourceAmmount(Ressources::food));
     ImGui::Text("Linemate: %i",
                 ressources.getRessourceAmmount(Ressources::linemate));
@@ -43,9 +26,35 @@ void Core::updateUI(void) {
                 ressources.getRessourceAmmount(Ressources::phiras));
     ImGui::Text("Thystame: %i",
                 ressources.getRessourceAmmount(Ressources::thystame));
-    ImGui::End();
-    this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
-                                             this->selectedTile_.second);
+}
+
+void Core::updateUI(void) {
+    std::optional<std::vector<std::vector<Tile>>> tiles =
+        gameInfos_.get().getTiles();
+
+    if (!this->window_.isCrossair_()) return;
+    if (!tiles.has_value()) return;
+
+    rlImGuiBegin();
+    ImGuiIO &io = ImGui::GetIO();
+
+    bool is_tile = true;
+    if (selectedTile_.first != -1 && selectedTile_.second != -1) {
+        ImGui::Begin("Tile Info", &is_tile);
+        ImGui::Text("Selected: %i %i", this->selectedTile_.first,
+                    this->selectedTile_.second);
+        DisplayRessources(tiles.value()
+                              .at(selectedTile_.first)
+                              .at(selectedTile_.second)
+                              .getRessources());
+        ImGui::End();
+        this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
+                                                 this->selectedTile_.second);
+    }
+    if (!is_tile) {
+        selectedTile_.first = -1;
+        selectedTile_.second = -1;
+    }
 
     ImGui::Begin("Game Info");
     ImGui::Text("Teams:");
@@ -69,6 +78,24 @@ void Core::updateUI(void) {
         gameInfos_.get().updateTimeUnit();
     }
     ImGui::End();
+
+    bool is_player = true;
+    if (selectedPlayer_ != "") {
+        ImGui::Begin("Player Info", &is_player);
+        Player p = gameInfos_.get().getPlayer(selectedPlayer_);
+        ImGui::Text("Id: %s", p.getId().c_str());
+        ImGui::Text("Level: %d", p.getLevel());
+        ImGui::Text("Team: %s", p.getTeamName().c_str());
+        ImGui::Text("Orientation: %s", p.getOrientationStr().c_str());
+        if (p.isEncanting()) {
+            ImGui::Text("Is encanting !");
+        }
+        DisplayRessources(p.getInventory());
+        ImGui::End();
+    }
+    if (!is_player) {
+        selectedPlayer_ = "";
+    }
 
     rlImGuiEnd();
 }

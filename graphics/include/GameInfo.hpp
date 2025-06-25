@@ -74,7 +74,13 @@ class GameInfo {
     std::optional<std::map<std::string, Player>> getPlayers() {
         return _players.getterTry();
     }
-    std::optional<Player> getPlayer(std::string id) {
+    std::map<std::string, Player> getPlayersLoc() {
+        return _players.getter();
+    }
+    std::map<std::string, Egg> getEggsLoc() {
+        return _eggs.getter();
+    }
+    Player getPlayer(std::string id) {
         return _players.accesscpy<Player>(
             [id](std::map<std::string, Player> &p) {
                 return p.find(id)->second;
