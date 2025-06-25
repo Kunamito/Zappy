@@ -49,7 +49,6 @@ void RayLibModel::update(void) {
 }
 
 void RayLibModel::draw(void) {
-  std::cout << pos_ << std::endl;
   DrawModel(this->model_, Vector3(this->pos_.x, this->pos_.y, this->pos_.z),
             this->getScale().x, this->color_);
 }

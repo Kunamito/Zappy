@@ -179,8 +179,7 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     this->fonts_.insert_or_assign("1", GetFontDefault());
     std::filesystem::path assetsPath =
         std::filesystem::current_path() / "graphics/assets/textures";
-    for (const auto &entry :
-         std::filesystem::directory_iterator(assetsPath)) {
+    for (const auto &entry : std::filesystem::directory_iterator(assetsPath)) {
         if (entry.path().extension() == ".png") {
             std::string name = entry.path().stem().string();
             this->textures_.insert_or_assign(
@@ -206,12 +205,19 @@ void Core::updateMapSize(void) {
                     i * TILE_MULTIPLICATOR, 0.0f, j * TILE_MULTIPLICATOR));
                 continue;
             }
-            double height = ((GetImageColor(this->img_, i, j).r - (255. / 2)) / (255. / 2)) * TILE_MULTIPLICATOR * 2;
-            std::string texture = (GetImageColor(this->img_, i, j).r < 80 ? "sand" : GetImageColor(this->img_, i, j).r > 180 ? "stone" : "grass");
+            double height = ((GetImageColor(this->img_, i, j).r - (255. / 2)) /
+                             (255. / 2)) *
+                            TILE_MULTIPLICATOR * 2;
+            std::string texture =
+                (GetImageColor(this->img_, i, j).r < 80    ? "sand"
+                 : GetImageColor(this->img_, i, j).r > 180 ? "stone"
+                                                           : "grass");
             objects_.insert_or_assign(
-                name, std::make_unique<RayLibCube>(
-                          Math::Vector3D(i * TILE_MULTIPLICATOR, height, j * TILE_MULTIPLICATOR),
-                          TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
+                name,
+                std::make_unique<RayLibCube>(
+                    Math::Vector3D(i * TILE_MULTIPLICATOR, height,
+                                   j * TILE_MULTIPLICATOR),
+                    TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
         }
     }
 }
@@ -220,9 +226,15 @@ void Core::movePlayer(const std::string &key) {
     objects_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR,
-                           objects_.at(key)->getPos().y,
-                           player.value().getPosY() * TILE_MULTIPLICATOR);
+    Math::Vector3D nextPos(
+        player.value().getPosX() * TILE_MULTIPLICATOR,
+        objects_.at("platform_" +
+                    std::to_string((int)player.value().getPosX()) + "_" +
+                    std::to_string((int)player.value().getPosY()))
+                ->getPos()
+                .y +
+            TILE_MULTIPLICATOR / 2.,
+        player.value().getPosY() * TILE_MULTIPLICATOR);
     Math::Vector3D offset = nextPos - objects_.at(key)->getPos();
     if (offset.length() < 0.06) return;
     objects_.at(key)->setMoving(true);
@@ -262,18 +274,9 @@ void Core::rotatePlayer(const std::string &key) {
 void Core::updateObjects(void) {
     if (!objects_.size()) return;
     for (auto const &[key, object] : objects_) {
+        if ((this->cam_.getPos() - object->getPos()).length() > this->renderDistance_) continue;
         object->draw();
         object->update();
-        if (key.find("platform_") != std::string::npos) {
-            std::string coords =
-                std::to_string((int)(object->getPos().x / TILE_MULTIPLICATOR)) +
-                ",\n" +
-                std::to_string((int)(object->getPos().z / TILE_MULTIPLICATOR));
-            DrawText3D(this->fonts_.at("1"), coords.c_str(),
-                       Vector3(object->getPos().x, object->getPos().y + 2,
-                               object->getPos().z),
-                       0.6, 0.1f, 0, false, BLACK);
-        }
     }
 }
 
@@ -348,22 +351,16 @@ void Core::handleMouse(void) {
             objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
         selectedTile_.first =
             objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
-        std::cout << "Selected tile: " << selectedTile_.first << ", "
-                  << selectedTile_.second << std::endl;
-        std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
-                  << std::endl;
         return;
     }
     std::map<std::string, Player> players = gameInfos_.get().getPlayersLoc();
     if (players.find(hitObjectName) != players.end()) {
         selectedPlayer_ = hitObjectName;
-        std::cout << "Selected player: " << selectedPlayer_ << std::endl;
         return;
     }
     std::map<std::string, Egg> eggs = gameInfos_.get().getEggsLoc();
     if (eggs.find(hitObjectName) != eggs.end()) {
         selectedEgg_ = hitObjectName;
-        std::cout << "Selected Egg: " << selectedEgg_ << std::endl;
         return;
     }
 }
@@ -380,9 +377,15 @@ void Core::handleEvents(void) {
                 objects_.insert_or_assign(
                     events.id,
                     std::make_unique<RayLibModel>(
-                        Math::Vector3D(events.tileX * TILE_MULTIPLICATOR,
-                                       TILE_MULTIPLICATOR,
-                                       events.tileY * TILE_MULTIPLICATOR),
+                        Math::Vector3D(
+                            events.tileX * TILE_MULTIPLICATOR,
+                            objects_.at("platform_" +
+                                        std::to_string(events.tileX) + "_" +
+                                        std::to_string(events.tileY))
+                                    ->getPos()
+                                    .y +
+                                TILE_MULTIPLICATOR / 2.,
+                            events.tileY * TILE_MULTIPLICATOR),
                         std::ref(models_.at("1")),
                         std::ref(animations_.at("2").first), 10, 0,
                         Math::Vector3D(TILE_MULTIPLICATOR / 10.)));

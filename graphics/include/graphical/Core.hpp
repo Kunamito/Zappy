@@ -51,6 +51,7 @@ class Core {
 
     int mapX_ = 0;
     int mapY_ = 0;
+    int renderDistance_ = 180;
     std::reference_wrapper<GameInfo> gameInfos_;
     Window window_;
     Cam cam_;
