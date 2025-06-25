@@ -167,6 +167,7 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
       gameInfos_(infos) {
     infos.updateMapSize();
     infos.updateAllTiles();
+    infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
     int temp = 0;
     ModelAnimation *anims =

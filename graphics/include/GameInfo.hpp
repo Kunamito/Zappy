@@ -62,6 +62,15 @@ class GameInfo {
     std::optional<std::map<std::string, bool>> getTeams() {
         return _teams.getterTry();
     }
+    std::map<std::string, bool> getTeamsLoc() {
+        return _teams.getter();
+    }
+    CircularBuffer getBroadcastsLoc() {
+        return _broadcasts.getter();
+    }
+    CircularBuffer getServerMessages() {
+        return _serverMessages.getter();
+    }
     std::optional<std::map<std::string, Player>> getPlayers() {
         return _players.getterTry();
     }

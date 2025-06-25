@@ -15,14 +15,22 @@
 #include "server.h"
 #include "vector.h"
 
+static bool send_team(server_t *server, size_t index, char const *teamname)
+{
+    char buffer[128] = {0};
+
+    snprintf(buffer, 127, "tna %s\n", teamname);
+    return send_string(&client_infos(server, index)->to_send, buffer);
+}
+
 bool team_names(server_t *server, size_t index, char const *)
 {
-    char buffer[1024] = {0};
-
     for (size_t i = 0; i < vector_size(server->team_infos); ++i) {
-        snprintf(buffer, 127, "tna %s\n", server->team_infos[i].name);
+        if (!send_team(server, index, server->team_infos[i].name)) {
+            return false;
+        }
     }
-    return send_string(&client_infos(server, index)->to_send, buffer);
+    return true;
 }
 
 bool time_unit_get(server_t *server, size_t index, char const *)
