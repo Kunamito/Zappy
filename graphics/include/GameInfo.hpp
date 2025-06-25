@@ -42,8 +42,8 @@ class GameInfo {
     void updateTimeUnit() {
         queries.push({"sgt"});
     }
-    void setTimeUnit(std::string unit) {
-        queries.push({"sgt", unit});
+    void setTimeUnit(double unit) {
+        queries.push({"sst", std::to_string(unit)});
     }
 
     // Setters
@@ -79,6 +79,9 @@ class GameInfo {
             [id](std::map<std::string, Player> &p) {
                 return p.find(id)->second;
             });
+    }
+    double getSpeed() {
+        return _timeUnit;
     }
 
     EventsManager _events;

@@ -5,6 +5,8 @@
 ** UI
 */
 
+#include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
 #include "graphical/Core.hpp"
@@ -21,32 +23,29 @@ void Core::updateUI(void) {
     rlImGuiBegin();
     ImGuiIO &io = ImGui::GetIO();
 
-    if ((selectedTile_.first > 0 && selectedTile_.first < mapY_) &&
-        (selectedTile_.second > 0 && selectedTile_.second < mapX_)) {
-        Ressources ressources = tiles.value()
-                                    .at(selectedTile_.first)
-                                    .at(selectedTile_.second)
-                                    .getRessources();
+    Ressources ressources = tiles.value()
+                                .at(selectedTile_.first)
+                                .at(selectedTile_.second)
+                                .getRessources();
 
-        ImGui::Begin("Tile Info");
-        ImGui::Text("Selected: %i %i", this->selectedTile_.first,
-                    this->selectedTile_.second);
-        ImGui::Text("Food: %i",
-                    ressources.getRessourceAmmount(Ressources::food));
-        ImGui::Text("Linemate: %i",
-                    ressources.getRessourceAmmount(Ressources::linemate));
-        ImGui::Text("Deraumere: %i",
-                    ressources.getRessourceAmmount(Ressources::deraumere));
-        ImGui::Text("Sibur: %i",
-                    ressources.getRessourceAmmount(Ressources::sibur));
-        ImGui::Text("Mendiane: %i",
-                    ressources.getRessourceAmmount(Ressources::mendiane));
-        ImGui::Text("Phiras: %i",
-                    ressources.getRessourceAmmount(Ressources::phiras));
-        ImGui::Text("Thystame: %i",
-                    ressources.getRessourceAmmount(Ressources::thystame));
-        ImGui::End();
-    }
+    ImGui::Begin("Tile Info");
+    ImGui::Text("Selected: %i %i", this->selectedTile_.first,
+                this->selectedTile_.second);
+    ImGui::Text("Food: %i", ressources.getRessourceAmmount(Ressources::food));
+    ImGui::Text("Linemate: %i",
+                ressources.getRessourceAmmount(Ressources::linemate));
+    ImGui::Text("Deraumere: %i",
+                ressources.getRessourceAmmount(Ressources::deraumere));
+    ImGui::Text("Sibur: %i", ressources.getRessourceAmmount(Ressources::sibur));
+    ImGui::Text("Mendiane: %i",
+                ressources.getRessourceAmmount(Ressources::mendiane));
+    ImGui::Text("Phiras: %i",
+                ressources.getRessourceAmmount(Ressources::phiras));
+    ImGui::Text("Thystame: %i",
+                ressources.getRessourceAmmount(Ressources::thystame));
+    ImGui::End();
+    this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
+                                             this->selectedTile_.second);
 
     ImGui::Begin("Game Info");
     ImGui::Text("Teams:");
@@ -63,9 +62,13 @@ void Core::updateUI(void) {
     for (auto const &i : gameInfos_.get().getServerMessages()) {
         ImGui::Text("%s", i.c_str());
     }
+    float speed = gameInfos_.get().getSpeed();
+    ImGui::SliderFloat("Game Speed", &speed, 1, 300);
+    if (speed != gameInfos_.get().getSpeed()) {
+        gameInfos_.get().setTimeUnit(std::round(speed));
+        gameInfos_.get().updateTimeUnit();
+    }
     ImGui::End();
 
     rlImGuiEnd();
-    this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
-                                             this->selectedTile_.second);
 }

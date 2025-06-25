@@ -401,6 +401,9 @@ void Handlers::TimeUnitSetter(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     double ss;
     stream >> ss;
+    if (stream.fail()) {
+        return;
+    }
     info._timeUnit = ss;
 }
 
@@ -408,6 +411,9 @@ void Handlers::ServerMessage(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     std::string ss;
     stream >> ss;
+    if (stream.fail()) {
+        return;
+    }
     info._serverMessages.modify([ss](CircularBuffer &s) { s.push(ss); });
 }
 
@@ -415,6 +421,9 @@ void Handlers::EndGame(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     std::string ss;
     stream >> ss;
+    if (stream.fail()) {
+        return;
+    }
     info._endGameString.modify([ss](std::string &s) { s = ss; });
     info._running = false;
 }

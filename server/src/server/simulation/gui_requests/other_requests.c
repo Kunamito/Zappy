@@ -50,6 +50,9 @@ bool time_unit_set(server_t *server, size_t index, char const *command)
     if (e == EOF) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
+    if (t <= 0) {
+        return send_string(&client_infos(server, index)->to_send, "suc\n");
+    }
     server->frequency = t;
     snprintf(buffer, 127, "sst %f\n", server->frequency);
     return send_string(&client_infos(server, index)->to_send, buffer);

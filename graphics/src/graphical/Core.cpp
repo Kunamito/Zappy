@@ -166,6 +166,7 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
       cam_(camPos, CAMERA_PERSPECTIVE, {0}),
       gameInfos_(infos) {
     infos.updateMapSize();
+    infos.updateTimeUnit();
     infos.updateAllTiles();
     infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
@@ -209,7 +210,8 @@ void Core::movePlayer(const std::string &key) {
     objects_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR, objects_.at(key)->getPos().y,
+    Math::Vector3D nextPos(player.value().getPosX() * TILE_MULTIPLICATOR,
+                           objects_.at(key)->getPos().y,
                            player.value().getPosY() * TILE_MULTIPLICATOR);
     Math::Vector3D offset = nextPos - objects_.at(key)->getPos();
     if (offset.length() < 0.06) return;
@@ -253,9 +255,10 @@ void Core::updateObjects(void) {
         object->draw();
         object->update();
         if (key.find("platform_") != std::string::npos) {
-            std::string coords = std::to_string((int)(object->getPos().x / TILE_MULTIPLICATOR)) +
-                                 ",\n" +
-                                 std::to_string((int)(object->getPos().z / TILE_MULTIPLICATOR));
+            std::string coords =
+                std::to_string((int)(object->getPos().x / TILE_MULTIPLICATOR)) +
+                ",\n" +
+                std::to_string((int)(object->getPos().z / TILE_MULTIPLICATOR));
             DrawText3D(this->fonts_.at("1"), coords.c_str(),
                        Vector3(object->getPos().x, object->getPos().y + 2,
                                object->getPos().z),
@@ -326,8 +329,10 @@ void Core::handleMouse(void) {
         return;
     }
     objects_.at(hitObjectName)->setColor(LIGHTGRAY);
-    selectedTile_.second = objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
-    selectedTile_.first = objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
+    selectedTile_.second =
+        objects_.at(hitObjectName)->getPos().x / TILE_MULTIPLICATOR;
+    selectedTile_.first =
+        objects_.at(hitObjectName)->getPos().z / TILE_MULTIPLICATOR;
     std::cout << "Selected tile: " << selectedTile_.first << ", "
               << selectedTile_.second << std::endl;
     std::cout << "tile pos = " << objects_.at(hitObjectName)->getPos()
