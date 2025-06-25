@@ -174,8 +174,8 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
     for (const auto &[_, name] : Ressources::names) {
-        this->models_.insert_or_assign(name,
-            LoadModel(("graphics/assets/3D/" + name + ".glb").c_str()));
+        this->models_.insert_or_assign(
+            name, LoadModel(("graphics/assets/3D/" + name + ".glb").c_str()));
     }
     int temp = 0;
     ModelAnimation *anims =
@@ -235,7 +235,15 @@ void Core::updateRessources(void) {
         if (key.find("ressource_") == std::string::npos) {
             continue;
         }
-        value->setRotation(value->getRotation() + (Math::Vector3D){0, DEG2RAD * 3, 0});
+        Math::Vector3D rota = (Math::Vector3D){0, DEG2RAD * 1, 0};
+        if (key.find("linemate") != std::string::npos ||
+            key.find("phiras") != std::string::npos) {
+            rota = (Math::Vector3D){0, 0, DEG2RAD * 1};
+        }
+        // if () {
+        //     rota = (Math::Vector3D){DEG2RAD * 1, 0, 0};
+        // }
+        value->setRotation(value->getRotation() + rota);
     }
 }
 
@@ -291,7 +299,9 @@ void Core::rotatePlayer(const std::string &key) {
 void Core::updateObjects(void) {
     if (!objects_.size()) return;
     for (auto const &[key, object] : objects_) {
-        if ((this->cam_.getPos() - object->getPos()).length() > this->renderDistance_) continue;
+        if ((this->cam_.getPos() - object->getPos()).length() >
+            this->renderDistance_)
+            continue;
         object->draw();
         object->update();
     }
@@ -409,10 +419,10 @@ void Core::handleEvents(void) {
                 rotatePlayer(events.id);
             }
             if (events.customEvent == Events::TAKE_RESSOURCE) {
-                std::string objectId = std::format(
-                    "ressource_{}_{}_{}",
-                    Ressources::names.at(events.ressource), events.tileX,
-                    events.tileY);
+                std::string objectId =
+                    std::format("ressource_{}_{}_{}",
+                                Ressources::names.at(events.ressource),
+                                events.tileX, events.tileY);
                 if (this->gameInfos_.get()
                             .getTilesLoc()[events.tileY][events.tileX]
                             .getRessources()[events.ressource] == 0 &&
@@ -422,20 +432,43 @@ void Core::handleEvents(void) {
             }
             if (events.customEvent == Events::DROP_RESSOURCE) {
                 std::cout << "drop" << std::endl;
-                std::string objectId = std::format(
-                    "ressource_{}_{}_{}",
-                    Ressources::names.at(events.ressource), events.tileX,
-                    events.tileY);
+                std::string objectId =
+                    std::format("ressource_{}_{}_{}",
+                                Ressources::names.at(events.ressource),
+                                events.tileX, events.tileY);
                 if (this->objects_.find(objectId) == this->objects_.end()) {
                     objects_.insert_or_assign(
                         objectId,
                         std::make_unique<RayLibModel>(
-                            Math::Vector3D(events.tileX * TILE_MULTIPLICATOR,
-                                           TILE_MULTIPLICATOR,
-                                           events.tileY * TILE_MULTIPLICATOR),
-                            std::ref(models_.at(Ressources::names.at(events.ressource))),
-                            std::nullopt, 10, 0,
-                            Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
+                            Math::Vector3D(
+                                (events.tileX +
+                                 Ressources::offset.at(events.ressource).x) *
+                                    TILE_MULTIPLICATOR,
+                                (objects_
+                                     .at("platform_" +
+                                         std::to_string(events.tileX) + "_" +
+                                         std::to_string(events.tileY))
+                                     ->getPos()
+                                     .y +
+                                 TILE_MULTIPLICATOR / 2.) +
+                                    1,
+                                (events.tileY +
+                                 Ressources::offset.at(events.ressource).x) *
+                                    TILE_MULTIPLICATOR),
+                            std::ref(models_.at(
+                                Ressources::names.at(events.ressource))),
+                            std::nullopt, 10,
+                            (Math::Vector3D){
+                                events.ressource == Ressources::linemate ||
+                                        events.ressource == Ressources::phiras
+                                    ? (DEG2RAD * -90)
+                                    : 0,
+                                0, 0},
+                            Math::Vector3D(
+                                TILE_MULTIPLICATOR /
+                                (30. + (events.ressource <= Ressources::linemate
+                                            ? 120.
+                                            : 0.)))));
                 }
             }
         }
