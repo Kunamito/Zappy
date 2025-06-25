@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <map>
 #include <sstream>
 
 #include "CustomError.hpp"
@@ -31,6 +32,10 @@ class Ressources {
         return _ressources[ressource];
     }
 
+    int operator[](RessourcesIdx index) {
+        return _ressources[index];
+    }
+
     void setRessourceAmmount(RessourcesIdx ressource, int incc) {
         _ressources[ressource] += incc;
     }
@@ -46,6 +51,16 @@ class Ressources {
         stream << "thystame: " << res._ressources[thystame] << std::endl;
         return stream;
     }
+
+    static inline const std::map<Ressources::RessourcesIdx, std::string> names = {
+        {Ressources::food, "food"},
+        {Ressources::linemate, "linemate"},
+        {Ressources::deraumere, "deraumere"},
+        {Ressources::sibur, "sibur"},
+        {Ressources::mendiane, "mendiane"},
+        {Ressources::phiras, "phiras"},
+        {Ressources::thystame, "thystame"},
+    };
 
    private:
     std::array<int, 7> _ressources = {0, 0, 0, 0, 0, 0, 0};

@@ -16,12 +16,14 @@
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
+#include <format>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 
 #include "Data/Egg.hpp"
+#include "Data/Ressources.hpp"
 #include "Events.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
@@ -44,6 +46,10 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     infos.updateAllTiles();
     infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
+    for (const auto &[_, name] : Ressources::names) {
+        this->models_.insert_or_assign(name,
+            LoadModel(("graphics/assets/3D/" + name + ".glb").c_str()));
+    }
     int temp = 0;
     ModelAnimation *anims =
         LoadModelAnimations("graphics/assets/3D/robot.glb", &temp);
@@ -96,6 +102,18 @@ void Core::updateMapSize(void) {
                                    j * TILE_MULTIPLICATOR),
                     TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
         }
+    }
+}
+
+void Core::updateRessources(void) {
+    const std::vector<std::vector<Tile>> tiles =
+        this->gameInfos_.get().getTilesLoc();
+
+    for (const auto &[key, value] : this->objects_) {
+        if (key.find("ressource_") == std::string::npos) {
+            continue;
+        }
+        value->setRotation(value->getRotation() + (Math::Vector3D){0, DEG2RAD * 3, 0});
     }
 }
 
@@ -177,11 +195,9 @@ void Core::tacticMode(void) {
     }
     this->cam_.setMoving(true);
     this->cam_.setDestinationPos(Math::Vector3D(
-        this->mapX_ * TILE_MULTIPLICATOR / 2., this->mapX_ * this->mapY_ / 2.,
-        this->mapY_ * TILE_MULTIPLICATOR / 2.));
+        this->mapX_, this->mapX_ * this->mapY_ / 4., this->mapY_));
     this->cam_.setDestinationTarget(
-        Math::Vector3D(this->mapX_ * TILE_MULTIPLICATOR / 2., 0,
-                       this->mapY_ * TILE_MULTIPLICATOR / 2.));
+        Math::Vector3D(this->mapX_, 0, this->mapY_));
 }
 
 void Core::handleKeyboard(void) {
@@ -272,6 +288,36 @@ void Core::handleEvents(void) {
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
             }
+            if (events.customEvent == Events::TAKE_RESSOURCE) {
+                std::string objectId = std::format(
+                    "ressource_{}_{}_{}",
+                    Ressources::names.at(events.ressource), events.tileX,
+                    events.tileY);
+                if (this->gameInfos_.get()
+                            .getTilesLoc()[events.tileY][events.tileX]
+                            .getRessources()[events.ressource] == 0 &&
+                    this->objects_.find(objectId) != this->objects_.end()) {
+                    this->objects_.erase(objectId);
+                }
+            }
+            if (events.customEvent == Events::DROP_RESSOURCE) {
+                std::cout << "drop" << std::endl;
+                std::string objectId = std::format(
+                    "ressource_{}_{}_{}",
+                    Ressources::names.at(events.ressource), events.tileX,
+                    events.tileY);
+                if (this->objects_.find(objectId) == this->objects_.end()) {
+                    objects_.insert_or_assign(
+                        objectId,
+                        std::make_unique<RayLibModel>(
+                            Math::Vector3D(events.tileX * TILE_MULTIPLICATOR,
+                                           TILE_MULTIPLICATOR,
+                                           events.tileY * TILE_MULTIPLICATOR),
+                            std::ref(models_.at(Ressources::names.at(events.ressource))),
+                            std::nullopt, 10, 0,
+                            Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
+                }
+            }
         }
     }
 }
@@ -302,6 +348,7 @@ void Core::run(std::atomic<bool> &running) {
         this->cam_.start3dMode();
         this->window_.drawGrid(40, 2.0f);
         this->updatePlayers();
+        this->updateRessources();
         this->updateObjects();
         this->cam_.end3dMode();
         this->updateUI();
