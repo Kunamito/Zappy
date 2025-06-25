@@ -25,7 +25,7 @@ class RayLibCube : public ARayLibObject {
     RayLibCube(Math::Vector3D pos, float size,
                std::optional<std::reference_wrapper<Texture2D>> texture,
                Color color = WHITE, Math::Vector3D rotation = 0)
-        : ARayLibObject(pos, rotation, Math::Vector3D(size), color),
+        : ARayLibObject(pos, rotation, size, color),
           texture_(texture) {};
     ~RayLibCube() {};
 

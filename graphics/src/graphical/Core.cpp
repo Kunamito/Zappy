@@ -35,7 +35,6 @@
 #include "rlImGui.h"
 #include "utils/Vector.hpp"
 
-
 Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
            GameInfo &infos)
     : window_(width, height, "", framerate),
@@ -75,7 +74,8 @@ void Core::updateMapSize(void) {
     if (this->mapX_ == mapX && this->mapY_ == mapY) return;
     this->mapX_ = mapX;
     this->mapY_ = mapY;
-    this->heightMutliplcator_ = (TILE_MULTIPLICATOR * 2) * (this->mapX_ * this->mapY_) * 1 / 3000.;
+    this->heightMutliplcator_ =
+        (TILE_MULTIPLICATOR * 2) * (this->mapX_ * this->mapY_) * 1 / 3000.;
     this->img_ = GenImagePerlinNoise(this->mapX_, this->mapY_, 50, 50, 4);
     for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
         for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
@@ -98,7 +98,8 @@ void Core::updateMapSize(void) {
             objects_.insert_or_assign(
                 name + "_under",
                 std::make_unique<RayLibCube>(
-                    Math::Vector3D(i * TILE_MULTIPLICATOR, height - TILE_MULTIPLICATOR,
+                    Math::Vector3D(i * TILE_MULTIPLICATOR,
+                                   height - TILE_MULTIPLICATOR,
                                    j * TILE_MULTIPLICATOR),
                     TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
         }
@@ -218,8 +219,7 @@ void Core::handleKeyboard(void) {
 
 void Core::handleMouse(void) {
     if (!this->window_.isCrossair_() ||
-        !IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
-        return;
+        !IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) return;
 
     ImGuiIO &io = ImGui::GetIO();
     if (io.WantCaptureMouse) {
@@ -234,12 +234,12 @@ void Core::handleMouse(void) {
         object->setColor(WHITE);
         pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
         RayCollision temp = GetRayCollisionBox(
-            pickingRay, {Vector3(object->getPos().x - object->getScale().x,
-                                 object->getPos().y - object->getScale().y,
-                                 object->getPos().z - object->getScale().z),
-                         Vector3(object->getPos().x + object->getScale().x,
-                                 object->getPos().y + object->getScale().y,
-                                 object->getPos().z + object->getScale().z)});
+            pickingRay, {Vector3(object->getPos().x - object->getScale().x / 2,
+                                 object->getPos().y - object->getScale().y / 2,
+                                 object->getPos().z - object->getScale().z / 2),
+                         Vector3(object->getPos().x + object->getScale().x / 2,
+                                 object->getPos().y + object->getScale().y / 2,
+                                 object->getPos().z + object->getScale().z / 2)});
         if (temp.hit && temp.distance < collision.distance) {
             hitObjectName = key;
             collision = temp;
@@ -248,6 +248,7 @@ void Core::handleMouse(void) {
     if (hitObjectName.empty()) {
         return;
     }
+
     objects_.at(hitObjectName)->setColor(LIGHTGRAY);
     if (hitObjectName.find("platform_") != std::string::npos) {
         selectedTile_.second =
@@ -309,7 +310,6 @@ void Core::handleEvents(void) {
                 }
             }
             if (events.customEvent == Events::DROP_RESSOURCE) {
-                std::cout << "drop" << std::endl;
                 std::string objectId =
                     std::format("ressource_{}_{}_{}",
                                 Ressources::names.at(events.ressource),
@@ -353,15 +353,16 @@ void Core::handleEvents(void) {
     }
 }
 
-void Core::serverCalls(void)
-{
-    size_t deltaTime = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::high_resolution_clock::now() - this->lastUpdate_)
-        .count();
+void Core::serverCalls(void) {
+    size_t deltaTime =
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::high_resolution_clock::now() - this->lastUpdate_)
+            .count();
     for (size_t i = 0; i < deltaTimeFunctions_.size(); ++i) {
         if (deltaTime >= deltaTimeFunctions_[i].second.second) {
             deltaTimeFunctions_[i].first();
-            deltaTimeFunctions_[i].second.second += deltaTimeFunctions_[i].second.first;
+            deltaTimeFunctions_[i].second.second +=
+                deltaTimeFunctions_[i].second.first;
         }
     }
 }
@@ -381,11 +382,11 @@ void Core::run(std::atomic<bool> &running) {
         this->updatePlayers();
         this->updateRessources();
         this->updateObjects();
+        this->handleMouse();
         this->cam_.end3dMode();
         this->updateUI();
         this->window_.stopDrawing();
         this->handleKeyboard();
-        this->handleMouse();
         this->handleEvents();
         this->serverCalls();
     }
