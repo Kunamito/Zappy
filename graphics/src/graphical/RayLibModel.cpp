@@ -40,7 +40,7 @@ void RayLibModel::update(void) {
                          this->animations_.value().get().at(this->currentAnim_),
                          this->currentFrame_);
     if (this->moving_) {
-      this->currentAnim_ = (10 % nbAnims_);
+      this->currentAnim_ = (6 % nbAnims_);
     } else {
       this->currentAnim_ = 0;
     }

@@ -71,7 +71,8 @@ class Core {
     std::map<std::string, std::pair<std::vector<ModelAnimation>, int>>
         animations_;
     std::map<std::string, Font> fonts_;
-    std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
+    std::map<std::string, std::unique_ptr<IRayLibObject>> objects3D_;
+    std::map<std::string, std::unique_ptr<IRayLibObject>> objects2D_;
     std::pair<int, int> selectedTile_ = {-1, -1};
     std::string selectedPlayer_;
     std::string selectedEgg_;
@@ -108,6 +109,8 @@ class Core {
              std::make_pair(10000, 9000)},
             {[this](void) { this->updateRessources();},
              std::make_pair(50, 50)},
+            {[this](void) { this->updateMapSize(); },
+             std::make_pair(3000, 3000)},
         };
 };
 
