@@ -68,11 +68,13 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
 }
 
 void Core::updateRessource(size_t x, size_t y,
-                        Ressources::RessourcesIdx ressource) {
+                           Ressources::RessourcesIdx ressource) {
     std::string objectId = std::format("ressource_{}_{}_{}",
                                        Ressources::names.at(ressource), x, y);
-    size_t current = this->gameInfos_.get().getTilesLoc()[y][x].getRessources()[ressource];
-    if (current > 0 && this->objects3D_.find(objectId) == this->objects3D_.end()) {
+    size_t current =
+        this->gameInfos_.get().getTilesLoc()[y][x].getRessources()[ressource];
+    if (current > 0 &&
+        this->objects3D_.find(objectId) == this->objects3D_.end()) {
         objects3D_.insert_or_assign(
             objectId,
             std::make_unique<RayLibModel>(
@@ -98,10 +100,8 @@ void Core::updateRessource(size_t x, size_t y,
                     TILE_MULTIPLICATOR /
                     (30. + (ressource <= Ressources::linemate ? 120. : 0.)))));
     } else if (current == 0) {
-        std::string objectId =
-            std::format("ressource_{}_{}_{}",
-                        Ressources::names.at(ressource),
-                        x, y);
+        std::string objectId = std::format(
+            "ressource_{}_{}_{}", Ressources::names.at(ressource), x, y);
         if (this->gameInfos_.get()
                     .getTilesLoc()[y][x]
                     .getRessources()[ressource] == 0 &&
@@ -123,9 +123,9 @@ void Core::updateTilesRessources(size_t start, size_t end) {
     end = std::min((size_t)100, end);
     size_t globalSize = this->mapX_ * this->mapY_;
 
-    for (size_t i = (start * globalSize) / 100;
-        i < ((end * globalSize) / 100); i++) {
-            this->updateTileRessources(i % this->mapX_, i / this->mapY_);
+    for (size_t i = (start * globalSize) / 100; i < ((end * globalSize) / 100);
+         i++) {
+        this->updateTileRessources(i % this->mapX_, i / this->mapY_);
     }
 }
 
@@ -157,9 +157,10 @@ void Core::updateMapSize(void) {
                              (255. / 2)) *
                             this->heightMutliplcator_;
             std::string texture =
-                (GetImageColor(this->img_, i, j).r < 80    ? "sand"
-                 : GetImageColor(this->img_, i, j).r > 180 ? "stone"
-                                                           : "grass");
+                (GetImageColor(this->img_, i, j).r < 80 ? "water"
+                 : GetImageColor(this->img_, i, j).r > 180
+                     ? (rand() % 10 == 1) ? "iron" : "stone"
+                     : "grass");
             objects3D_.insert_or_assign(
                 name,
                 std::make_unique<RayLibCube>(
@@ -375,8 +376,10 @@ void Core::handleEvents(void) {
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
             }
-            if (events.customEvent == Events::TAKE_RESSOURCE || events.customEvent == Events::DROP_RESSOURCE) {
-                this->updateRessource(events.tileX, events.tileY, events.ressource);
+            if (events.customEvent == Events::TAKE_RESSOURCE ||
+                events.customEvent == Events::DROP_RESSOURCE) {
+                this->updateRessource(events.tileX, events.tileY,
+                                      events.ressource);
             }
         }
     }
@@ -388,10 +391,18 @@ void Core::serverCalls(void) {
             std::chrono::high_resolution_clock::now() - this->lastUpdate_)
             .count();
     for (size_t i = 0; i < deltaTimeFunctions_.size(); ++i) {
-        while (deltaTime >= deltaTimeFunctions_[i].second.second) {
-            deltaTimeFunctions_[i].first();
-            deltaTimeFunctions_[i].second.second +=
-                deltaTimeFunctions_[i].second.first;
+        if (deltaTimeFunctions_[i].refresh) {
+            if (deltaTime >= deltaTimeFunctions_[i].current) {
+                deltaTimeFunctions_[i].func();
+                deltaTimeFunctions_[i].current = deltaTime +
+                    deltaTimeFunctions_[i].cooldown;
+            }
+        } else {
+            while (deltaTime >= deltaTimeFunctions_[i].current) {
+                deltaTimeFunctions_[i].func();
+                deltaTimeFunctions_[i].current +=
+                    deltaTimeFunctions_[i].cooldown;
+            }
         }
     }
 }
