@@ -21,7 +21,7 @@ class MutexWrapperTests : public testing::Test {
 };
 
 TEST_F(MutexWrapperTests, defaultConstructor) {
-    MutexWrapper<int> wrapper;
+    MutexWrapper<int> wrapper(0);
     int value = wrapper.getter();
     ASSERT_EQ(value, 0);
 }
@@ -57,7 +57,7 @@ TEST_F(MutexWrapperTests, getterTrySuccess) {
 }
 
 TEST_F(MutexWrapperTests, getterTryEmpty) {
-    MutexWrapper<int> wrapper;
+    MutexWrapper<int> wrapper(0);
     auto result = wrapper.getterTry();
     ASSERT_TRUE(result.has_value());
     ASSERT_EQ(result.value(), 0);

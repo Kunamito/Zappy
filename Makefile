@@ -56,7 +56,7 @@ run_ai_tests: $(AI_NAME)
 functional_tests: all
 	make -j 2 run_graphical_tests  run_ai_tests
 
-unit_tests:
+unit_tests: all
 	make tests_run -C  server
 	./graphics/tests_exe
 

@@ -12,8 +12,11 @@ template <typename T>
 class MutexWrapper {
    public:
     MutexWrapper() {
-        memset(&_var, 0, sizeof(_var));
     }
+    MutexWrapper(T var) {
+        _var = var;
+    }
+
     std::optional<T> getterTry() {
         if (_varLock.try_lock()) {
             T copy = _var;
