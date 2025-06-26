@@ -59,6 +59,9 @@ class GameInfo {
     std::optional<std::vector<std::vector<Tile>>> getTiles() {
         return _tiles.getterTry();
     }
+    std::vector<std::vector<Tile>> getTilesLoc() {
+        return _tiles.getter();
+    }
     std::optional<std::map<std::string, bool>> getTeams() {
         return _teams.getterTry();
     }

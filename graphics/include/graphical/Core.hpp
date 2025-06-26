@@ -10,6 +10,7 @@
 
 #include <raylib.h>
 
+#include <chrono>
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -41,16 +42,20 @@ class Core {
     void rotatePlayer(const std::string &key);
     void updatePlayers(void);
     void updateObjects(void);
+    void updateRessources(void);
     void handleKeyboard(void);
     void handleMouse(void);
     void updateUI(void);
     void handleEvents(void);
+    void serverCalls(void);
 
     void disableCrossair(void);
     void tacticMode(void);
 
     int mapX_ = 0;
     int mapY_ = 0;
+    int renderDistance_ = 180;
+    double heightMutliplcator_ = 0;
     std::reference_wrapper<GameInfo> gameInfos_;
     Window window_;
     Cam cam_;
@@ -64,9 +69,15 @@ class Core {
     std::string selectedPlayer_;
     std::string selectedEgg_;
     Image img_;
+    std::chrono::time_point<std::chrono::high_resolution_clock> lastUpdate_;
+
     const std::map<KeyboardKey, std::function<void(void)>> keyboardFunctions_{
         {KEY_K, [this](void) { disableCrossair(); }},
         {KEY_I, [this](void) { tacticMode(); }}};
+
+    std::vector<std::pair<std::function<void(void)>, std::pair<size_t, size_t>>>
+        deltaTimeFunctions_{
+            {[this](void) { this->gameInfos_.get().updateAllTiles(); }, std::make_pair(1000, 1000)}};
 };
 
 #endif /* !CORE_HPP_ */

@@ -76,6 +76,7 @@ void Core::updateUI(void) {
         gameInfos_.get().setTimeUnit(std::round(speed));
         gameInfos_.get().updateTimeUnit();
     }
+    ImGui::SliderInt("Render Distance", &this->renderDistance_, 10, 300);
     ImGui::End();
 
     bool is_player = true;

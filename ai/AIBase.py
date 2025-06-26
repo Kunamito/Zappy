@@ -19,16 +19,16 @@ from AIInit import AIInit
 from game.Elevation import ELEVATION_TABLE, Resource
 from game.Map import Map
 from game.Direction import Direction
-from game.Direction import DIRECTION_NUMBER
 from utils.Coord import Coord
 from utils.ResourceFinder import ResourceFinder
-from collections.abc import Callable
+from utils.BroadcastFollower import BroadcastFollower
 
 class AIState(Enum):
     SEARCH_FOOD = 0
     SEARCH_STONES = 1
     ELEVATION = 2
-    INACTIVE = 3
+    FOLLOW_ELEVATION = 3
+    INACTIVE = 4
 
 class AIBase(AIInit, IAI):
     def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None) -> None:
@@ -41,13 +41,18 @@ class AIBase(AIInit, IAI):
 
         self._level: int = 1
         self._inventory: dict[Resource, int] = defaultdict(int)
-
         self._position: Coord = Coord()
-        self._lastDirection : int = None
-        self._direction: Direction = random.choice(list(Direction))
+        self._direction: Direction = Direction.UP
         self._map: Map = None
 
+        self._timeLeftFork = 0
         self._connectNbr: int = None
+
+        self._wantFood : int = 10
+        self._finder : ResourceFinder = ResourceFinder(self, [Resource.FOOD])
+        self._follower: BroadcastFollower = BroadcastFollower(self)
+
+        self._launchElevation : bool = False
 
         self.run()
 
@@ -100,14 +105,6 @@ class AIBase(AIInit, IAI):
         self._position = value
 
     @property
-    def lastDirection(self) -> int:
-        return self._lastDirection
-
-    @lastDirection.setter
-    def lastDirection(self, value: int) -> None:
-        self._lastDirection = value
-
-    @property
     def direction(self) -> Direction:
         return self._direction
 
@@ -131,69 +128,13 @@ class AIBase(AIInit, IAI):
     def connectNbr(self, value: int) -> None:
         self._connectNbr = value
 
-    def __handleBroadcast(self, response : str):
-        parts = response.split(",", 1)
-        if len(parts) == 2:
-            directionStr = parts[0].strip()
-            messageStr = parts[1].strip()
-            direction = int(directionStr.split()[1])
-            if messageStr == "Elevation":
-                self._lastDirection = direction
-                self._currentState = AIState.ELEVATION
+    @property
+    def launchElevation(self) -> bool:
+        return self._launchElevation
 
-    def __handleRequest(self) -> None:
-        while (not self.respondQueue.empty()):
-            response : str = self.respondQueue.get()
-            if response.startswith("message"):
-                self.__handleBroadcast(response)
-                continue
-            if response.startswith("dead"):
-                self.stopProcess = True
-                self._currentState = AIState.INACTIVE
-                return
-            if response.startswith("Elevation"):
-                self._currentState = AIState.INACTIVE
-                continue
-            if response.startswith("Current level") and self.expectedResponses == 0:
-                self._currentState = self._previousState
-                self._previousState = None
-                self.level += 1
-                self.logger.debug(" - %s -\n\tAI - Elevation suffered: %d -> %d", self.clientId, self.level - 1, self.level)
-                continue
-
-            if (self.expectedResponses == 0):
-                return
-            self._expectedResponses -= 1
-            request : str = self.requestQueue.get()
-            print(request)
-
-            for command, action in PROTOCOL_TABLE.items():
-                if (request.split()[0] == command):
-                    self.logger.debug(" - %s -\n\tAI - handle command: %s", self.clientId, command)
-                    action(self, response, request)
-            if self._previousState is not None and self._expectedResponses == 0:
-                self._currentState = self._previousState
-                self._previousState = None
-                self._expectedResponses += 1
-                self.network.addToSendQueue("Look\n")
-                self._expectedResponses += 1
-                self.network.addToSendQueue("Inventory\n")
-                self.map.updateTrust()
-
-    def __handleState(self) -> None:
-        if self._currentState == AIState.SEARCH_FOOD:
-            self.__handleSearchFood()
-        elif self._currentState == AIState.SEARCH_STONES:
-            self.__handleSearchStones()
-        elif self._currentState == AIState.ELEVATION:
-            self.__handleElevation()
-        elif self._currentState == AIState.INACTIVE:
-            return
-
-        print(self._currentState)
-        self.__handleSetState()
-        self._previousState = self._currentState
-        self._currentState = AIState.INACTIVE
+    @launchElevation.setter
+    def launchElevation(self, value: bool) -> None:
+        self._launchElevation = value
 
     def _start(self) -> None:
         try:
@@ -209,28 +150,136 @@ class AIBase(AIInit, IAI):
         except Exception as e:
             print("Error occurred:", e)
 
+    def __handleRequest(self) -> None:
+        while (not self.respondQueue.empty()):
+            response : str = self.respondQueue.get()
+            if response.startswith("message"):
+                self.__handleBroadcast(response)
+                continue
+
+            if response.startswith("dead"):
+                self.stopProcess = True
+                self._currentState = AIState.INACTIVE
+                return
+
+            if response.startswith("Elevation"):
+                if (self._launchElevation == False):
+                    self._previousState = self._currentState
+                    self._currentState = AIState.INACTIVE
+                continue
+
+            if response.startswith("Current") and self._launchElevation == False:
+                self._previousState = AIState.SEARCH_FOOD
+                self.level += 1
+                self.logger.debug(" - %s -\n\tAI - Elevation suffered: %d -> %d", self.clientId, self.level - 1, self.level)
+                continue
+
+            if (self._expectedResponses == 0):
+                return
+            self._expectedResponses -= 1
+            self.__handleServerResponse(response)
+
+    def __handleServerResponse(self, response : str) -> None:
+        request : str = self.requestQueue.get()
+        print("\nrequest: {}\nresponse: {}".format(request, response))
+
+        for command, action in PROTOCOL_TABLE.items():
+            if (request.split()[0] == command):
+                try:
+                    action(self, response, request)
+                except Exception as e:
+                    self.logger.warning(" - %s -\n\tAI - Error occurred: %s", e, self.clientId, command)
+                self.logger.debug(" - %s -\n\tAI - handle command: %s", self.clientId, command)
+
+        if self._previousState is not None and self._expectedResponses == 0:
+            self._currentState = self._previousState
+            self._previousState = None
+
+            if (self._currentState is not AIState.FOLLOW_ELEVATION):
+                self._expectedResponses += 1
+                self.network.addToSendQueue("Look\n")
+            self._expectedResponses += 1
+            self.network.addToSendQueue("Inventory\n")
+            self._map.updateTrust()
+            self._timeLeftFork = max(self._timeLeftFork - 0.01, self._timeLeftFork)
+
+    def __handleBroadcast(self, response : str) -> None:
+        parts = response.split(",", 1)
+        if len(parts) == 2:
+            directionStr = parts[0].strip()
+            messageStr = parts[1].strip()
+            direction = int(directionStr.split()[1])
+            if messageStr.startswith("ElevationInProgress"):
+                level = int(messageStr.split(":")[1])
+                if level == self.level and self._currentState is not AIState.ELEVATION:
+                    if self._follower.wait:
+                        self._follower.setDirection(direction)
+                        self._follower.computeTarget()
+            if messageStr.startswith("ElevationCancelled"):
+                level = int(messageStr.split(":")[1])
+                if level == self.level:
+                    self._follower = BroadcastFollower(self)
+
+    def __handleState(self) -> None:
+        if self._currentState == AIState.SEARCH_FOOD:
+            self.__handleSearchFood()
+        elif self._currentState == AIState.SEARCH_STONES:
+            self.__handleSearchStones()
+        elif self._currentState == AIState.ELEVATION:
+            self.__handleElevation()
+        elif self._currentState == AIState.FOLLOW_ELEVATION:
+            self.__followBroadcast()
+        elif self._currentState == AIState.INACTIVE:
+            return
+
+        print(self._currentState)
+        self.__handleSetState()
+
+        if (self._previousState == AIState.ELEVATION and self._currentState != AIState.ELEVATION):
+            text = "ElevationCancelled:{}".format(self._level)
+            self._expectedResponses += 1
+            self.network.addToSendQueue("Broadcast " + text + "\n")
+
+        self._previousState = self._currentState
+        self._currentState = AIState.INACTIVE
+
     def __handleSetState(self) -> None:
-        print(self.inventory[Resource.FOOD])
-        if self.inventory[Resource.FOOD] < 3:
+        self._previousState = self._currentState
+
+        if self._inventory[Resource.FOOD] < self._wantFood:
+            if (self._currentState is AIState.SEARCH_FOOD):
+                return
             self._currentState = AIState.SEARCH_FOOD
+            self._wantFood = 10
+            self._follower = BroadcastFollower(self)
             return
-        if not self.__checkElevation():
+
+        elif self._follower.direction is not None:
+            self._currentState = AIState.FOLLOW_ELEVATION
+            self._wantFood = 4
+
+        elif not self.__checkElevation() and self._currentState is not AIState.ELEVATION:
+            if (self._currentState is AIState.SEARCH_STONES):
+                return
             self._currentState = AIState.SEARCH_STONES
+            self._wantFood = 7
             return
+
         else:
             self._currentState = AIState.ELEVATION
+            self._wantFood = 4
             return
 
     def __handleSearchFood(self) -> None:
-        finder = ResourceFinder(self, [Resource.FOOD])
-        targetCoord : Coord = finder.findBestTile()
+        self._finder.updateResource([Resource.FOOD])
+        targetCoord : Coord = self._finder.findBestTile()
 
         if targetCoord == None:
             self._expectedResponses += 1
             self.network.addToSendQueue("Forward\n")
             return
 
-        actions = finder.getAction(targetCoord)
+        actions = self._finder.getAction(targetCoord)
         nbActions : int = actions.count("\n")
         self._expectedResponses += nbActions
         self.network.addToSendQueue(actions)
@@ -250,39 +299,60 @@ class AIBase(AIInit, IAI):
 
     def __handleSearchStones(self) -> None:
         neededStone : list[Resource] = self.__getNeededStones()
-        finder = ResourceFinder(self, neededStone)
-        targetCoord : Coord = finder.findBestTile()
+        self._finder.updateResource(neededStone)
+        targetCoord : Coord = self._finder.findBestTile()
 
         if targetCoord == None:
             self._expectedResponses += 1
             self.network.addToSendQueue("Forward\n")
             return
 
-        actions = finder.getAction(targetCoord)
+        actions = self._finder.getAction(targetCoord)
         nbActions : int = actions.count("\n")
         self._expectedResponses += nbActions
         self.network.addToSendQueue(actions)
 
-    def __handleElevation(self) -> None:
-        print("current level", self.level)
-        if (self._lastDirection == None):
-            if (self.map.tiles[self.position].resources[Resource.PLAYER] >= ELEVATION_TABLE[self.level - 1].nbPlayer):
-                self._expectedResponses += 1
-                #déposer les pierres
-                self.network.addToSendQueue("Incantation\n")
-                return
-            text : str = "Elevation"
-            self._expectedResponses += 1
-            self.network.addToSendQueue("Broadcast " + text + "\n")
-        else:
-            if (self.map.tiles[self.position].resources[Resource.PLAYER] >= 1):
-                self._currentState = AIState.INACTIVE
-                return
-            for iterator, _ in DIRECTION_NUMBER:
-                if iterator == self._lastDirection:
-                    self.network.addToSendQueue(DIRECTION_NUMBER[iterator][1])
-                    self._expectedResponses += DIRECTION_NUMBER[iterator][1].count('\n')
+    def __dropNeededStone(self) -> bool:
+        for elevation in ELEVATION_TABLE:
+            elevInfo : dict[Resource, int] = elevation.getInfo()
+            if (elevation.elevation == self._level + 1):
+                for index, info in enumerate(elevInfo.items()):
+                    if (self.inventory[info[0]] == 0):
+                        continue
+                    for i in range(info[1]):
+                        self._expectedResponses += 1
+                        self.network.addToSendQueue("Set {}\n".format(info[0].value))
 
+                    if (index != len(elevInfo) - 1):
+                        return False
+        return True
+
+    def __handleElevation(self) -> None:
+        if (self._timeLeftFork == 0):
+            self._expectedResponses += 1
+            self.network.addToSendQueue("Fork\n")
+            self._timeLeftFork = 1
+            return
+
+        if (self._map.tiles[self._position].resources[Resource.PLAYER] >= ELEVATION_TABLE[self._level - 1].nbPlayer):
+            if (self.__dropNeededStone()):
+                self._expectedResponses += 1
+                self.network.addToSendQueue("Incantation\n")
+                self._currentState = AIState.INACTIVE
+                self._previousState = None
+                self._launchElevation = True
+            return
+
+        text = "ElevationInProgress:{}".format(self._level)
+        self._expectedResponses += 1
+        self.network.addToSendQueue("Broadcast " + text + "\n")
+
+    def __followBroadcast(self) -> None: 
+        actions: str = self._follower.getActions()
+
+        nbActions = actions.count("\n")
+        self._expectedResponses += nbActions
+        self.network.addToSendQueue(actions)
 
     def __checkElevation(self) -> bool:
         for index, elevation in enumerate(ELEVATION_TABLE):
@@ -293,6 +363,11 @@ class AIBase(AIInit, IAI):
                         continue
                     if (stone not in self._inventory or self._inventory[stone] < quantity):
                         return False
+
             if (len(ELEVATION_TABLE) == index - 1):
                 return False
         return True
+
+# Condition supplémentaire: Envoyer un broadcast au player qui sont sur la tile pour voir si ils peuvent évoluer et si oui alors incantation
+# Crypter les messages de broadcast pour chaque team
+# Fork et se connecter avec un process enfant

@@ -1,5 +1,6 @@
 #include <unistd.h>
 
+#include <cstdlib>
 #include <iostream>
 #include <ostream>
 #include <string>
@@ -82,6 +83,7 @@ void RunGame(GameInfo &game, std::atomic<bool> &running) {
 }
 
 int main(int argc, char **argv) {
+    std::srand(time(nullptr));
     GameInfo game;
     std::optional<ClientArgs> args = parseArgs(argc, argv);
     if (!args.has_value()) {

@@ -15,7 +15,7 @@ from interfaces.IAI import IAI
 class AIResponseHandler:
     @staticmethod
     def updateInventory(ai: IAI, respond: str, request : str) -> None:
-        stones: list[str] = respond[1:-1].split(", ")
+        stones: list[str] = [stone.strip() for stone in respond[1:-1].split(",")]
         for elem in stones:
             items: list[str] = elem.split(" ")
             ai.inventory[Resource(items[0])] = int(items[1])
@@ -38,7 +38,7 @@ class AIResponseHandler:
 
     @staticmethod
     def updateTiles(ai: IAI, respond: str, request : str) -> None:
-        elements: list[str] = respond[1:-1].split(",")
+        elements: list[str] = [elem.strip() for elem in respond[1:-1].split(",")]
         vision: list[Coord] = AIResponseHandler.__getVisionCoord(ai)
         for pos, tile in zip(vision, elements):
             resources: dict[Resource, int] = defaultdict(int)
@@ -49,10 +49,12 @@ class AIResponseHandler:
     @staticmethod
     def moveForward(ai: IAI, respond: str, request : str) -> None:
         dirCoord: Coord = ai.direction.value
+        ai.map.tiles[ai.position].resources[Resource.PLAYER] -= 1
         if ai.direction == Direction.UP or ai.direction == Direction.DOWN:
             ai.position.y = (ai.position.y + dirCoord.y) % ai.mapSize.y
         else:
             ai.position.x = (ai.position.x + dirCoord.x) % ai.mapSize.x
+        ai.map.tiles[ai.position].resources[Resource.PLAYER] += 1
 
     @staticmethod
     def turnRight(ai: IAI, respond: str, request : str) -> None:
@@ -75,7 +77,7 @@ class AIResponseHandler:
         ai.connectNbr = int(respond)
 
     @staticmethod
-    def fork(ai: IAI, respond: str) -> None:
+    def fork(ai: IAI, respond: str, request : str) -> None:
         pass
 
     @staticmethod
@@ -91,7 +93,6 @@ class AIResponseHandler:
         object: Resource = Resource(request.split()[1])
         ai.inventory[object] += 1
         ai.map.tiles[ai.position].resources[object] -= 1
-        print("\nTake", object)
 
     @staticmethod
     def setObjectDown(ai: IAI, respond: str, request : str) -> None:
@@ -106,4 +107,6 @@ class AIResponseHandler:
         if respond == "ko":
             return
         ai.level += 1
+        ai.launchElevation = False
+        print("AI - Elevation: {} -> {}".format(ai.level - 1, ai.level))
         ai.logger.debug("AI - Elevation: %d -> %d", ai.level - 1, ai.level)

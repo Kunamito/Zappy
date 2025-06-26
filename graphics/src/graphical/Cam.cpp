@@ -6,6 +6,7 @@
 */
 
 #include "graphical/Cam.hpp"
+#include <cstddef>
 #include <iostream>
 
 #include "raylib.h"
@@ -39,7 +40,28 @@ void Cam::update(void) {
                                    this->cam.target.z + rotationSpeed.z);
         this->cam.up = {0, 1.5, 0};
     }
-    UpdateCamera(&cam, this->mode_);
+    Vector3 forward = {0};
+
+    UpdateCamera(&this->cam, this->mode_);
+    if (IsKeyDown(KEY_W)) {
+        forward.x += CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_S)) {
+        forward.x -= CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_A)) {
+        forward.y -= CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_D)) {
+        forward.y += CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_LEFT_CONTROL)) {
+        forward.z -= CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_SPACE)) {
+        forward.z += CAM_SPEED;
+    }
+    UpdateCameraPro(&this->cam, forward, {0}, 0);
     this->pos_ = Math::Vector3D(this->cam.position.x, this->cam.position.y,
                                 this->cam.position.z);
     this->target_ = Math::Vector3D(this->cam.target.x, this->cam.target.y,

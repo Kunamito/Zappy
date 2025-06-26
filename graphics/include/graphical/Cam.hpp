@@ -12,6 +12,8 @@
 #include <raylib.h>
 
 class Cam {
+  #define CAM_SPEED 1
+
 public:
   Cam(Math::Vector3D pos, CameraProjection projection,
       Math::Vector3D target = 0);

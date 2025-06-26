@@ -98,7 +98,7 @@ class AIInit:
                     self.__respondQueue.put(message)
                     
 
-                    print("Receive:", message)
+                    # print("Receive:", message)
         except ServerDisconnectedError:
             self._stopProcess = True
             print("Server close connection.")
