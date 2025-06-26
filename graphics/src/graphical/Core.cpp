@@ -219,7 +219,8 @@ void Core::handleKeyboard(void) {
 
 void Core::handleMouse(void) {
     if (!this->window_.isCrossair_() ||
-        !IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) return;
+        !IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+        return;
 
     ImGuiIO &io = ImGui::GetIO();
     if (io.WantCaptureMouse) {
@@ -234,12 +235,13 @@ void Core::handleMouse(void) {
         object->setColor(WHITE);
         pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
         RayCollision temp = GetRayCollisionBox(
-            pickingRay, {Vector3(object->getPos().x - object->getScale().x / 2,
-                                 object->getPos().y - object->getScale().y / 2,
-                                 object->getPos().z - object->getScale().z / 2),
-                         Vector3(object->getPos().x + object->getScale().x / 2,
-                                 object->getPos().y + object->getScale().y / 2,
-                                 object->getPos().z + object->getScale().z / 2)});
+            pickingRay,
+            {Vector3(object->getPos().x - object->getScale().x / 2,
+                     object->getPos().y - object->getScale().y / 2,
+                     object->getPos().z - object->getScale().z / 2),
+             Vector3(object->getPos().x + object->getScale().x / 2,
+                     object->getPos().y + object->getScale().y / 2,
+                     object->getPos().z + object->getScale().z / 2)});
         if (temp.hit && temp.distance < collision.distance) {
             hitObjectName = key;
             collision = temp;
@@ -293,6 +295,7 @@ void Core::handleEvents(void) {
                         std::ref(models_.at("1")),
                         std::ref(animations_.at("2").first), 10, 0,
                         Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
+                this->rotatePlayer(events.id);
             }
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
