@@ -15,8 +15,10 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <utility>
 #include <vector>
 
+#include "Data/Ressources.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
@@ -38,6 +40,11 @@ class Core {
 
    private:
     void updateMapSize(void);
+    void updateTileRessources(size_t x, size_t y);
+    void updateTilesRessources(size_t start, size_t end);
+    void updateMapRessources(void);
+    void updateRessource(size_t x, size_t y,
+                         Ressources::RessourcesIdx ressource);
     void movePlayer(const std::string &key);
     void rotatePlayer(const std::string &key);
     void updatePlayers(void);
@@ -77,7 +84,31 @@ class Core {
 
     std::vector<std::pair<std::function<void(void)>, std::pair<size_t, size_t>>>
         deltaTimeFunctions_{
-            {[this](void) { this->gameInfos_.get().updateAllTiles(); }, std::make_pair(1000, 1000)}};
+            {[this](void) { this->gameInfos_.get().updateAllTiles(); },
+             std::make_pair(1000, 1000)},
+            {[this](void) { this->updateTilesRessources(0, 10);},
+             std::make_pair(10000, 0)},
+            {[this](void) { this->updateTilesRessources(10, 20);},
+             std::make_pair(10000, 1000)},
+            {[this](void) { this->updateTilesRessources(20, 30);},
+             std::make_pair(10000, 2000)},
+            {[this](void) { this->updateTilesRessources(30, 40);},
+             std::make_pair(10000, 3000)},
+            {[this](void) { this->updateTilesRessources(40, 50);},
+             std::make_pair(10000, 4000)},
+            {[this](void) { this->updateTilesRessources(50, 60);},
+             std::make_pair(10000, 5000)},
+            {[this](void) { this->updateTilesRessources(60, 70);},
+             std::make_pair(10000, 6000)},
+            {[this](void) { this->updateTilesRessources(70, 80);},
+             std::make_pair(10000, 7000)},
+            {[this](void) { this->updateTilesRessources(80, 90);},
+             std::make_pair(10000, 8000)},
+            {[this](void) { this->updateTilesRessources(90, 100);},
+             std::make_pair(10000, 9000)},
+            {[this](void) { this->updateRessources();},
+             std::make_pair(50, 50)},
+        };
 };
 
 #endif /* !CORE_HPP_ */

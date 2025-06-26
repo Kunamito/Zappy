@@ -16,7 +16,7 @@ $(SERVER_NAME):
 	mv server/$@ $@
 
 $(GRAPHIC_NAME):
-	cd graphics; mkdir build; cmake -S . build; cmake --build build
+	cd graphics; mkdir build; cmake -S . build; cmake --build build -j
 	mv graphics/$@ $@
 
 $(AI_NAME):

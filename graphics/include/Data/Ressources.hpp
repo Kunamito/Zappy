@@ -64,13 +64,13 @@ class Ressources {
     };
 
     static inline const std::map<RessourcesIdx, Math::Vector3D> offset = {
-        {Ressources::food, {-0.3, 0, 0.3}},
-        {Ressources::linemate, {0, 0, 0.3}},
+        {Ressources::food, {-0.2, 0, 0.3}},
+        {Ressources::linemate, {0.2, 0, 0.4}},
         {Ressources::deraumere, {0.3, 0, 0.3}},
         {Ressources::sibur, {-0.3, 0, 0}},
         {Ressources::mendiane, {0.3, 0, 0}},
         {Ressources::phiras, {-0.2, 0, -0.3}},
-        {Ressources::thystame, {0.2, 0, -0.3}},
+        {Ressources::thystame, {0.2, 0, 0}},
     };
 
    private:
