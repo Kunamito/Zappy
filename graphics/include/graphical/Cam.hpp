@@ -26,8 +26,8 @@ class Cam {
   ~Cam();
 
   void update(void);
-  void startMode(void) { this->type_ == Cam3D ? BeginMode3D(this->cam3D) : BeginMode2D(this->cam2D); };
-  void endMode(void) { this->type_ == Cam3D ? EndMode3D() : EndMode2D(); };
+  void startMode(void) { if (this->type_ == Cam3D ) BeginMode3D(this->cam3D); };
+  void endMode(void) { EndMode3D();};
 
   void setMode(CameraMode mode) { this->mode_ = mode; }
   void setPos(Math::Vector3D pos) { this->pos_ = pos; }

@@ -23,6 +23,7 @@ class Events {
         DEATH,
         DESTUCTION,
         STATE_CHANGE,
+        BROADCAST,
     };
 
     enum EventsPlayerCustom {
