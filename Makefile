@@ -54,8 +54,7 @@ run_ai_tests: $(AI_NAME)
 	python ./tests/tests.py
 
 functional_tests: all
-	make -j 2 run_graphical_tests  run_ai_tests
-
+	./tests/run_tests.sh
 unit_tests: all
 	make tests_run -C  server
 	./graphics/tests_exe
