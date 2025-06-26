@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <cstring>
 #include <functional>
 #include <iostream>
 #include <mutex>
@@ -10,6 +11,9 @@
 template <typename T>
 class MutexWrapper {
    public:
+    MutexWrapper() {
+        memset(&_var, 0, sizeof(_var));
+    }
     std::optional<T> getterTry() {
         if (_varLock.try_lock()) {
             T copy = _var;
@@ -32,17 +36,7 @@ class MutexWrapper {
         _varLock.unlock();
     }
 
-    void setter(T &var) {
-        _varLock.lock();
-        _var = var;
-        _varLock.unlock();
-    }
-
     void operator=(T var) {
-        setter(var);
-    }
-
-    void operator=(T &var) {
         setter(var);
     }
 
