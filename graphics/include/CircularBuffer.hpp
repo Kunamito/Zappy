@@ -7,8 +7,8 @@ class CircularBuffer {
         using iterator_category = std::forward_iterator_tag;
         using difference_type = std::ptrdiff_t;
         using value_type = std::string;
-        using pointer = std::string*;
-        using reference = std::string&;
+        using pointer = std::string *;
+        using reference = std::string &;
 
         Iterator(pointer ptr) : m_ptr(ptr) {
         }
@@ -19,7 +19,7 @@ class CircularBuffer {
         pointer operator->() {
             return m_ptr;
         }
-        Iterator& operator++() {
+        Iterator &operator++() {
             m_ptr++;
             return *this;
         }
@@ -28,10 +28,10 @@ class CircularBuffer {
             ++(*this);
             return tmp;
         }
-        friend bool operator==(const Iterator& a, const Iterator& b) {
+        friend bool operator==(const Iterator &a, const Iterator &b) {
             return a.m_ptr == b.m_ptr;
         };
-        friend bool operator!=(const Iterator& a, const Iterator& b) {
+        friend bool operator!=(const Iterator &a, const Iterator &b) {
             return a.m_ptr != b.m_ptr;
         };
 
@@ -42,18 +42,21 @@ class CircularBuffer {
         return Iterator(&_data[0]);
     }
     Iterator end() {
-        return Iterator(&_data[max - 1]);
+        return Iterator(&_data[lastpop]);
     }
 
     CircularBuffer(int size = 10) {
-        max = size + 1;
-        _data.resize(size);
+        max = size;
+        _data.resize(size + 1);
     }
     void push(std::string s) {
-        _data[lastpop] = s;
-        lastpop += 1;
         if (lastpop >= max) {
             lastpop = 0;
+        }
+        _data[lastpop] = s;
+        lastpop += 1;
+        if (filled < max) {
+            filled += 1;
         }
     }
     std::string pop() {
@@ -62,6 +65,7 @@ class CircularBuffer {
 
    private:
     int max;
+    int filled = 0;
     int lastpop = 0;
     std::vector<std::string> _data;
 };

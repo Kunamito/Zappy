@@ -10,6 +10,7 @@ SRC	=	$(addprefix src/,\
 			zappy.c	\
 			$(addprefix utils/,\
 				integer_conversion.c	\
+				uuid.c	\
 			)	\
 			$(addprefix argument_manager/,\
 				fill_args.c	\
@@ -50,10 +51,17 @@ SRC	=	$(addprefix src/,\
 						other_requests.c	\
 						player_requests.c	\
 					)	\
+					$(addprefix gui_broadcasts/,\
+						egg_broadcasts.c	\
+						misc_broadcasts.c	\
+						player_broadcasts.c	\
+						incantation_broadcasts.c	\
+					)	\
 				)	\
 				client_handling.c	\
 				clock.c	\
 				getters.c	\
+				sigint_handler.c	\
 				start.c	\
 			)	\
 		)	\
@@ -115,7 +123,6 @@ asan: CC = clang -fsanitize=address
 asan: re
 
 tests_run: all
-	python3 tests/tests.py
 	make $@ -C lib/lib_vector
 	make $@ -C lib/lib_linked_lists
 

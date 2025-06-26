@@ -1,5 +1,6 @@
 #include <unistd.h>
 
+#include <cstdlib>
 #include <iostream>
 #include <ostream>
 #include <string>
@@ -82,6 +83,7 @@ void RunGame(GameInfo &game, std::atomic<bool> &running) {
 }
 
 int main(int argc, char **argv) {
+    std::srand(time(nullptr));
     GameInfo game;
     std::optional<ClientArgs> args = parseArgs(argc, argv);
     if (!args.has_value()) {
@@ -89,15 +91,10 @@ int main(int argc, char **argv) {
         return 84;
     }
     std::atomic<bool> running = true;
-    try {
-        std::thread servThread(CallServ, args.value(), std::ref(game),
-                               std::ref(running));
+    std::thread servThread(CallServ, args.value(), std::ref(game),
+                           std::ref(running));
 
-        RunGame(game, running);
-        servThread.join();
-        return 0;
-    } catch (std::exception &e) {
-        Logger::log(Logger::LogLevel::ERR, e.what());
-        return 84;
-    }
+    RunGame(game, running);
+    servThread.join();
+    return 0;
 }

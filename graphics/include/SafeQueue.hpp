@@ -13,6 +13,7 @@ class SafeQueue {
         _cv.notify_one();
     }
 
+    // @return: True if value was changed
     bool tryPop(T &value) {
         std::lock_guard<std::mutex> lock(_queueMutex);
         if (_queue.empty()) return false;

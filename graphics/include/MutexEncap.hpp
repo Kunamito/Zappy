@@ -51,7 +51,7 @@ class MutexWrapper {
     }
 
     // WARNING: This Will lock the variable until finishModification is called
-    [[nodiscard]] std::reference_wrapper<T> modifie() {
+    [[nodiscard]] std::reference_wrapper<T> modify() {
         _varLock.lock();
         _isModified = true;
         return _var;
@@ -64,7 +64,7 @@ class MutexWrapper {
         }
     }
 
-    void modifie(std::function<void(T &)> f) {
+    void modify(std::function<void(T &)> f) {
         _varLock.lock();
         f(_var);
         _varLock.unlock();

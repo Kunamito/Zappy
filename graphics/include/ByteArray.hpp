@@ -17,7 +17,6 @@
 #include <cstring>
 #include <exception>
 #include <format>
-#include <iostream>
 #include <string>
 
 #include "Logger.hpp"

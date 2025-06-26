@@ -10,25 +10,11 @@
 #include <string.h>
 #include "getters.h"
 #include "inventory.h"
-#include "names/direction.h"
 #include "queries/commands.h"
 #include "server.h"
 #include "vector.h"
 #include "game_infos.h"
 #include "linked_lists.h"
-
-static bool update_guis(server_t *server, size_t i)
-{
-    char buffer[256] = {0};
-
-    snprintf(buffer, 255, "pnw #%s %lu %lu %c %lu %s\n",
-        server->client_infos[i].id, server->client_infos[i].game_info->pos.x,
-        server->client_infos[i].game_info->pos.y,
-        DIR_NAMES[server->client_infos[i].game_info->direction],
-        server->client_infos[i].game_info->level,
-        server->team_infos[server->client_infos[i].team_id].name);
-    return send_to_gui(server, buffer);
-}
 
 static bool send_handcheck_infos(server_t *server, size_t index)
 {
@@ -63,10 +49,12 @@ static void init_position(server_t *server, size_t index, size_t team_index)
     size_t egg_index =
         rand() % vector_size(server->team_infos[team_index].egg_vector);
 
+    gui_player_egg_born(
+        server, 0, &server->team_infos[team_index].egg_vector[egg_index]);
     game_infos(server, index)->pos.x =
-        server->team_infos[team_index].egg_vector[egg_index].x;
+        server->team_infos[team_index].egg_vector[egg_index].pos.x;
     game_infos(server, index)->pos.y =
-        server->team_infos[team_index].egg_vector[egg_index].y;
+        server->team_infos[team_index].egg_vector[egg_index].pos.y;
     pop_index_vector(
         server->team_infos[team_index].egg_vector, egg_index, NULL);
     game_infos(server, index)->direction = rand() % NB_DIRECTION;
@@ -83,7 +71,7 @@ static bool init_player(server_t *server, size_t index, size_t team_index)
     game_infos(server, index)->die_time = server->now;
     init_inventory(game_infos(server, index)->inventory);
     init_position(server, index, team_index);
-    update_guis(server, index);
+    gui_player_connection(server, index);
     return true;
 }
 
@@ -91,6 +79,7 @@ bool check_team(server_t *server, size_t index, char const *command)
 {
     if (strcmp(command, "GRAPHIC") == 0) {
         client_infos(server, index)->type = GRAPHICAL;
+        welcome_bundle(server, index);
         return true;
     }
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {

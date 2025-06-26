@@ -60,6 +60,8 @@ class Vector3D {
     double getAxis(int axis) const;
     void clamp(double min, double max);
     Vector3D &clamped(double min, double max);
+    double radiusAngle2D(void) const;
+    double degreeAngle2D(void) const;
 };
 
 std::ostream &operator<<(std::ostream &out, const Vector3D &vec);
