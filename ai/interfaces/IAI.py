@@ -73,3 +73,13 @@ class IAI(ABC):
     @abstractmethod
     def connectNbr(self, value: int):
         pass
+    
+    @property
+    @abstractmethod
+    def launchElevation(self) -> bool:
+        pass
+
+    @launchElevation.setter
+    @abstractmethod
+    def launchElevation(self, value: bool):
+        pass
