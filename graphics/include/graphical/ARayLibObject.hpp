@@ -33,6 +33,7 @@ public:
   };
   void setColor(Color color) override { this->color_ = color; }
   void setMoving(bool moving) override { this->moving_ = moving; };
+  void setSpeed(Math::Vector3D speed) override {this->speed_ = speed;}
 
   Math::Vector3D getPos(void) const override { return this->pos_; };
   Math::Vector3D getRotation(void) const override { return this->rotation_; };
@@ -41,10 +42,12 @@ public:
   };
   Color getColor(void) const override { return this->color_; }
   bool isMoving(void) const override { return this->moving_; };
+  Math::Vector3D getSpeed(void) const override { return this->speed_; }
 
 protected:
   Math::Vector3D pos_;
   Math::Vector3D rotation_;
+  Math::Vector3D speed_;
   Color color_;
   double width_;
   double height_;
