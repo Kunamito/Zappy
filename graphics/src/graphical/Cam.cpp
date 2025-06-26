@@ -6,6 +6,7 @@
 */
 
 #include "graphical/Cam.hpp"
+
 #include <cstddef>
 #include <iostream>
 
@@ -33,11 +34,11 @@ void Cam::update(void) {
         Math::Vector3D speed = offset / 50;
         Math::Vector3D rotationSpeed = rotationOffset / 50;
         this->cam3D.position = Vector3(this->cam3D.position.x + speed.x,
-                                     this->cam3D.position.y + speed.y,
-                                     this->cam3D.position.z + speed.z);
+                                       this->cam3D.position.y + speed.y,
+                                       this->cam3D.position.z + speed.z);
         this->cam3D.target = Vector3(this->cam3D.target.x + rotationSpeed.x,
-                                   this->cam3D.target.y + rotationSpeed.y,
-                                   this->cam3D.target.z + rotationSpeed.z);
+                                     this->cam3D.target.y + rotationSpeed.y,
+                                     this->cam3D.target.z + rotationSpeed.z);
         this->cam3D.up = {0, 1.5, 0};
     }
     Vector3 forward = {0};
@@ -60,6 +61,14 @@ void Cam::update(void) {
     }
     if (IsKeyDown(KEY_SPACE)) {
         forward.z += CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_LEFT)) {
+    }
+    if (IsKeyDown(KEY_RIGHT)) {
+    }
+    if (IsKeyDown(KEY_UP)) {
+    }
+    if (IsKeyDown(KEY_DOWN)) {
     }
     UpdateCameraPro(&this->cam3D, forward, {0}, 0);
     this->pos_ = Math::Vector3D(this->cam3D.position.x, this->cam3D.position.y,

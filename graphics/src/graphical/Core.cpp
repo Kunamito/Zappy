@@ -17,6 +17,7 @@
 #include <filesystem>
 #include <format>
 #include <functional>
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <string>
@@ -33,6 +34,25 @@
 #include "imgui.h"
 #include "rlImGui.h"
 #include "utils/Vector.hpp"
+
+static inline const std::map<Ressources::RessourcesIdx, Math::Vector3D>
+    RessourcesSize = {
+        {Ressources::food, {TILE_MULTIPLICATOR / 30. + 4, 0, 0}},
+        {Ressources::linemate, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::deraumere, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::sibur, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::mendiane, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::phiras, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::thystame, {TILE_MULTIPLICATOR / 30., 0, 0}},
+};
+
+static inline const std::map<Ressources::RessourcesIdx, Math::Vector3D>
+    RessourcesRotation = {
+        {Ressources::food, {0, 0, 0}},      {Ressources::linemate, {0, 0, 0}},
+        {Ressources::deraumere, {0, 0, 0}}, {Ressources::sibur, {0, 0, 0}},
+        {Ressources::mendiane, {0, 0, 0}},  {Ressources::phiras, {0, 0, 0}},
+        {Ressources::thystame, {0, 0, 0}},
+};
 
 Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
            GameInfo &infos)
@@ -68,11 +88,13 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
 }
 
 void Core::updateRessource(size_t x, size_t y,
-                        Ressources::RessourcesIdx ressource) {
+                           Ressources::RessourcesIdx ressource) {
     std::string objectId = std::format("ressource_{}_{}_{}",
                                        Ressources::names.at(ressource), x, y);
-    size_t current = this->gameInfos_.get().getTilesLoc()[y][x].getRessources()[ressource];
-    if (current > 0 && this->objects3D_.find(objectId) == this->objects3D_.end()) {
+    size_t current =
+        this->gameInfos_.get().getTilesLoc()[y][x].getRessources()[ressource];
+    if (current > 0 &&
+        this->objects3D_.find(objectId) == this->objects3D_.end()) {
         objects3D_.insert_or_assign(
             objectId,
             std::make_unique<RayLibModel>(
@@ -88,20 +110,12 @@ void Core::updateRessource(size_t x, size_t y,
                                (y + Ressources::offset.at(ressource).z) *
                                    TILE_MULTIPLICATOR),
                 std::ref(models_.at(Ressources::names.at(ressource))),
-                std::nullopt, 10,
-                (Math::Vector3D){ressource == Ressources::linemate ||
-                                         ressource == Ressources::phiras
-                                     ? (DEG2RAD * -90)
-                                     : 0,
-                                 0, 0},
-                Math::Vector3D(
-                    TILE_MULTIPLICATOR /
-                    (30. + (ressource <= Ressources::linemate ? 120. : 0.)))));
+                std::nullopt, 10, RessourcesRotation.at(ressource),
+                RessourcesSize.at(ressource)));
+
     } else if (current == 0) {
-        std::string objectId =
-            std::format("ressource_{}_{}_{}",
-                        Ressources::names.at(ressource),
-                        x, y);
+        std::string objectId = std::format(
+            "ressource_{}_{}_{}", Ressources::names.at(ressource), x, y);
         if (this->gameInfos_.get()
                     .getTilesLoc()[y][x]
                     .getRessources()[ressource] == 0 &&
@@ -123,9 +137,9 @@ void Core::updateTilesRessources(size_t start, size_t end) {
     end = std::min((size_t)100, end);
     size_t globalSize = this->mapX_ * this->mapY_;
 
-    for (size_t i = (start * globalSize) / 100;
-        i < ((end * globalSize) / 100); i++) {
-            this->updateTileRessources(i % this->mapX_, i / this->mapY_);
+    for (size_t i = (start * globalSize) / 100; i < ((end * globalSize) / 100);
+         i++) {
+        this->updateTileRessources(i % this->mapX_, i / this->mapY_);
     }
 }
 
@@ -199,7 +213,7 @@ void Core::movePlayer(const std::string &key) {
     objects3D_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(
+    objects3D_.at(key)->setDestination(Math::Vector3D(
         player.value().getPosX() * TILE_MULTIPLICATOR,
         objects3D_
                 .at("platform_" +
@@ -208,10 +222,20 @@ void Core::movePlayer(const std::string &key) {
                 ->getPos()
                 .y +
             TILE_MULTIPLICATOR / 2.,
-        player.value().getPosY() * TILE_MULTIPLICATOR);
-    Math::Vector3D offset = nextPos - objects3D_.at(key)->getPos();
-    if (offset.length() < 0.06) {
+        player.value().getPosY() * TILE_MULTIPLICATOR));
+
+    Math::Vector3D offset =
+        objects3D_.at(key)->getDestination() - objects3D_.at(key)->getPos();
+    std::cout << "playerPos: " << objects3D_.at(key)->getPos() << std::endl;
+    std::cout << "offset: " << offset << std::endl;
+    std::cout << "offset_lenght: " << offset.length() << std::endl;
+    std::cout << "nextpos: " << objects3D_.at(key)->getDestination()
+              << std::endl;
+    std::cout << "speed: " << objects3D_.at(key)->getSpeed() << std::endl;
+
+    if (std::abs(offset.length()) <= 0.1) {
         objects3D_.at(key)->setSpeed(0);
+        objects3D_.at(key)->setDestination(objects3D_.at(key)->getPos());
         return;
     }
     objects3D_.at(key)->setMoving(true);
@@ -375,8 +399,10 @@ void Core::handleEvents(void) {
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
             }
-            if (events.customEvent == Events::TAKE_RESSOURCE || events.customEvent == Events::DROP_RESSOURCE) {
-                this->updateRessource(events.tileX, events.tileY, events.ressource);
+            if (events.customEvent == Events::TAKE_RESSOURCE ||
+                events.customEvent == Events::DROP_RESSOURCE) {
+                this->updateRessource(events.tileX, events.tileY,
+                                      events.ressource);
             }
         }
     }
