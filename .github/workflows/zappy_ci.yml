@@ -1,6 +1,10 @@
 
 name: ZAPPY CI
 
+on:
+  push:
+  pull_request:
+
 defaults:
   run:
     # You can add default shell or working-directory here if needed
