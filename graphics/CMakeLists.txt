@@ -110,6 +110,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     src/graphical/Cam.cpp
     src/graphical/RayLibModel.cpp
     src/graphical/RayLibCube.cpp
+    src/graphical/RayLibRectangle.cpp
     src/graphical/Core.cpp
     src/graphical/UI.cpp
 )

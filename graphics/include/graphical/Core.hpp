@@ -46,6 +46,7 @@ class Core {
     void updateRessources(void);
     void handleKeyboard(void);
     void handleMouse(void);
+    void handleMouseWheel(void);
     void updateUI(void);
     void handleEvents(void);
     void serverCalls(void);

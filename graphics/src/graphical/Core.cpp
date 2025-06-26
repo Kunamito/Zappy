@@ -30,6 +30,7 @@
 #include "graphical/IRayLibObject.hpp"
 #include "graphical/RayLibCube.hpp"
 #include "graphical/RayLibModel.hpp"
+#include "graphical/RayLibRectangle.hpp"
 #include "graphical/Window.hpp"
 #include "imgui.h"
 #include "rlImGui.h"
@@ -104,9 +105,14 @@ void Core::updateMapSize(void) {
                                    height - TILE_MULTIPLICATOR,
                                    j * TILE_MULTIPLICATOR),
                     TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
+            objects2D_.insert_or_assign(
+                name, std::make_unique<RayLibRectangle>(
+                          Math::Vector3D(i * TILE_MULTIPLICATOR,
+                                         j * TILE_MULTIPLICATOR, 0),
+                          Math::Vector3D(TILE_MULTIPLICATOR),
+                          std::ref(this->textures_.at(texture)), WHITE));
         }
     }
-    std::cout << "END" << std::endl;
 }
 
 void Core::updateRessources(void) {
@@ -182,10 +188,13 @@ void Core::rotatePlayer(const std::string &key) {
 }
 
 void Core::updateObjects(void) {
-    if (!objects3D_.size()) return;
-    for (auto const &[key, object] : objects3D_) {
+    if (objects3D_.empty() && objects2D_.empty()) return;
+
+    for (auto const &[key, object] :
+         this->cam_.getType() == Cam::Cam3D ? objects3D_ : objects2D_) {
         if ((this->cam_.getPos() - object->getPos()).length() >
-            this->renderDistance_)
+                this->renderDistance_ &&
+            this->cam_.getType() == Cam::Cam3D)
             continue;
         object->draw();
         object->update();
@@ -231,14 +240,30 @@ void Core::handleMouse(void) {
     if (io.WantCaptureMouse) {
         return;
     }
+
     Ray pickingRay = {0};
     RayCollision collision = {0};
+    Rectangle boxcollision = {0};
     collision.distance = FLT_MAX;
     std::string hitObjectName("");
+    Vector2 mousePos = GetMousePosition();
 
-    for (const auto &[key, object] : objects3D_) {
-        object->setColor(WHITE);
-        pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
+
+
+    if (this->cam_.getType() == Cam::Cam2D) {
+        // for (const auto &[key, object] : objects3D_) {
+        //     object->setColor(WHITE);
+        //     if (true) {
+        //         hitObjectName = key;
+        //         object->setColor(LIGHTGRAY);
+        //         std::cout << "here" << std::endl;
+        //         break;
+        //     }
+        // }
+    } else {
+        for (const auto &[key, object] : objects3D_) {
+            object->setColor(WHITE);
+            pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
         RayCollision temp = GetRayCollisionBox(
             pickingRay,
             {Vector3(object->getPos().x - object->getScale().x / 2,
@@ -247,11 +272,12 @@ void Core::handleMouse(void) {
              Vector3(object->getPos().x + object->getScale().x / 2,
                      object->getPos().y + object->getScale().y / 2,
                      object->getPos().z + object->getScale().z / 2)});
-        if (temp.hit && temp.distance < collision.distance) {
-            hitObjectName = key;
-            collision = temp;
-        }
-    }
+                     if (temp.hit && temp.distance < collision.distance) {
+                         hitObjectName = key;
+                         collision = temp;
+                        }
+                    }
+                    }
     if (hitObjectName.empty()) {
         return;
     }
@@ -273,6 +299,25 @@ void Core::handleMouse(void) {
     if (eggs.find(hitObjectName) != eggs.end()) {
         selectedEgg_ = hitObjectName;
         return;
+    }
+}
+
+void Core::handleMouseWheel(void)
+{
+    float delta = GetMouseWheelMove();
+    if (!delta || objects2D_.empty())
+        return;
+
+    for (auto &[key, object] : objects2D_) {
+        int i = object->getPos().x / object->getScale().x;
+        int j = object->getPos().y / object->getScale().y;
+        if (delta > 0) {
+            object->setScale(object->getScale() + 1);
+            object->setPos(Math::Vector3D(i * object->getScale().x, j * object->getScale().y, 0));
+        } else {
+            object->setScale(std::max(Math::Vector3D(TILE_MULTIPLICATOR), object->getScale() - 1));
+            object->setPos(Math::Vector3D(i * object->getScale().x, j * object->getScale().y, 0));
+        }
     }
 }
 
@@ -387,11 +432,11 @@ void Core::run(std::atomic<bool> &running) {
         this->window_.startDrawing();
         this->window_.clear(WHITE);
         this->cam_.startMode();
-        this->window_.drawGrid(40, 2.0f);
         this->updatePlayers();
         this->updateRessources();
         this->updateObjects();
         this->handleMouse();
+        this->handleMouseWheel();
         this->cam_.endMode();
         this->updateUI();
         this->window_.stopDrawing();
