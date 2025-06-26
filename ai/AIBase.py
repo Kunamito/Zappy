@@ -11,6 +11,7 @@ from enum import Enum
 import random
 from collections import defaultdict
 import time
+import subprocess
 
 from network.NetworkManager import NetworkManager, NetworkError, ServerDisconnectedError
 from network.Protocol import PROTOCOL_TABLE
@@ -22,6 +23,7 @@ from game.Direction import Direction
 from utils.Coord import Coord
 from utils.ResourceFinder import ResourceFinder
 from utils.BroadcastFollower import BroadcastFollower
+from utils.Binary import BinaryInfo
 
 class AIState(Enum):
     SEARCH_FOOD = 0
@@ -53,6 +55,8 @@ class AIBase(AIInit, IAI):
         self._follower: BroadcastFollower = BroadcastFollower(self)
 
         self._launchElevation : bool = False
+
+        self._binaryinfo : BinaryInfo = BinaryInfo(network.sock.port, network.sock.host, self.teamName)
 
         self.run()
 
@@ -136,8 +140,14 @@ class AIBase(AIInit, IAI):
     def launchElevation(self, value: bool) -> None:
         self._launchElevation = value
 
+    def _connectIA(self) -> None:
+        while self.connectNbr > 0 :
+            subprocess.run(str(self._binaryinfo))
+            self.connectNbr -= 1
+
     def _start(self) -> None:
         try:
+            print(self._binaryinfo)
             self._map = Map(self.mapSize.x,self.mapSize.y)
             while (not self.stopProcess):
                 self.__handleRequest()
@@ -347,7 +357,7 @@ class AIBase(AIInit, IAI):
         self._expectedResponses += 1
         self.network.addToSendQueue("Broadcast " + text + "\n")
 
-    def __followBroadcast(self) -> None: 
+    def __followBroadcast(self) -> None:
         actions: str = self._follower.getActions()
 
         nbActions = actions.count("\n")
