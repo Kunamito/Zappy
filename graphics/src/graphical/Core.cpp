@@ -72,13 +72,13 @@ void Core::updateRessource(size_t x, size_t y,
     std::string objectId = std::format("ressource_{}_{}_{}",
                                        Ressources::names.at(ressource), x, y);
     size_t current = this->gameInfos_.get().getTilesLoc()[y][x].getRessources()[ressource];
-    if (current > 0 && this->objects_.find(objectId) == this->objects_.end()) {
-        objects_.insert_or_assign(
+    if (current > 0 && this->objects3D_.find(objectId) == this->objects3D_.end()) {
+        objects3D_.insert_or_assign(
             objectId,
             std::make_unique<RayLibModel>(
                 Math::Vector3D((x + Ressources::offset.at(ressource).x) *
                                    TILE_MULTIPLICATOR,
-                               (objects_
+                               (this->objects3D_
                                     .at("platform_" + std::to_string(x) + "_" +
                                         std::to_string(y))
                                     ->getPos()
@@ -105,9 +105,9 @@ void Core::updateRessource(size_t x, size_t y,
         if (this->gameInfos_.get()
                     .getTilesLoc()[y][x]
                     .getRessources()[ressource] == 0 &&
-            this->objects_.find(objectId) != this->objects_.end()) {
+            this->objects3D_.find(objectId) != this->objects3D_.end()) {
             std::cout << "erase" << std::endl;
-            this->objects_.erase(objectId);
+            this->objects3D_.erase(objectId);
         }
     }
 }
