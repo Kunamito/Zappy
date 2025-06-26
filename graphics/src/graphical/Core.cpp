@@ -79,8 +79,8 @@ void Core::updateMapSize(void) {
     this->heightMutliplcator_ =
         (TILE_MULTIPLICATOR * 2) * (this->mapX_ * this->mapY_) * 1 / 3000.;
     this->img_ = GenImagePerlinNoise(this->mapX_, this->mapY_, 50, 50, 4);
-    for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
-        for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
+    for (size_t i = 0; i < gameInfos_.get().getMapY(); i++) {
+        for (size_t j = 0; j < gameInfos_.get().getMapX(); j++) {
             std::string name =
                 "platform_" + std::to_string(i) + "_" + std::to_string(j);
             if (objects3D_.find(name) != objects3D_.end()) continue;
@@ -106,6 +106,7 @@ void Core::updateMapSize(void) {
                     TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
         }
     }
+    std::cout << "END" << std::endl;
 }
 
 void Core::updateRessources(void) {
@@ -147,7 +148,8 @@ void Core::movePlayer(const std::string &key) {
     objects3D_.at(key)->setMoving(true);
     if (objects3D_.at(key)->getSpeed() == 0)
         objects3D_.at(key)->setSpeed(offset / 70);
-    objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() + objects3D_.at(key)->getSpeed());
+    objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
+                               objects3D_.at(key)->getSpeed());
 }
 
 void Core::updatePlayers(void) {
