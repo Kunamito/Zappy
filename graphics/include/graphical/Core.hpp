@@ -15,6 +15,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "GameInfo.hpp"
@@ -64,7 +65,8 @@ class Core {
     std::map<std::string, std::pair<std::vector<ModelAnimation>, int>>
         animations_;
     std::map<std::string, Font> fonts_;
-    std::map<std::string, std::unique_ptr<IRayLibObject>> objects_;
+    std::map<std::string, std::unique_ptr<IRayLibObject>> objects3D_;
+    std::map<std::string, std::unique_ptr<IRayLibObject>> objects2D_;
     std::pair<int, int> selectedTile_ = {-1, -1};
     std::string selectedPlayer_;
     std::string selectedEgg_;
@@ -77,7 +79,10 @@ class Core {
 
     std::vector<std::pair<std::function<void(void)>, std::pair<size_t, size_t>>>
         deltaTimeFunctions_{
-            {[this](void) { this->gameInfos_.get().updateAllTiles(); }, std::make_pair(1000, 1000)}};
+            {[this](void) { this->gameInfos_.get().updateAllTiles(); },
+             std::make_pair(1000, 1000)},
+            {[this](void) { this->updateMapSize(); },
+             std::make_pair(3000, 3000)}};
 };
 
 #endif /* !CORE_HPP_ */
