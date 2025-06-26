@@ -13,7 +13,6 @@
 #include <cfloat>
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
@@ -67,6 +66,76 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     }
     rlImGuiSetup(true);
     this->lastUpdate_ = std::chrono::high_resolution_clock::now();
+}
+
+void Core::updateRessource(size_t x, size_t y,
+                        Ressources::RessourcesIdx ressource) {
+    std::string objectId = std::format("ressource_{}_{}_{}",
+                                       Ressources::names.at(ressource), x, y);
+    size_t current = this->gameInfos_.get().getTilesLoc()[y][x].getRessources()[ressource];
+    if (current > 0 && this->objects3D_.find(objectId) == this->objects3D_.end()) {
+        objects3D_.insert_or_assign(
+            objectId,
+            std::make_unique<RayLibModel>(
+                Math::Vector3D((x + Ressources::offset.at(ressource).x) *
+                                   TILE_MULTIPLICATOR,
+                               (this->objects3D_
+                                    .at("platform_" + std::to_string(x) + "_" +
+                                        std::to_string(y))
+                                    ->getPos()
+                                    .y +
+                                TILE_MULTIPLICATOR / 2.) +
+                                   1,
+                               (y + Ressources::offset.at(ressource).z) *
+                                   TILE_MULTIPLICATOR),
+                std::ref(models_.at(Ressources::names.at(ressource))),
+                std::nullopt, 10,
+                (Math::Vector3D){ressource == Ressources::linemate ||
+                                         ressource == Ressources::phiras
+                                     ? (DEG2RAD * -90)
+                                     : 0,
+                                 0, 0},
+                Math::Vector3D(
+                    TILE_MULTIPLICATOR /
+                    (30. + (ressource <= Ressources::linemate ? 120. : 0.)))));
+    } else if (current == 0) {
+        std::string objectId =
+            std::format("ressource_{}_{}_{}",
+                        Ressources::names.at(ressource),
+                        x, y);
+        if (this->gameInfos_.get()
+                    .getTilesLoc()[y][x]
+                    .getRessources()[ressource] == 0 &&
+            this->objects3D_.find(objectId) != this->objects3D_.end()) {
+            std::cout << "erase" << std::endl;
+            this->objects3D_.erase(objectId);
+        }
+    }
+}
+
+void Core::updateTileRessources(size_t x, size_t y) {
+    for (const auto &[key, _] : Ressources::names) {
+        this->updateRessource(x, y, key);
+    }
+}
+
+void Core::updateTilesRessources(size_t start, size_t end) {
+    start = std::min((size_t)100, start);
+    end = std::min((size_t)100, end);
+    size_t globalSize = this->mapX_ * this->mapY_;
+
+    for (size_t i = (start * globalSize) / 100;
+        i < ((end * globalSize) / 100); i++) {
+            this->updateTileRessources(i % this->mapX_, i / this->mapY_);
+    }
+}
+
+void Core::updateMapRessources() {
+    for (size_t y = 0; y < this->mapY_; y++) {
+        for (size_t x = 0; x < this->mapX_; x++) {
+            this->updateTileRessources(x, y);
+        }
+    }
 }
 
 void Core::updateMapSize(void) {
@@ -123,10 +192,10 @@ void Core::updateRessources(void) {
         if (key.find("ressource_") == std::string::npos) {
             continue;
         }
-        Math::Vector3D rota = (Math::Vector3D){0, DEG2RAD * 1, 0};
+        Math::Vector3D rota = (Math::Vector3D){0, DEG2RAD * 8, 0};
         if (key.find("linemate") != std::string::npos ||
             key.find("phiras") != std::string::npos) {
-            rota = (Math::Vector3D){0, 0, DEG2RAD * 1};
+            rota = (Math::Vector3D){0, 0, DEG2RAD * 8};
         }
         value->setRotation(value->getRotation() + rota);
     }
@@ -351,57 +420,8 @@ void Core::handleEvents(void) {
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
             }
-            if (events.customEvent == Events::TAKE_RESSOURCE) {
-                std::string objectId =
-                    std::format("ressource_{}_{}_{}",
-                                Ressources::names.at(events.ressource),
-                                events.tileX, events.tileY);
-                if (this->gameInfos_.get()
-                            .getTilesLoc()[events.tileY][events.tileX]
-                            .getRessources()[events.ressource] == 0 &&
-                    this->objects3D_.find(objectId) != this->objects3D_.end()) {
-                    this->objects3D_.erase(objectId);
-                }
-            }
-            if (events.customEvent == Events::DROP_RESSOURCE) {
-                std::string objectId =
-                    std::format("ressource_{}_{}_{}",
-                                Ressources::names.at(events.ressource),
-                                events.tileX, events.tileY);
-                if (this->objects3D_.find(objectId) == this->objects3D_.end()) {
-                    objects3D_.insert_or_assign(
-                        objectId,
-                        std::make_unique<RayLibModel>(
-                            Math::Vector3D(
-                                (events.tileX +
-                                 Ressources::offset.at(events.ressource).x) *
-                                    TILE_MULTIPLICATOR,
-                                (objects3D_
-                                     .at("platform_" +
-                                         std::to_string(events.tileX) + "_" +
-                                         std::to_string(events.tileY))
-                                     ->getPos()
-                                     .y +
-                                 TILE_MULTIPLICATOR / 2.) +
-                                    1,
-                                (events.tileY +
-                                 Ressources::offset.at(events.ressource).x) *
-                                    TILE_MULTIPLICATOR),
-                            std::ref(models_.at(
-                                Ressources::names.at(events.ressource))),
-                            std::nullopt, 10,
-                            (Math::Vector3D){
-                                events.ressource == Ressources::linemate ||
-                                        events.ressource == Ressources::phiras
-                                    ? (DEG2RAD * -90)
-                                    : 0,
-                                0, 0},
-                            Math::Vector3D(
-                                TILE_MULTIPLICATOR /
-                                (30. + (events.ressource <= Ressources::linemate
-                                            ? 120.
-                                            : 0.)))));
-                }
+            if (events.customEvent == Events::TAKE_RESSOURCE || events.customEvent == Events::DROP_RESSOURCE) {
+                this->updateRessource(events.tileX, events.tileY, events.ressource);
             }
         }
     }
@@ -413,7 +433,7 @@ void Core::serverCalls(void) {
             std::chrono::high_resolution_clock::now() - this->lastUpdate_)
             .count();
     for (size_t i = 0; i < deltaTimeFunctions_.size(); ++i) {
-        if (deltaTime >= deltaTimeFunctions_[i].second.second) {
+        while (deltaTime >= deltaTimeFunctions_[i].second.second) {
             deltaTimeFunctions_[i].first();
             deltaTimeFunctions_[i].second.second +=
                 deltaTimeFunctions_[i].second.first;
@@ -433,7 +453,6 @@ void Core::run(std::atomic<bool> &running) {
         this->window_.clear(WHITE);
         this->cam_.startMode();
         this->updatePlayers();
-        this->updateRessources();
         this->updateObjects();
         this->handleMouse();
         this->handleMouseWheel();

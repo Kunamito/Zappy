@@ -76,6 +76,7 @@ static bool accept_client(server_t *server, int client_fd)
         .revents = 0};
 
     server->server = push_back_vector(server->server, &tmp);
+    server->clients = server->server + 1;
     return create_infos(server);
 }
 

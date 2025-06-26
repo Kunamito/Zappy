@@ -19,7 +19,7 @@ class Vector3D {
     double x;
     double y;
     double z;
-    std::vector<std::reference_wrapper<double>>arr = {x, y, z};
+    std::vector<std::reference_wrapper<double>> arr = {x, y, z};
 
     Vector3D() : x(0), y(0), z(0) {};
     Vector3D(double x) : x(x), y(x), z(x) {};
@@ -53,7 +53,7 @@ class Vector3D {
     Vector3D &operator-=(const double &other);
     Vector3D &operator*=(const double &other);
     Vector3D &operator/=(const double &other);
-    bool operator==(const Vector3D other);
+    bool operator==(const Vector3D other) const;
     bool operator<(const Vector3D &other) const;
     bool near_zero() const;
     void setRange(double range, double newRange);

@@ -9,21 +9,21 @@ include(FetchContent)
 
 # ImGui
 find_package(imgui 1.91.3 QUIET)
-if (NOT imgui_FOUND)
+if(NOT imgui_FOUND)
     message(STATUS "Getting Dear ImGui from Github")
-    FetchContent_Declare(
+    fetchcontent_declare(
     ImGui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
     GIT_TAG v1.91.3
   )
-    FetchContent_MakeAvailable(imgui)
+    fetchcontent_makeavailable(imgui)
     add_library(
-     imgui STATIC
-     ${imgui_SOURCE_DIR}/imgui.cpp
-     ${imgui_SOURCE_DIR}/imgui_draw.cpp
-     ${imgui_SOURCE_DIR}/imgui_demo.cpp
-     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
-     ${imgui_SOURCE_DIR}/imgui_tables.cpp
+  imgui STATIC
+  ${imgui_SOURCE_DIR}/imgui.cpp
+  ${imgui_SOURCE_DIR}/imgui_draw.cpp
+  ${imgui_SOURCE_DIR}/imgui_demo.cpp
+  ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+  ${imgui_SOURCE_DIR}/imgui_tables.cpp
   )
     target_include_directories(imgui INTERFACE ${imgui_SOURCE_DIR})
 else()
@@ -33,41 +33,41 @@ endif()
 
 # Raylib
 find_package(raylib 5.0 QUIET)
-if (NOT raylib_FOUND)
+if(NOT raylib_FOUND)
     message(STATUS "Getting raylib from Github")
-    FetchContent_Declare(
+    fetchcontent_declare(
     raylib
     GIT_REPOSITORY https://github.com/raysan5/raylib.git
     GIT_TAG 5.0
   )
-    FetchContent_MakeAvailable(raylib)
+    fetchcontent_makeavailable(raylib)
 else()
     message(STATUS "Using Local raylib library")
 endif()
 
 # Raylib cpp
 find_package(raylib_cpp 5.0.2 QUIET)
-if (NOT raylib_cpp_FOUND)
+if(NOT raylib_cpp_FOUND)
     message(STATUS "Getting raylib-cpp from Github")
-    FetchContent_Declare(
+    fetchcontent_declare(
     raylib_cpp
     GIT_REPOSITORY https://github.com/RobLoach/raylib-cpp.git
     GIT_TAG v5.0.2
   )
-    FetchContent_MakeAvailable(raylib_cpp)
+    fetchcontent_makeavailable(raylib_cpp)
 else()
     message(STATUS "Using Local raylib-cpp library")
 endif()
 
 find_package(rlimgui QUIET)
-if (NOT rlimgui_FOUND)
+if(NOT rlimgui_FOUND)
     message(STATUS "Getting rlImGui from Github")
-    FetchContent_Declare(
-     rlImGui
-     GIT_REPOSITORY https://github.com/raylib-extras/rlImGui
-     GIT_TAG c7303258e045b4698c3e0b930b71956b5bbe7dff
+    fetchcontent_declare(
+  rlImGui
+  GIT_REPOSITORY https://github.com/raylib-extras/rlImGui
+  GIT_TAG c7303258e045b4698c3e0b930b71956b5bbe7dff
   )
-    FetchContent_MakeAvailable(rlImGui)
+    fetchcontent_makeavailable(rlimgui)
     add_library(rlimgui STATIC ${rlimgui_SOURCE_DIR}/rlImGui.cpp)
     target_include_directories(rlimgui INTERFACE ${rlimgui_SOURCE_DIR})
     target_link_libraries(rlimgui PRIVATE imgui raylib)
@@ -119,3 +119,37 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     ${CMAKE_DL_LIBS}
     imgui rlimgui raylib raylib_cpp
 )
+
+include(FetchContent)
+fetchcontent_declare(
+  googletest
+  URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+fetchcontent_makeavailable(googletest)
+enable_testing()
+
+add_executable(
+  tests_exe
+  src/utils/Vector.cpp
+  src/Logger.cpp
+
+  tests/DataTests.cpp
+  tests/MutextTests.cpp
+  tests/ByteArrayTests.cpp
+  tests/VectorTest.cpp
+  tests/BufferTests.cpp
+  tests/test.cpp
+)
+
+target_compile_options(tests_exe PRIVATE --coverage)
+
+target_link_options(tests_exe PRIVATE --coverage)
+
+target_link_libraries(
+  tests_exe
+  GTest::gtest_main
+)
+
+include(GoogleTest)
+gtest_discover_tests(tests_exe)

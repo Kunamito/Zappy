@@ -1,4 +1,5 @@
 #pragma once
+#include <iostream>
 #include <string>
 #include <vector>
 class CircularBuffer {
@@ -60,7 +61,10 @@ class CircularBuffer {
         }
     }
     std::string pop() {
-        return _data[lastpop + 1];
+        if (lastpop - 1 == -1) {
+            return _data[lastpop];
+        }
+        return _data[lastpop - 1];
     }
 
    private:
