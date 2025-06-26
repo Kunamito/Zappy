@@ -13,6 +13,8 @@ class Socket:
     def __init__(self, logger: logging.Logger = None) -> None:
         self._logger = logger or logging.getLogger(__name__)
         self._sock = s.socket(s.AF_INET, s.SOCK_STREAM)
+        self._port : int = 0
+        self._host : str = ""
 
     def __del__(self) -> None:
         self._sock.close()
@@ -26,7 +28,17 @@ class Socket:
     def logger(self) -> logging.Logger:
         return self._logger
 
+    @property
+    def port(self) -> int:
+        return self._port
+
+    @property
+    def host(self) -> str:
+        return self._host
+
     def connect(self, host, port) -> None:
+        self._port = port
+        self._host = host
         self._sock.connect((host, port))
         self._logger.debug("Socket - Connection to host %s in port %d", host, port)
 
