@@ -5,10 +5,6 @@ on:
   push:
   pull_request:
 
-defaults:
-  run:
-    # You can add default shell or working-directory here if needed
-    # shell: bash
 
 jobs:
   # coding-style:
