@@ -136,22 +136,12 @@ void Core::updateTileRessources(size_t x, size_t y) {
     }
 }
 
-void Core::updateTilesRessources(size_t start, size_t end) {
-    start = std::min((size_t)100, start);
-    end = std::min((size_t)100, end);
-    size_t globalSize = this->mapX_ * this->mapY_;
-
-    for (size_t i = (start * globalSize) / 100; i < ((end * globalSize) / 100);
-         i++) {
-        this->updateTileRessources(i % this->mapX_, i / this->mapY_);
-    }
-}
-
 void Core::updateMapRessources() {
-    for (size_t y = 0; y < this->mapY_; y++) {
-        for (size_t x = 0; x < this->mapX_; x++) {
-            this->updateTileRessources(x, y);
-        }
+    for (size_t i = 0; i < 10; i++) {
+        this->updateTileRessources(this->tileUpdateCounter % this->mapX_,
+                                   this->tileUpdateCounter / this->mapX_);
+        this->tileUpdateCounter =
+            (this->tileUpdateCounter + 1) % (this->mapX_ * this->mapY_);
     }
 }
 
@@ -480,6 +470,7 @@ void Core::run(std::atomic<bool> &running) {
         this->cam_.startMode();
         this->updatePlayers();
         this->updateObjects();
+        this->updateMapRessources();
         this->handleMouse();
         this->handleMouseWheel();
         this->cam_.endMode();

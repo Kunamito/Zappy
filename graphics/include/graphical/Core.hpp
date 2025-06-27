@@ -41,7 +41,6 @@ class Core {
    private:
     void updateMapSize(void);
     void updateTileRessources(size_t x, size_t y);
-    void updateTilesRessources(size_t start, size_t end);
     void updateMapRessources(void);
     void updateRessource(size_t x, size_t y,
                          Ressources::RessourcesIdx ressource);
@@ -63,6 +62,7 @@ class Core {
     int mapX_ = 0;
     int mapY_ = 0;
     int renderDistance_ = 180;
+    size_t tileUpdateCounter = 0;
     double heightMutliplcator_ = 0;
     std::reference_wrapper<GameInfo> gameInfos_;
     Window window_;
@@ -96,25 +96,6 @@ class Core {
     std::vector<DeltaTimeFunctions> deltaTimeFunctions_{
         {[this](void) { this->gameInfos_.get().updateAllTiles(); }, true, 1000,
          1000},
-        {[this](void) { this->updateTilesRessources(0, 10); }, true, 10000, 0},
-        {[this](void) { this->updateTilesRessources(10, 20); }, true, 10000,
-         1000},
-        {[this](void) { this->updateTilesRessources(20, 30); }, true, 10000,
-         2000},
-        {[this](void) { this->updateTilesRessources(30, 40); }, true, 10000,
-         3000},
-        {[this](void) { this->updateTilesRessources(40, 50); }, true, 10000,
-         4000},
-        {[this](void) { this->updateTilesRessources(50, 60); }, true, 10000,
-         5000},
-        {[this](void) { this->updateTilesRessources(60, 70); }, true, 10000,
-         6000},
-        {[this](void) { this->updateTilesRessources(70, 80); }, true, 10000,
-         7000},
-        {[this](void) { this->updateTilesRessources(80, 90); }, true, 10000,
-         8000},
-        {[this](void) { this->updateTilesRessources(90, 100); }, true, 10000,
-         9000},
         {[this](void) {
              for (auto const &[key, player] :
                   this->gameInfos_.get().getPlayersLoc()) {
