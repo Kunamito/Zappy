@@ -251,13 +251,13 @@ void Core::rotatePlayer(const std::string &key) {
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
     Math::Vector3D rotation = objects3D_.at(key)->getRotation();
-    if (player.value().getOrientation() == Orientation::West)
+    if (player.value().getOrientation() == Orientation::East)
         rotation.y = DEG2RAD * 180;
-    else if (player.value().getOrientation() == Orientation::North)
+    else if (player.value().getOrientation() == Orientation::West)
         rotation.y = 0;
-    else if (player.value().getOrientation() == Orientation::South)
+    else if (player.value().getOrientation() == Orientation::North)
         rotation.y = DEG2RAD * 270;
-    else if (player.value().getOrientation() == Orientation::East)
+    else if (player.value().getOrientation() == Orientation::South)
         rotation.y = DEG2RAD * 90;
     objects3D_.at(key)->setRotation(rotation);
 }
