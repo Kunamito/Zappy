@@ -315,7 +315,7 @@ void Handlers::RessourceCollected(GameInfo &info, Response &response) {
         bd[p._Ypos][p._Xpos]._ressources.setRessourceAmmount(
             (Ressources::RessourcesIdx)i, -1);
         info._events.pushEvent(
-            Events::playerDrop(p, (Ressources::RessourcesIdx)i));
+            Events::playerTake(p, (Ressources::RessourcesIdx)i));
     });
 }
 

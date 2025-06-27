@@ -14,6 +14,12 @@
 #include "MutexEncap.hpp"
 #include "SafeQueue.hpp"
 
+struct TeamInfo {
+    std::string TeamName;
+    std::vector<Player> Players;
+    std::vector<Egg> Eggs;
+};
+
 class GameInfo {
    public:
     SafeQueue<Query> queries;
@@ -91,6 +97,18 @@ class GameInfo {
     }
     double getSpeed() {
         return _timeUnit;
+    }
+    TeamInfo getTeamInfos(std::string teamname) {
+        TeamInfo t;
+        t.TeamName = teamname;
+
+        for (auto const &[key, value] : _players.getter()) {
+            t.Players.push_back(value);
+        }
+        for (auto const &[key, value] : _eggs.getter()) {
+            t.Eggs.push_back(value);
+        }
+        return t;
     }
 
     EventsManager _events;

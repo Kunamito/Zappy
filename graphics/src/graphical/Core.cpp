@@ -13,11 +13,11 @@
 #include <cfloat>
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
 #include <functional>
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <string>
@@ -30,10 +30,33 @@
 #include "graphical/IRayLibObject.hpp"
 #include "graphical/RayLibCube.hpp"
 #include "graphical/RayLibModel.hpp"
+#include "graphical/RayLibRectangle.hpp"
 #include "graphical/Window.hpp"
 #include "imgui.h"
 #include "rlImGui.h"
 #include "utils/Vector.hpp"
+
+static inline const std::map<Ressources::RessourcesIdx, Math::Vector3D>
+    RessourcesSize = {
+        {Ressources::food, {TILE_MULTIPLICATOR / 150., 0, 0}},
+        {Ressources::linemate, {TILE_MULTIPLICATOR / 150., 0, 0}},
+        {Ressources::deraumere, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::sibur, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::mendiane, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::phiras, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::thystame, {TILE_MULTIPLICATOR / 30., 0, 0}},
+};
+
+static inline const std::map<Ressources::RessourcesIdx, Math::Vector3D>
+    RessourcesRotation = {
+        {Ressources::food, {0, 0, 0}},
+        {Ressources::linemate, {DEG2RAD * -90, 0, 0}},
+        {Ressources::deraumere, {0, 0, 0}},
+        {Ressources::sibur, {0, 0, 0}},
+        {Ressources::mendiane, {0, 0, 0}},
+        {Ressources::phiras, {DEG2RAD * -90, 0, 0}},
+        {Ressources::thystame, {0, 0, 0}},
+};
 
 Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
            GameInfo &infos)
@@ -68,6 +91,70 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     this->lastUpdate_ = std::chrono::high_resolution_clock::now();
 }
 
+void Core::updateRessource(size_t x, size_t y,
+                           Ressources::RessourcesIdx ressource) {
+    std::string objectId = std::format("ressource_{}_{}_{}",
+                                       Ressources::names.at(ressource), x, y);
+    size_t current =
+        this->gameInfos_.get().getTilesLoc()[y][x].getRessources()[ressource];
+    if (current > 0 &&
+        this->objects3D_.find(objectId) == this->objects3D_.end()) {
+        objects3D_.insert_or_assign(
+            objectId,
+            std::make_unique<RayLibModel>(
+                Math::Vector3D((x + Ressources::offset.at(ressource).x) *
+                                   TILE_MULTIPLICATOR,
+                               (this->objects3D_
+                                    .at("platform_" + std::to_string(x) + "_" +
+                                        std::to_string(y))
+                                    ->getPos()
+                                    .y +
+                                TILE_MULTIPLICATOR / 2.) +
+                                   1,
+                               (y + Ressources::offset.at(ressource).z) *
+                                   TILE_MULTIPLICATOR),
+                std::ref(models_.at(Ressources::names.at(ressource))),
+                std::nullopt, 10, RessourcesRotation.at(ressource),
+                RessourcesSize.at(ressource)));
+
+    } else if (current == 0) {
+        std::string objectId = std::format(
+            "ressource_{}_{}_{}", Ressources::names.at(ressource), x, y);
+        if (this->gameInfos_.get()
+                    .getTilesLoc()[y][x]
+                    .getRessources()[ressource] == 0 &&
+            this->objects3D_.find(objectId) != this->objects3D_.end()) {
+            std::cout << "erase" << std::endl;
+            this->objects3D_.erase(objectId);
+        }
+    }
+}
+
+void Core::updateTileRessources(size_t x, size_t y) {
+    for (const auto &[key, _] : Ressources::names) {
+        this->updateRessource(x, y, key);
+    }
+}
+
+void Core::updateTilesRessources(size_t start, size_t end) {
+    start = std::min((size_t)100, start);
+    end = std::min((size_t)100, end);
+    size_t globalSize = this->mapX_ * this->mapY_;
+
+    for (size_t i = (start * globalSize) / 100; i < ((end * globalSize) / 100);
+         i++) {
+        this->updateTileRessources(i % this->mapX_, i / this->mapY_);
+    }
+}
+
+void Core::updateMapRessources() {
+    for (size_t y = 0; y < this->mapY_; y++) {
+        for (size_t x = 0; x < this->mapX_; x++) {
+            this->updateTileRessources(x, y);
+        }
+    }
+}
+
 void Core::updateMapSize(void) {
     this->mapX_ = this->gameInfos_.get().getMapX();
     this->mapY_ = this->gameInfos_.get().getMapY();
@@ -79,8 +166,8 @@ void Core::updateMapSize(void) {
     this->heightMutliplcator_ =
         (TILE_MULTIPLICATOR * 2) * (this->mapX_ * this->mapY_) * 1 / 3000.;
     this->img_ = GenImagePerlinNoise(this->mapX_, this->mapY_, 50, 50, 4);
-    for (size_t i = 0; i < gameInfos_.get().getMapX(); i++) {
-        for (size_t j = 0; j < gameInfos_.get().getMapY(); j++) {
+    for (size_t i = 0; i < gameInfos_.get().getMapY(); i++) {
+        for (size_t j = 0; j < gameInfos_.get().getMapX(); j++) {
             std::string name =
                 "platform_" + std::to_string(i) + "_" + std::to_string(j);
             if (objects3D_.find(name) != objects3D_.end()) continue;
@@ -88,9 +175,10 @@ void Core::updateMapSize(void) {
                              (255. / 2)) *
                             this->heightMutliplcator_;
             std::string texture =
-                (GetImageColor(this->img_, i, j).r < 80    ? "sand"
-                 : GetImageColor(this->img_, i, j).r > 180 ? "stone"
-                                                           : "grass");
+                (GetImageColor(this->img_, i, j).r < 80 ? "water"
+                 : GetImageColor(this->img_, i, j).r > 180
+                     ? (rand() % 10 == 1) ? "iron" : "stone"
+                     : "grass");
             objects3D_.insert_or_assign(
                 name,
                 std::make_unique<RayLibCube>(
@@ -104,6 +192,12 @@ void Core::updateMapSize(void) {
                                    height - TILE_MULTIPLICATOR,
                                    j * TILE_MULTIPLICATOR),
                     TILE_MULTIPLICATOR, std::ref(this->textures_.at(texture))));
+            objects2D_.insert_or_assign(
+                name, std::make_unique<RayLibRectangle>(
+                          Math::Vector3D(i * TILE_MULTIPLICATOR,
+                                         j * TILE_MULTIPLICATOR, 0),
+                          Math::Vector3D(TILE_MULTIPLICATOR),
+                          std::ref(this->textures_.at(texture)), WHITE));
         }
     }
 }
@@ -116,10 +210,10 @@ void Core::updateRessources(void) {
         if (key.find("ressource_") == std::string::npos) {
             continue;
         }
-        Math::Vector3D rota = (Math::Vector3D){0, DEG2RAD * 1, 0};
+        Math::Vector3D rota = (Math::Vector3D){0, DEG2RAD * 8, 0};
         if (key.find("linemate") != std::string::npos ||
             key.find("phiras") != std::string::npos) {
-            rota = (Math::Vector3D){0, 0, DEG2RAD * 1};
+            rota = (Math::Vector3D){0, 0, DEG2RAD * 8};
         }
         value->setRotation(value->getRotation() + rota);
     }
@@ -129,7 +223,7 @@ void Core::movePlayer(const std::string &key) {
     objects3D_.at(key)->setMoving(false);
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
-    Math::Vector3D nextPos(
+    objects3D_.at(key)->setDestination(Math::Vector3D(
         player.value().getPosX() * TILE_MULTIPLICATOR,
         objects3D_
                 .at("platform_" +
@@ -138,26 +232,26 @@ void Core::movePlayer(const std::string &key) {
                 ->getPos()
                 .y +
             TILE_MULTIPLICATOR / 2.,
-        player.value().getPosY() * TILE_MULTIPLICATOR);
-    Math::Vector3D offset = nextPos - objects3D_.at(key)->getPos();
-    if (offset.length() < 0.06) {
+        player.value().getPosY() * TILE_MULTIPLICATOR));
+
+    Math::Vector3D offset =
+        objects3D_.at(key)->getDestination() - objects3D_.at(key)->getPos();
+    if (std::abs(offset.length()) <= 0.1) {
         objects3D_.at(key)->setSpeed(0);
+        objects3D_.at(key)->setDestination(objects3D_.at(key)->getPos());
         return;
     }
     objects3D_.at(key)->setMoving(true);
     if (objects3D_.at(key)->getSpeed() == 0)
         objects3D_.at(key)->setSpeed(offset / 70);
-    objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() + objects3D_.at(key)->getSpeed());
+    objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
+                               objects3D_.at(key)->getSpeed());
 }
 
 void Core::updatePlayers(void) {
     std::optional<std::map<std::string, Player>> players =
         this->gameInfos_.get().getPlayers();
     if (!players.has_value()) return;
-    for (auto const &[key, player] : players.value()) {
-        if (objects3D_.find(key) == objects3D_.end()) break;
-        gameInfos_.get().updatePlayerPos(key);
-    }
     for (auto const &[key, player] : players.value()) {
         if (objects3D_.find(key) == objects3D_.end()) break;
         movePlayer(key);
@@ -180,10 +274,13 @@ void Core::rotatePlayer(const std::string &key) {
 }
 
 void Core::updateObjects(void) {
-    if (!objects3D_.size()) return;
-    for (auto const &[key, object] : objects3D_) {
+    if (objects3D_.empty() && objects2D_.empty()) return;
+
+    for (auto const &[key, object] :
+         this->cam_.getType() == Cam::Cam3D ? objects3D_ : objects2D_) {
         if ((this->cam_.getPos() - object->getPos()).length() >
-            this->renderDistance_)
+                this->renderDistance_ &&
+            this->cam_.getType() == Cam::Cam3D)
             continue;
         object->draw();
         object->update();
@@ -229,25 +326,40 @@ void Core::handleMouse(void) {
     if (io.WantCaptureMouse) {
         return;
     }
+
     Ray pickingRay = {0};
     RayCollision collision = {0};
+    Rectangle boxcollision = {0};
     collision.distance = FLT_MAX;
     std::string hitObjectName("");
+    Vector2 mousePos = GetMousePosition();
 
-    for (const auto &[key, object] : objects3D_) {
-        object->setColor(WHITE);
-        pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
-        RayCollision temp = GetRayCollisionBox(
-            pickingRay,
-            {Vector3(object->getPos().x - object->getScale().x / 2,
-                     object->getPos().y - object->getScale().y / 2,
-                     object->getPos().z - object->getScale().z / 2),
-             Vector3(object->getPos().x + object->getScale().x / 2,
-                     object->getPos().y + object->getScale().y / 2,
-                     object->getPos().z + object->getScale().z / 2)});
-        if (temp.hit && temp.distance < collision.distance) {
-            hitObjectName = key;
-            collision = temp;
+    if (this->cam_.getType() == Cam::Cam2D) {
+        // for (const auto &[key, object] : objects3D_) {
+        //     object->setColor(WHITE);
+        //     if (true) {
+        //         hitObjectName = key;
+        //         object->setColor(LIGHTGRAY);
+        //         std::cout << "here" << std::endl;
+        //         break;
+        //     }
+        // }
+    } else {
+        for (const auto &[key, object] : objects3D_) {
+            object->setColor(WHITE);
+            pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
+            RayCollision temp = GetRayCollisionBox(
+                pickingRay,
+                {Vector3(object->getPos().x - object->getScale().x / 2,
+                         object->getPos().y - object->getScale().y / 2,
+                         object->getPos().z - object->getScale().z / 2),
+                 Vector3(object->getPos().x + object->getScale().x / 2,
+                         object->getPos().y + object->getScale().y / 2,
+                         object->getPos().z + object->getScale().z / 2)});
+            if (temp.hit && temp.distance < collision.distance) {
+                hitObjectName = key;
+                collision = temp;
+            }
         }
     }
     if (hitObjectName.empty()) {
@@ -271,6 +383,26 @@ void Core::handleMouse(void) {
     if (eggs.find(hitObjectName) != eggs.end()) {
         selectedEgg_ = hitObjectName;
         return;
+    }
+}
+
+void Core::handleMouseWheel(void) {
+    float delta = GetMouseWheelMove();
+    if (!delta || objects2D_.empty()) return;
+
+    for (auto &[key, object] : objects2D_) {
+        int i = object->getPos().x / object->getScale().x;
+        int j = object->getPos().y / object->getScale().y;
+        if (delta > 0) {
+            object->setScale(object->getScale() + 1);
+            object->setPos(Math::Vector3D(i * object->getScale().x,
+                                          j * object->getScale().y, 0));
+        } else {
+            object->setScale(std::max(Math::Vector3D(TILE_MULTIPLICATOR),
+                                      object->getScale() - 1));
+            object->setPos(Math::Vector3D(i * object->getScale().x,
+                                          j * object->getScale().y, 0));
+        }
     }
 }
 
@@ -304,57 +436,10 @@ void Core::handleEvents(void) {
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
             }
-            if (events.customEvent == Events::TAKE_RESSOURCE) {
-                std::string objectId =
-                    std::format("ressource_{}_{}_{}",
-                                Ressources::names.at(events.ressource),
-                                events.tileX, events.tileY);
-                if (this->gameInfos_.get()
-                            .getTilesLoc()[events.tileY][events.tileX]
-                            .getRessources()[events.ressource] == 0 &&
-                    this->objects3D_.find(objectId) != this->objects3D_.end()) {
-                    this->objects3D_.erase(objectId);
-                }
-            }
-            if (events.customEvent == Events::DROP_RESSOURCE) {
-                std::string objectId =
-                    std::format("ressource_{}_{}_{}",
-                                Ressources::names.at(events.ressource),
-                                events.tileX, events.tileY);
-                if (this->objects3D_.find(objectId) == this->objects3D_.end()) {
-                    objects3D_.insert_or_assign(
-                        objectId,
-                        std::make_unique<RayLibModel>(
-                            Math::Vector3D(
-                                (events.tileX +
-                                 Ressources::offset.at(events.ressource).x) *
-                                    TILE_MULTIPLICATOR,
-                                (objects3D_
-                                     .at("platform_" +
-                                         std::to_string(events.tileX) + "_" +
-                                         std::to_string(events.tileY))
-                                     ->getPos()
-                                     .y +
-                                 TILE_MULTIPLICATOR / 2.) +
-                                    1,
-                                (events.tileY +
-                                 Ressources::offset.at(events.ressource).x) *
-                                    TILE_MULTIPLICATOR),
-                            std::ref(models_.at(
-                                Ressources::names.at(events.ressource))),
-                            std::nullopt, 10,
-                            (Math::Vector3D){
-                                events.ressource == Ressources::linemate ||
-                                        events.ressource == Ressources::phiras
-                                    ? (DEG2RAD * -90)
-                                    : 0,
-                                0, 0},
-                            Math::Vector3D(
-                                TILE_MULTIPLICATOR /
-                                (30. + (events.ressource <= Ressources::linemate
-                                            ? 120.
-                                            : 0.)))));
-                }
+            if (events.customEvent == Events::TAKE_RESSOURCE ||
+                events.customEvent == Events::DROP_RESSOURCE) {
+                this->updateRessource(events.tileX, events.tileY,
+                                      events.ressource);
             }
         }
     }
@@ -366,10 +451,18 @@ void Core::serverCalls(void) {
             std::chrono::high_resolution_clock::now() - this->lastUpdate_)
             .count();
     for (size_t i = 0; i < deltaTimeFunctions_.size(); ++i) {
-        if (deltaTime >= deltaTimeFunctions_[i].second.second) {
-            deltaTimeFunctions_[i].first();
-            deltaTimeFunctions_[i].second.second +=
-                deltaTimeFunctions_[i].second.first;
+        if (deltaTimeFunctions_[i].refresh) {
+            if (deltaTime >= deltaTimeFunctions_[i].current) {
+                deltaTimeFunctions_[i].func();
+                deltaTimeFunctions_[i].current =
+                    deltaTime + deltaTimeFunctions_[i].cooldown;
+            }
+        } else {
+            while (deltaTime >= deltaTimeFunctions_[i].current) {
+                deltaTimeFunctions_[i].func();
+                deltaTimeFunctions_[i].current +=
+                    deltaTimeFunctions_[i].cooldown;
+            }
         }
     }
 }
@@ -385,11 +478,10 @@ void Core::run(std::atomic<bool> &running) {
         this->window_.startDrawing();
         this->window_.clear(WHITE);
         this->cam_.startMode();
-        this->window_.drawGrid(40, 2.0f);
         this->updatePlayers();
-        this->updateRessources();
         this->updateObjects();
         this->handleMouse();
+        this->handleMouseWheel();
         this->cam_.endMode();
         this->updateUI();
         this->window_.stopDrawing();

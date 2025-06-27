@@ -9,6 +9,7 @@
 
 #include "Data/Player.hpp"
 #include "Data/Ressources.hpp"
+#include "GameInfo.hpp"
 #include "graphical/Core.hpp"
 #include "imgui.h"
 #include "rlImGui.h"
@@ -58,7 +59,9 @@ void Core::updateUI(void) {
     ImGui::Begin("Game Info");
     ImGui::Text("Teams:");
     for (auto const &[name, _] : gameInfos_.get().getTeamsLoc()) {
-        ImGui::Text("%s", name.c_str());
+        if (ImGui::Button(name.c_str())) {
+            selectedTeam_ = name;
+        }
     }
 
     ImGui::Text("Broadcasts:");
@@ -95,6 +98,25 @@ void Core::updateUI(void) {
     }
     if (!is_player) {
         selectedPlayer_ = "";
+    }
+
+    bool is_team = true;
+    if (selectedTeam_ != "") {
+        ImGui::Begin("Team Info", &is_team);
+        TeamInfo t = gameInfos_.get().getTeamInfos(selectedTeam_);
+        ImGui::Text("Team: %s", t.TeamName.c_str());
+        ImGui::Text("Players: %lu", t.Players.size());
+        for (auto const &i : t.Players) {
+            ImGui::Text("- %s", i.getId().c_str());
+        }
+        ImGui::Text("Eggs: %lu", t.Players.size());
+        for (auto const &i : t.Eggs) {
+            ImGui::Text("- %s", i.playerid.c_str());
+        }
+        ImGui::End();
+    }
+    if (!is_team) {
+        selectedTeam_ = "";
     }
 
     rlImGuiEnd();
