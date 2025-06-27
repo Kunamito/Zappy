@@ -68,6 +68,7 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     infos.updateAllTiles();
     infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
+    models_.insert_or_assign("egg", LoadModel("graphics/assets/3D/egg.glb"));
     for (const auto &[_, name] : Ressources::names) {
         this->models_.insert_or_assign(
             name, LoadModel(("graphics/assets/3D/" + name + ".glb").c_str()));
@@ -128,6 +129,33 @@ void Core::updateRessource(size_t x, size_t y,
             this->objects3D_.erase(objectId);
         }
     }
+}
+
+void Core::updateEgg(size_t x, size_t y) {
+    std::string egg_id = std::format("egg_{}_{}", x, y);
+    for (auto const &[_, value] : this->gameInfos_.get().getEggsLoc()) {
+        if (value._Xpos != x && value._Ypos != y) {
+            continue;
+        }
+        if (this->objects3D_.find(egg_id) == this->objects3D_.end()) {
+            objects3D_.insert_or_assign(
+                egg_id,
+                std::make_unique<RayLibModel>(
+                    Math::Vector3D({(double)x * TILE_MULTIPLICATOR,
+                                    (this->objects3D_
+                                         .at("platform_" + std::to_string(x) +
+                                             "_" + std::to_string(y))
+                                         ->getPos()
+                                         .y +
+                                     TILE_MULTIPLICATOR / 2.) +
+                                        1.43,
+                                    (double)y * TILE_MULTIPLICATOR}),
+                    std::ref(models_.at("egg")), std::nullopt, 1, 0, 0.1));
+            objects3D_.at(egg_id)->setColor(ORANGE);
+            return;
+        }
+    }
+    this->objects3D_.erase(egg_id);
 }
 
 void Core::updateTileRessources(size_t x, size_t y) {
@@ -430,6 +458,16 @@ void Core::handleEvents(void) {
                 events.customEvent == Events::DROP_RESSOURCE) {
                 this->updateRessource(events.tileX, events.tileY,
                                       events.ressource);
+            }
+            if (events.customEvent == Events::LAYED_EGG) {
+                this->updateEgg(events.tileX, events.tileY);
+            }
+        }
+        if (events.type == Events::EGG) {
+            if (events.desc == Events::CREATION ||
+                events.desc == Events::DESTUCTION ||
+                events.desc == Events::DEATH) {
+                this->updateEgg(events.tileX, events.tileY);
             }
         }
     }

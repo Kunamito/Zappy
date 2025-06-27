@@ -44,6 +44,7 @@ class Core {
     void updateMapRessources(void);
     void updateRessource(size_t x, size_t y,
                          Ressources::RessourcesIdx ressource);
+    void updateEgg(size_t x, size_t y);
     void movePlayer(const std::string &key);
     void rotatePlayer(const std::string &key);
     void updatePlayers(void);

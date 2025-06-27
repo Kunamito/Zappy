@@ -18,7 +18,7 @@
 class RayLibModel : public ARayLibObject {
 public:
   RayLibModel(Math::Vector3D pos, std::reference_wrapper<Model> model,
-              std::optional<std::reference_wrapper<std::vector<ModelAnimation>>> animations,
+              std::optional<std::reference_wrapper<std::vector<ModelAnimation>>> animations = std::nullopt,
               double framerate = 10, Math::Vector3D rotation = 0,
               Math::Vector3D size = 1);
 
