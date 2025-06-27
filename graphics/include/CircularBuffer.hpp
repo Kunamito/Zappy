@@ -43,7 +43,7 @@ class CircularBuffer {
         return Iterator(&_data[0]);
     }
     Iterator end() {
-        return Iterator(&_data[lastpop]);
+        return Iterator(&_data[filled]);
     }
 
     CircularBuffer(int size = 10) {

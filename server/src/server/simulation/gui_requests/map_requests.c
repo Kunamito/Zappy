@@ -21,29 +21,22 @@ bool map_size(server_t *server, size_t index, char const *)
     char buffer[128] = {0};
 
     if (snprintf(buffer, 127, "msz %lu %lu\n", server->map.size.x,
-            server->map.size.x)
+            server->map.size.y)
         == EOF) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
     return send_string(&client_infos(server, index)->to_send, buffer);
 }
 
-static bool send_tile_content(server_t *server, size_t index, size_t x, size_t y)
+static bool send_tile_content(
+    server_t *server, size_t index, size_t x, size_t y)
 {
     char buffer[1024] = {0};
     size_t const *inv = server->map.map[y][x].inventory;
 
-    snprintf(buffer, 1023, "bct %lu %lu %lu %lu %lu %lu %lu %lu %lu\n",
-        x,
-        y,
-        inv[FOOD],
-        inv[LINEMATE],
-        inv[DERAUMERE],
-        inv[SIBUR],
-        inv[MENDIANE],
-        inv[PHIRAS],
-        inv[THYSTAME]
-    );
+    snprintf(buffer, 1023, "bct %lu %lu %lu %lu %lu %lu %lu %lu %lu\n", x, y,
+        inv[FOOD], inv[LINEMATE], inv[DERAUMERE], inv[SIBUR], inv[MENDIANE],
+        inv[PHIRAS], inv[THYSTAME]);
     return send_string(&client_infos(server, index)->to_send, buffer);
 }
 

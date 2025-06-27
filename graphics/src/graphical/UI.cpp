@@ -57,8 +57,6 @@ void Core::updateUI(void) {
                               .at(selectedTile_.second)
                               .getRessources());
         ImGui::End();
-        this->gameInfos_.get().updateTileContent(this->selectedTile_.first,
-                                                 this->selectedTile_.second);
     }
     if (!is_tile) {
         selectedTile_.first = -1;
@@ -106,8 +104,8 @@ void Core::updateUI(void) {
         if (ImGui::Button("Goto Player")) {
             cam_.gotoItem(objects3D_
                               .at("platform_" +
-                                  std::to_string((int)p.getPosX()) + "_" +
-                                  std::to_string((int)p.getPosY()))
+                                  std::to_string((int)p.getPosY()) + "_" +
+                                  std::to_string((int)p.getPosX()))
                               ->getPos());
         }
 
@@ -149,8 +147,8 @@ void Core::updateUI(void) {
         ImGui::Text("Y: %d", t._Ypos);
         if (ImGui::Button("Goto egg")) {
             cam_.gotoItem(objects3D_
-                              .at("platform_" + std::to_string((int)t._Xpos) +
-                                  "_" + std::to_string((int)t._Ypos))
+                              .at("platform_" + std::to_string((int)t._Ypos) +
+                                  "_" + std::to_string((int)t._Xpos))
                               ->getPos());
         }
         ImGui::End();
