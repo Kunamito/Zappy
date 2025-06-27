@@ -22,12 +22,12 @@ Cam::Cam(Math::Vector3D pos, CameraProjection projection, Math::Vector3D target)
     this->cam3D.projection = projection;
 }
 
-void Cam::update(void) {
+void Cam::updatePos(void) {
     if (this->moving_) {
         Math::Vector3D offset = this->destinationPos_ - this->pos_;
         Math::Vector3D rotationOffset =
             this->destinationTarget_ - this->target_;
-        if (offset.length() < 0.06) {
+        if (offset.length() < 0.1) {
             this->moving_ = false;
             return;
         }
@@ -41,6 +41,14 @@ void Cam::update(void) {
                                      this->cam3D.target.z + rotationSpeed.z);
         this->cam3D.up = {0, 1.5, 0};
     }
+    UpdateCameraPro(&this->cam3D, {0}, {0}, 0);
+    this->pos_ = Math::Vector3D(this->cam3D.position.x, this->cam3D.position.y,
+                                this->cam3D.position.z);
+    this->target_ = Math::Vector3D(this->cam3D.target.x, this->cam3D.target.y,
+                                   this->cam3D.target.z);
+}
+
+void Cam::update(void) {
     Vector3 forward = {0};
 
     UpdateCamera(&this->cam3D, this->mode_);
@@ -70,6 +78,9 @@ void Cam::update(void) {
     }
     if (IsKeyDown(KEY_DOWN)) {
     }
+    if (forward.x != 0 || forward.y != 0 || forward.z != 0) {
+        this->moving_ = false;
+    }
     UpdateCameraPro(&this->cam3D, forward, {0}, 0);
     this->pos_ = Math::Vector3D(this->cam3D.position.x, this->cam3D.position.y,
                                 this->cam3D.position.z);
@@ -78,4 +89,13 @@ void Cam::update(void) {
 };
 
 Cam::~Cam() {
+}
+
+void Cam::gotoItem(Math::Vector3D pos) {
+    this->setDestinationTarget(pos);
+    pos.y += 15;
+    pos.x += 5;
+    pos.z += 5;
+    this->setDestinationPos(pos);
+    this->setMoving(true);
 }

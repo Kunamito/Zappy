@@ -462,6 +462,7 @@ void Core::run(std::atomic<bool> &running) {
     this->cam_.setMode(CAMERA_FREE);
 
     while (this->window_.shouldClose() && running) {
+        this->cam_.updatePos();
         if (this->window_.windowFocused() && !this->window_.isCrossair_())
             this->cam_.update();
         SetWindowTitle(std::to_string(GetFPS()).c_str());

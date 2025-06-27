@@ -355,13 +355,13 @@ void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
             });
 
         info._eggs.modify([e, n, X, Y, p](std::map<std::string, Egg> &eggs) {
-            eggs.insert({e, {n, p._teamName, X, Y}});
+            eggs.insert({e, {e, n, p._teamName, X, Y}});
         });
         info._events.pushEvent(Events::playerLayingEgg(p));
     } else {
         n.erase(0, 1);
         info._eggs.modify([e, n, X, Y](std::map<std::string, Egg> &eggs) {
-            eggs.insert({e, {n, n, X, Y}});
+            eggs.insert({e, {e, n, n, X, Y}});
         });
     }
     info._events.pushEvent(Events::EggCreation(X, Y));

@@ -3,6 +3,7 @@
 #include <string>
 
 struct Egg {
+    std::string id;
     std::string playerid;
     std::string TeamName;
     int _Ypos;
