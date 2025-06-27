@@ -131,33 +131,6 @@ void Core::updateRessource(size_t x, size_t y,
     }
 }
 
-void Core::updateEgg(size_t x, size_t y) {
-    std::string egg_id = std::format("egg_{}_{}", x, y);
-    for (auto const &[_, value] : this->gameInfos_.get().getEggsLoc()) {
-        if (value._Xpos != x && value._Ypos != y) {
-            continue;
-        }
-        if (this->objects3D_.find(egg_id) == this->objects3D_.end()) {
-            objects3D_.insert_or_assign(
-                egg_id,
-                std::make_unique<RayLibModel>(
-                    Math::Vector3D({(double)x * TILE_MULTIPLICATOR,
-                                    (this->objects3D_
-                                         .at("platform_" + std::to_string(x) +
-                                             "_" + std::to_string(y))
-                                         ->getPos()
-                                         .y +
-                                     TILE_MULTIPLICATOR / 2.) +
-                                        1.43,
-                                    (double)y * TILE_MULTIPLICATOR}),
-                    std::ref(models_.at("egg")), std::nullopt, 1, 0, 0.1));
-            objects3D_.at(egg_id)->setColor(ORANGE);
-            return;
-        }
-    }
-    this->objects3D_.erase(egg_id);
-}
-
 void Core::updateTileRessources(size_t x, size_t y) {
     for (const auto &[key, _] : Ressources::names) {
         this->updateRessource(x, y, key);
@@ -461,17 +434,43 @@ void Core::handleEvents(void) {
                                       events.ressource);
             }
             if (events.customEvent == Events::LAYED_EGG) {
-                this->updateEgg(events.tileX, events.tileY);
             }
         }
         if (events.type == Events::EGG) {
-            if (events.desc == Events::CREATION ||
-                events.desc == Events::DESTUCTION ||
+            std::string egg_id =
+                std::format("egg_{}_{}", events.tileX, events.tileY);
+            if (events.desc == Events::CREATION &&
+                this->objects3D_.find(egg_id) == objects3D_.end()) {
+                std::cout << egg_id << std::endl;
+                objects3D_.insert(
+                    {egg_id,
+                     std::make_unique<RayLibModel>(
+                         Math::Vector3D(
+                             {(double)events.tileX * TILE_MULTIPLICATOR,
+                              (this->objects3D_
+                                   .at("platform_" +
+                                       std::to_string(events.tileX) + "_" +
+                                       std::to_string(events.tileY))
+                                   ->getPos()
+                                   .y +
+                               TILE_MULTIPLICATOR / 2.) +
+                                  1.43,
+                              (double)events.tileY * TILE_MULTIPLICATOR}),
+                         std::ref(models_.at("egg")), std::nullopt, 1, 0,
+                         0.1)});
+                objects3D_.at(egg_id)->setColor(ORANGE);
+            }
+            if (events.desc == Events::DESTUCTION ||
                 events.desc == Events::DEATH) {
-                this->updateEgg(events.tileX, events.tileY);
+                std::cout << egg_id << std::endl;
+                std::cout << (this->objects3D_.find(egg_id) == objects3D_.end())
+                          << std::endl;
+                this->objects3D_.erase(egg_id);
             }
         }
     }
+}
+void Core::updateEgg(size_t x, size_t y) {
 }
 
 void Core::serverCalls(void) {

@@ -149,8 +149,8 @@ void Core::updateUI(void) {
         ImGui::Text("Y: %d", t._Ypos);
         if (ImGui::Button("Goto egg")) {
             cam_.gotoItem(objects3D_
-                              .at("platform_" + std::to_string((int)t._Xpos) +
-                                  "_" + std::to_string((int)t._Ypos))
+                              .at("platform_" + std::to_string((int)t._Ypos) +
+                                  "_" + std::to_string((int)t._Xpos))
                               ->getPos());
         }
         ImGui::End();

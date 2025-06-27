@@ -105,10 +105,14 @@ class GameInfo {
         t.TeamName = teamname;
 
         for (auto const &[key, value] : _players.getter()) {
-            t.Players.push_back(value);
+            if (value.getTeamName() == teamname) {
+                t.Players.push_back(value);
+            }
         }
         for (auto const &[key, value] : _eggs.getter()) {
-            t.Eggs.push_back(value);
+            if (value.TeamName == teamname) {
+                t.Eggs.push_back(value);
+            }
         }
         return t;
     }

@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "Data/Egg.hpp"
 #include "Data/Player.hpp"
 #include "Data/Ressources.hpp"
 #include "SafeQueue.hpp"
@@ -65,28 +66,33 @@ class Events {
         };
     }
 
-    static Events EggCreation(int X, int Y) {
+    static Events EggCreation(Egg const &egg) {
         return {
             .type = EGG,
             .desc = CREATION,
-            .tileX = X,
-            .tileY = Y,
+            .id = egg.id,
+            .tileX = egg._Xpos,
+            .tileY = egg._Ypos,
         };
     }
 
-    static Events EggDeath(std::string const &id) {
+    static Events EggDeath(Egg const &egg) {
         return {
             .type = EGG,
             .desc = DEATH,
-            .id = id,
+            .id = egg.id,
+            .tileX = egg._Xpos,
+            .tileY = egg._Ypos,
         };
     }
 
-    static Events EggBorn(std::string const &id) {
+    static Events EggBorn(Egg const &egg) {
         return {
             .type = EGG,
             .desc = DESTUCTION,
-            .id = id,
+            .id = egg.id,
+            .tileX = egg._Xpos,
+            .tileY = egg._Ypos,
         };
     }
 
