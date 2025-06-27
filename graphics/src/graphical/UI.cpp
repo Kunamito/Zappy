@@ -7,6 +7,7 @@
 
 #include <cmath>
 
+#include "Data/Egg.hpp"
 #include "Data/Player.hpp"
 #include "Data/Ressources.hpp"
 #include "GameInfo.hpp"
@@ -35,6 +36,14 @@ void Core::updateUI(void) {
 
     if (!this->window_.isCrossair_()) return;
     if (!tiles.has_value()) return;
+
+    if (selectedEgg_ != "" && !gameInfos_.get().eggExists(selectedEgg_)) {
+        selectedEgg_ = "";
+    }
+    if (selectedPlayer_ != "" &&
+        !gameInfos_.get().playerExists(selectedPlayer_)) {
+        selectedPlayer_ = "";
+    }
 
     rlImGuiBegin();
 
@@ -94,6 +103,14 @@ void Core::updateUI(void) {
             ImGui::Text("Is encanting !");
         }
         DisplayRessources(p.getInventory());
+        if (ImGui::Button("Goto Player")) {
+            cam_.gotoItem(objects3D_
+                              .at("platform_" +
+                                  std::to_string((int)p.getPosX()) + "_" +
+                                  std::to_string((int)p.getPosY()))
+                              ->getPos());
+        }
+
         ImGui::End();
     }
     if (!is_player) {
@@ -107,11 +124,15 @@ void Core::updateUI(void) {
         ImGui::Text("Team: %s", t.TeamName.c_str());
         ImGui::Text("Players: %lu", t.Players.size());
         for (auto const &i : t.Players) {
-            ImGui::Text("- %s", i.getId().c_str());
+            if (ImGui::Button(i.getId().c_str())) {
+                selectedPlayer_ = i.getId();
+            }
         }
         ImGui::Text("Eggs: %lu", t.Players.size());
         for (auto const &i : t.Eggs) {
-            ImGui::Text("- %s", i.playerid.c_str());
+            if (ImGui::Button(i.id.c_str())) {
+                selectedEgg_ = i.id;
+            }
         }
         ImGui::End();
     }
@@ -119,5 +140,23 @@ void Core::updateUI(void) {
         selectedTeam_ = "";
     }
 
+    bool is_egg = true;
+    if (selectedEgg_ != "") {
+        ImGui::Begin("Egg Info", &is_egg);
+        Egg t = gameInfos_.get().getEgg(selectedEgg_);
+        ImGui::Text("Team: %s", t.TeamName.c_str());
+        ImGui::Text("X: %d", t._Xpos);
+        ImGui::Text("Y: %d", t._Ypos);
+        if (ImGui::Button("Goto egg")) {
+            cam_.gotoItem(objects3D_
+                              .at("platform_" + std::to_string((int)t._Xpos) +
+                                  "_" + std::to_string((int)t._Ypos))
+                              ->getPos());
+        }
+        ImGui::End();
+    }
+    if (!is_egg) {
+        selectedEgg_ = "";
+    }
     rlImGuiEnd();
 }

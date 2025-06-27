@@ -254,14 +254,15 @@ void Core::movePlayer(const std::string &key) {
 
     Math::Vector3D offset =
         objects3D_.at(key)->getDestination() - objects3D_.at(key)->getPos();
-    if (std::abs(offset.length()) <= 0.1) {
+    if (std::abs(offset.length()) <= TILE_MULTIPLICATOR / 5. ||
+        std::abs(offset.length()) >= TILE_MULTIPLICATOR * 5.) {
         objects3D_.at(key)->setSpeed(0);
-        objects3D_.at(key)->setDestination(objects3D_.at(key)->getPos());
+        objects3D_.at(key)->setPos(objects3D_.at(key)->getDestination());
         return;
     }
     objects3D_.at(key)->setMoving(true);
     if (objects3D_.at(key)->getSpeed() == 0)
-        objects3D_.at(key)->setSpeed(offset / 70);
+        objects3D_.at(key)->setSpeed(offset / 50);
     objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
                                objects3D_.at(key)->getSpeed());
 }
@@ -500,6 +501,7 @@ void Core::run(std::atomic<bool> &running) {
     this->cam_.setMode(CAMERA_FREE);
 
     while (this->window_.shouldClose() && running) {
+        this->cam_.updatePos();
         if (this->window_.windowFocused() && !this->window_.isCrossair_())
             this->cam_.update();
         SetWindowTitle(std::to_string(GetFPS()).c_str());
