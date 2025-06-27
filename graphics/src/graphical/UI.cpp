@@ -50,7 +50,7 @@ void Core::updateUI(void) {
     bool is_tile = true;
     if (selectedTile_.first != -1 && selectedTile_.second != -1) {
         ImGui::Begin("Tile Info", &is_tile);
-        ImGui::Text("Selected: %i %i", this->selectedTile_.first,
+        ImGui::Text("Selected: Y: %i X: %i", this->selectedTile_.first,
                     this->selectedTile_.second);
         DisplayRessources(tiles.value()
                               .at(selectedTile_.first)
@@ -96,6 +96,8 @@ void Core::updateUI(void) {
         ImGui::Text("Id: %s", p.getId().c_str());
         ImGui::Text("Level: %d", p.getLevel());
         ImGui::Text("Team: %s", p.getTeamName().c_str());
+        ImGui::Text("X: %d", p.getPosX());
+        ImGui::Text("Y: %d", p.getPosY());
         ImGui::Text("Orientation: %s", p.getOrientationStr().c_str());
         if (p.isEncanting()) {
             ImGui::Text("Is encanting !");

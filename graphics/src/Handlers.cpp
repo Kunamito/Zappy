@@ -77,7 +77,9 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
             players.insert({n, p});
         });
 
-        info._events.pushEvent(Events::playerBorn(n, p.getPosX(), p.getPosY()));
+        std::cout << p.getLevel() << std::endl;
+        info._events.pushEvent(Events::playerBorn(p));
+        info._events.pushEvent(Events::playerRotate(p, p._orientation));
         Logger::log(Logger::LogLevel::DEBUG, "New player: " + n);
     } catch (SerializeException &e) {
         Logger::log(Logger::LogLevel::ERR, e.what());
@@ -134,9 +136,12 @@ void Handlers::PlayerLevel(GameInfo &info, Response &response) {
     if (stream.fail() || L < 0) {
         return;
     }
-    info._players.modify([n, L](std::map<std::string, Player> &players) {
+    info._players.modify([&info, n, L](std::map<std::string, Player> &players) {
         if (players.find(n) == players.end()) {
             return;
+        }
+        if (players[n]._level != L) {
+            info._events.pushEvent(Events::playerLevelUp(players[n]));
         }
         players[n]._level = L;
     });
@@ -267,6 +272,9 @@ void Handlers::PlayerIncantationEnd(GameInfo &info, Response &response) {
                 }
                 info._events.pushEvent(
                     Events::playerEncantEnd(i.first, X, Y, success));
+                for (auto const &pl : players) {
+                    info.updatePlayerLevel(pl.second.getId());
+                }
             }
         });
 }

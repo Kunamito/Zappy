@@ -32,6 +32,7 @@ class Events {
         LAYED_EGG = 1,
         DROP_RESSOURCE = 2,
         TAKE_RESSOURCE = 3,
+        LEVEL_UP = 4,
     };
 
     EventsType type = NOEVENT;
@@ -44,9 +45,20 @@ class Events {
     int oldTileY = 0;
     bool isIncanting = 0;
     bool success = 0;
+    int level = 0;
     Orientation orientation;
     Orientation OldOrientation;
     Ressources::RessourcesIdx ressource;
+
+    static Events playerLevelUp(Player const &p) {
+        return {
+            .type = PLAYER,
+            .desc = STATE_CHANGE,
+            .customEvent = LEVEL_UP,
+            .id = p.getId(),
+            .level = p.getLevel(),
+        };
+    }
 
     static Events playerLayingEgg(Player const &p) {
         return {
@@ -152,13 +164,14 @@ class Events {
         };
     }
 
-    static Events playerBorn(std::string id, int x, int y) {
+    static Events playerBorn(Player const &p) {
         return {
             .type = PLAYER,
             .desc = CREATION,
-            .id = id,
-            .tileX = x,
-            .tileY = y,
+            .id = p.getId(),
+            .tileX = p.getPosX(),
+            .tileY = p.getPosY(),
+            .level = p.getLevel(),
         };
     }
     static Events playerEncant(std::string id, int x, int y) {

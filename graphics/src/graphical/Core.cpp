@@ -221,7 +221,7 @@ void Core::movePlayer(const std::string &key) {
                 ->getPos()
                 .y +
             TILE_MULTIPLICATOR / 2.,
-        player.value().getPosY() * TILE_MULTIPLICATOR));
+        player.value().getPosX() * TILE_MULTIPLICATOR));
 
     Math::Vector3D offset =
         objects3D_.at(key)->getDestination() - objects3D_.at(key)->getPos();
@@ -252,13 +252,13 @@ void Core::rotatePlayer(const std::string &key) {
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
     Math::Vector3D rotation = objects3D_.at(key)->getRotation();
-    if (player.value().getOrientation() == Orientation::North)
+    if (player.value().getOrientation() == Orientation::West)
         rotation.y = DEG2RAD * 180;
-    else if (player.value().getOrientation() == Orientation::South)
+    else if (player.value().getOrientation() == Orientation::North)
         rotation.y = 0;
-    else if (player.value().getOrientation() == Orientation::East)
+    else if (player.value().getOrientation() == Orientation::South)
         rotation.y = DEG2RAD * 270;
-    else if (player.value().getOrientation() == Orientation::West)
+    else if (player.value().getOrientation() == Orientation::East)
         rotation.y = DEG2RAD * 90;
     objects3D_.at(key)->setRotation(rotation);
 }
@@ -423,6 +423,8 @@ void Core::handleEvents(void) {
                         std::ref(animations_.at("2").first), 10, 0,
                         Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
                 this->rotatePlayer(events.id);
+                std::cout << events.level << std::endl;
+                objects3D_.at(events.id)->setScale(1 + events.level / 10.);
             }
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
@@ -433,6 +435,9 @@ void Core::handleEvents(void) {
                                       events.ressource);
             }
             if (events.customEvent == Events::LAYED_EGG) {
+            }
+            if (events.customEvent == Events::LEVEL_UP) {
+                objects3D_.at(events.id)->setScale(events.level);
             }
         }
         if (events.type == Events::EGG) {
