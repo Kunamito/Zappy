@@ -35,6 +35,9 @@ public:
   void setMoving(bool moving) override { this->moving_ = moving; };
   void setSpeed(Math::Vector3D speed) override {this->speed_ = speed;}
 
+  void setDestination(Math::Vector3D vec) override {destination_ = vec ;}
+  Math::Vector3D getDestination(void) const override {return destination_;}
+
   Math::Vector3D getPos(void) const override { return this->pos_; };
   Math::Vector3D getRotation(void) const override { return this->rotation_; };
   Math::Vector3D getScale(void) const override {
@@ -48,6 +51,7 @@ protected:
   Math::Vector3D pos_;
   Math::Vector3D rotation_;
   Math::Vector3D speed_;
+  Math::Vector3D destination_;
   Color color_;
   double width_;
   double height_;

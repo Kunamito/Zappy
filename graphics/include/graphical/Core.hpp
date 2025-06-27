@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+#include "Data/Ressources.hpp"
 #include "GameInfo.hpp"
 #include "graphical/Cam.hpp"
 #include "graphical/IRayLibObject.hpp"
@@ -39,6 +40,11 @@ class Core {
 
    private:
     void updateMapSize(void);
+    void updateTileRessources(size_t x, size_t y);
+    void updateTilesRessources(size_t start, size_t end);
+    void updateMapRessources(void);
+    void updateRessource(size_t x, size_t y,
+                         Ressources::RessourcesIdx ressource);
     void movePlayer(const std::string &key);
     void rotatePlayer(const std::string &key);
     void updatePlayers(void);
@@ -46,6 +52,7 @@ class Core {
     void updateRessources(void);
     void handleKeyboard(void);
     void handleMouse(void);
+    void handleMouseWheel(void);
     void updateUI(void);
     void handleEvents(void);
     void serverCalls(void);
@@ -77,12 +84,38 @@ class Core {
         {KEY_K, [this](void) { disableCrossair(); }},
         {KEY_I, [this](void) { tacticMode(); }}};
 
-    std::vector<std::pair<std::function<void(void)>, std::pair<size_t, size_t>>>
-        deltaTimeFunctions_{
-            {[this](void) { this->gameInfos_.get().updateAllTiles(); },
-             std::make_pair(1000, 1000)},
-            {[this](void) { this->updateMapSize(); },
-             std::make_pair(3000, 3000)}};
+    struct DeltaTimeFunctions {
+        std::function<void(void)> func;
+        bool refresh;
+        size_t cooldown;
+        size_t current;
+    };
+
+    std::vector<DeltaTimeFunctions> deltaTimeFunctions_{
+        {[this](void) { this->gameInfos_.get().updateAllTiles(); }, true, 1000,
+         1000},
+        {[this](void) { this->updateTilesRessources(0, 10); }, true, 10000, 0},
+        {[this](void) { this->updateTilesRessources(10, 20); }, true, 10000,
+         1000},
+        {[this](void) { this->updateTilesRessources(20, 30); }, true, 10000,
+         2000},
+        {[this](void) { this->updateTilesRessources(30, 40); }, true, 10000,
+         3000},
+        {[this](void) { this->updateTilesRessources(40, 50); }, true, 10000,
+         4000},
+        {[this](void) { this->updateTilesRessources(50, 60); }, true, 10000,
+         5000},
+        {[this](void) { this->updateTilesRessources(60, 70); }, true, 10000,
+         6000},
+        {[this](void) { this->updateTilesRessources(70, 80); }, true, 10000,
+         7000},
+        {[this](void) { this->updateTilesRessources(80, 90); }, true, 10000,
+         8000},
+        {[this](void) { this->updateTilesRessources(90, 100); }, true, 10000,
+         9000},
+        {[this](void) { this->updateRessources(); }, false, 50, 50},
+        {[this](void) { this->updateMapSize(); }, true, 3000, 3000},
+    };
 };
 
 #endif /* !CORE_HPP_ */

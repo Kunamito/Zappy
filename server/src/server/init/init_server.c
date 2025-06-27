@@ -123,7 +123,7 @@ static bool signal_handling(void)
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = SA_RESTART;
     return sigaction(SIGINT, &sa, NULL) != -1;
-} 
+}
 
 bool init_server(server_t *server, const arguments_t *args)
 {

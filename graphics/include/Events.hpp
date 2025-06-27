@@ -23,6 +23,7 @@ class Events {
         DEATH,
         DESTUCTION,
         STATE_CHANGE,
+        BROADCAST,
     };
 
     enum EventsPlayerCustom {
@@ -96,6 +97,8 @@ class Events {
             .desc = STATE_CHANGE,
             .customEvent = TAKE_RESSOURCE,
             .id = p.getId(),
+            .tileX = p.getPosX(),
+            .tileY = p.getPosY(),
             .ressource = ressource,
         };
     }
