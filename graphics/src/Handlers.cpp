@@ -25,7 +25,7 @@ void Handlers::mapSize(GameInfo &info, Response &response) {
     }
     info._mapX = X;
     info._mapY = Y;
-    info._tiles.modify([Y, X](std::vector<std::vector<Tile>> &tiles) {
+    info._tiles.modify([X, Y](std::vector<std::vector<Tile>> &tiles) {
         tiles.resize(Y);
         for (int i = 0; i < Y; i++) {
             tiles[i].resize(X);
@@ -365,7 +365,7 @@ void Handlers::PlayerEggLayed(GameInfo &info, Response &response) {
         });
     }
     info._events.pushEvent(
-        Events::EggCreation({.id = e, ._Ypos = Y, ._Xpos = X}));
+        Events::EggCreation({.id = e, ._Xpos = X, ._Ypos = Y}));
 }
 
 void Handlers::EggConnection(GameInfo &info, Response &response) {
