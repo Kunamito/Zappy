@@ -38,8 +38,8 @@
 
 static inline const std::map<Ressources::RessourcesIdx, Math::Vector3D>
     RessourcesSize = {
-        {Ressources::food, {TILE_MULTIPLICATOR / 30. + 4, 0, 0}},
-        {Ressources::linemate, {TILE_MULTIPLICATOR / 30., 0, 0}},
+        {Ressources::food, {TILE_MULTIPLICATOR / 150., 0, 0}},
+        {Ressources::linemate, {TILE_MULTIPLICATOR / 150., 0, 0}},
         {Ressources::deraumere, {TILE_MULTIPLICATOR / 30., 0, 0}},
         {Ressources::sibur, {TILE_MULTIPLICATOR / 30., 0, 0}},
         {Ressources::mendiane, {TILE_MULTIPLICATOR / 30., 0, 0}},
@@ -49,9 +49,12 @@ static inline const std::map<Ressources::RessourcesIdx, Math::Vector3D>
 
 static inline const std::map<Ressources::RessourcesIdx, Math::Vector3D>
     RessourcesRotation = {
-        {Ressources::food, {0, 0, 0}},      {Ressources::linemate, {0, 0, 0}},
-        {Ressources::deraumere, {0, 0, 0}}, {Ressources::sibur, {0, 0, 0}},
-        {Ressources::mendiane, {0, 0, 0}},  {Ressources::phiras, {0, 0, 0}},
+        {Ressources::food, {0, 0, 0}},
+        {Ressources::linemate, {DEG2RAD * -90, 0, 0}},
+        {Ressources::deraumere, {0, 0, 0}},
+        {Ressources::sibur, {0, 0, 0}},
+        {Ressources::mendiane, {0, 0, 0}},
+        {Ressources::phiras, {DEG2RAD * -90, 0, 0}},
         {Ressources::thystame, {0, 0, 0}},
 };
 
@@ -233,13 +236,6 @@ void Core::movePlayer(const std::string &key) {
 
     Math::Vector3D offset =
         objects3D_.at(key)->getDestination() - objects3D_.at(key)->getPos();
-    std::cout << "playerPos: " << objects3D_.at(key)->getPos() << std::endl;
-    std::cout << "offset: " << offset << std::endl;
-    std::cout << "offset_lenght: " << offset.length() << std::endl;
-    std::cout << "nextpos: " << objects3D_.at(key)->getDestination()
-              << std::endl;
-    std::cout << "speed: " << objects3D_.at(key)->getSpeed() << std::endl;
-
     if (std::abs(offset.length()) <= 0.1) {
         objects3D_.at(key)->setSpeed(0);
         objects3D_.at(key)->setDestination(objects3D_.at(key)->getPos());
@@ -256,10 +252,6 @@ void Core::updatePlayers(void) {
     std::optional<std::map<std::string, Player>> players =
         this->gameInfos_.get().getPlayers();
     if (!players.has_value()) return;
-    for (auto const &[key, player] : players.value()) {
-        if (objects3D_.find(key) == objects3D_.end()) break;
-        gameInfos_.get().updatePlayerPos(key);
-    }
     for (auto const &[key, player] : players.value()) {
         if (objects3D_.find(key) == objects3D_.end()) break;
         movePlayer(key);
@@ -342,8 +334,6 @@ void Core::handleMouse(void) {
     std::string hitObjectName("");
     Vector2 mousePos = GetMousePosition();
 
-
-
     if (this->cam_.getType() == Cam::Cam2D) {
         // for (const auto &[key, object] : objects3D_) {
         //     object->setColor(WHITE);
@@ -358,20 +348,20 @@ void Core::handleMouse(void) {
         for (const auto &[key, object] : objects3D_) {
             object->setColor(WHITE);
             pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
-        RayCollision temp = GetRayCollisionBox(
-            pickingRay,
-            {Vector3(object->getPos().x - object->getScale().x / 2,
-                     object->getPos().y - object->getScale().y / 2,
-                     object->getPos().z - object->getScale().z / 2),
-             Vector3(object->getPos().x + object->getScale().x / 2,
-                     object->getPos().y + object->getScale().y / 2,
-                     object->getPos().z + object->getScale().z / 2)});
-                     if (temp.hit && temp.distance < collision.distance) {
-                         hitObjectName = key;
-                         collision = temp;
-                        }
-                    }
-                    }
+            RayCollision temp = GetRayCollisionBox(
+                pickingRay,
+                {Vector3(object->getPos().x - object->getScale().x / 2,
+                         object->getPos().y - object->getScale().y / 2,
+                         object->getPos().z - object->getScale().z / 2),
+                 Vector3(object->getPos().x + object->getScale().x / 2,
+                         object->getPos().y + object->getScale().y / 2,
+                         object->getPos().z + object->getScale().z / 2)});
+            if (temp.hit && temp.distance < collision.distance) {
+                hitObjectName = key;
+                collision = temp;
+            }
+        }
+    }
     if (hitObjectName.empty()) {
         return;
     }
@@ -396,21 +386,22 @@ void Core::handleMouse(void) {
     }
 }
 
-void Core::handleMouseWheel(void)
-{
+void Core::handleMouseWheel(void) {
     float delta = GetMouseWheelMove();
-    if (!delta || objects2D_.empty())
-        return;
+    if (!delta || objects2D_.empty()) return;
 
     for (auto &[key, object] : objects2D_) {
         int i = object->getPos().x / object->getScale().x;
         int j = object->getPos().y / object->getScale().y;
         if (delta > 0) {
             object->setScale(object->getScale() + 1);
-            object->setPos(Math::Vector3D(i * object->getScale().x, j * object->getScale().y, 0));
+            object->setPos(Math::Vector3D(i * object->getScale().x,
+                                          j * object->getScale().y, 0));
         } else {
-            object->setScale(std::max(Math::Vector3D(TILE_MULTIPLICATOR), object->getScale() - 1));
-            object->setPos(Math::Vector3D(i * object->getScale().x, j * object->getScale().y, 0));
+            object->setScale(std::max(Math::Vector3D(TILE_MULTIPLICATOR),
+                                      object->getScale() - 1));
+            object->setPos(Math::Vector3D(i * object->getScale().x,
+                                          j * object->getScale().y, 0));
         }
     }
 }
@@ -463,8 +454,8 @@ void Core::serverCalls(void) {
         if (deltaTimeFunctions_[i].refresh) {
             if (deltaTime >= deltaTimeFunctions_[i].current) {
                 deltaTimeFunctions_[i].func();
-                deltaTimeFunctions_[i].current = deltaTime +
-                    deltaTimeFunctions_[i].cooldown;
+                deltaTimeFunctions_[i].current =
+                    deltaTime + deltaTimeFunctions_[i].cooldown;
             }
         } else {
             while (deltaTime >= deltaTimeFunctions_[i].current) {

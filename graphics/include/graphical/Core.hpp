@@ -75,6 +75,8 @@ class Core {
     std::map<std::string, std::unique_ptr<IRayLibObject>> objects3D_;
     std::map<std::string, std::unique_ptr<IRayLibObject>> objects2D_;
     std::pair<int, int> selectedTile_ = {-1, -1};
+
+    std::string selectedTeam_;
     std::string selectedPlayer_;
     std::string selectedEgg_;
     Image img_;
@@ -113,6 +115,15 @@ class Core {
          8000},
         {[this](void) { this->updateTilesRessources(90, 100); }, true, 10000,
          9000},
+        {[this](void) {
+             for (auto const &[key, player] :
+                  this->gameInfos_.get().getPlayersLoc()) {
+                 if (objects3D_.find(key) == objects3D_.end()) break;
+                 gameInfos_.get().updatePlayerPos(key);
+             }
+         },
+         false, 10, 10},
+
         {[this](void) { this->updateRessources(); }, false, 50, 50},
         {[this](void) { this->updateMapSize(); }, true, 3000, 3000},
     };
