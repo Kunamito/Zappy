@@ -117,7 +117,6 @@ void Core::updateRessource(size_t x, size_t y,
                 std::ref(models_.at(Ressources::names.at(ressource))),
                 std::nullopt, 10, RessourcesRotation.at(ressource),
                 RessourcesSize.at(ressource)));
-
     } else if (current == 0) {
         std::string objectId = std::format(
             "ressource_{}_{}_{}", Ressources::names.at(ressource), y, x);
@@ -325,19 +324,20 @@ void Core::handleMouse(void) {
     Vector2 mousePos = GetMousePosition();
 
     if (this->cam_.getType() == Cam::Cam2D) {
-        // for (const auto &[key, object] : objects3D_) {
-        //     object->setColor(WHITE);
-        //     if (true) {
-        //         hitObjectName = key;
-        //         object->setColor(LIGHTGRAY);
-        //         std::cout << "here" << std::endl;
-        //         break;
-        //     }
-        // }
+        for (const auto &[key, object] : objects2D_) {
+            object->setColor(WHITE);
+            if (CheckCollisionRecs(
+                    {mousePos.x, mousePos.y, 1, 1},
+                    {(float)object->getPos().x, (float)object->getPos().y,
+                     (float)object->getScale().x,
+                     (float)object->getScale().y})) {
+                hitObjectName = key;
+            }
+        }
     } else {
         for (const auto &[key, object] : objects3D_) {
             object->setColor(WHITE);
-            pickingRay = GetMouseRay(GetMousePosition(), cam_.getCamera());
+            pickingRay = GetMouseRay(mousePos, cam_.getCamera());
             RayCollision temp = GetRayCollisionBox(
                 pickingRay,
                 {Vector3(object->getPos().x - object->getScale().x / 2,
@@ -355,6 +355,10 @@ void Core::handleMouse(void) {
     if (hitObjectName.empty()) {
         return;
     }
+    if (this->cam_.getType() == Cam::Cam2D)
+        objects2D_.at(hitObjectName)->setColor(LIGHTGRAY);
+    else
+        objects3D_.at(hitObjectName)->setColor(LIGHTGRAY);
 
     // WARNING: SUS
     objects3D_.at(hitObjectName)->setColor(LIGHTGRAY);
