@@ -3,10 +3,11 @@
 #include <string>
 
 struct Egg {
+    std::string id;
     std::string playerid;
     std::string TeamName;
-    int _Ypos;
     int _Xpos;
+    int _Ypos;
 
     friend std::ostream &operator<<(std::ostream &stream, const Egg &res) {
         stream << "playerid: " << res.playerid;

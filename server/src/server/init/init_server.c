@@ -115,14 +115,23 @@ static void handler(int)
     sigint_handler(true);
 }
 
+void sig_pipe_handler(int) {
+    printf("Caught SIGPIPE\n");
+}
+
 static bool signal_handling(void)
 {
     struct sigaction sa;
+    struct sigaction sa_pipe;
 
     sa.sa_handler = handler;
     sigemptyset(&sa.sa_mask);
     sa.sa_flags = SA_RESTART;
-    return sigaction(SIGINT, &sa, NULL) != -1;
+    sa_pipe.sa_handler = sig_pipe_handler;
+    sigemptyset(&sa_pipe.sa_mask);
+    sa_pipe.sa_flags = SA_RESTART;
+    return (sigaction(SIGINT, &sa, NULL) != -1) ||
+        (sigaction(SIGPIPE, &sa_pipe, NULL) == -1);
 }
 
 bool init_server(server_t *server, const arguments_t *args)

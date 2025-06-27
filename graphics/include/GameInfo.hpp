@@ -1,5 +1,7 @@
 #pragma once
 
+#include <unistd.h>
+
 #include <atomic>
 #include <map>
 #include <optional>
@@ -103,12 +105,33 @@ class GameInfo {
         t.TeamName = teamname;
 
         for (auto const &[key, value] : _players.getter()) {
-            t.Players.push_back(value);
+            if (value.getTeamName() == teamname) {
+                t.Players.push_back(value);
+            }
         }
         for (auto const &[key, value] : _eggs.getter()) {
-            t.Eggs.push_back(value);
+            if (value.TeamName == teamname) {
+                t.Eggs.push_back(value);
+            }
         }
         return t;
+    }
+    Egg getEgg(std::string teamname) {
+        return _eggs.access<Egg>(
+            [teamname](std::map<std::string, Egg> const &eggs) {
+                return eggs.find(teamname)->second;
+            });
+    }
+    bool playerExists(std::string id) {
+        return _players.access<bool>(
+            [id](std::map<std::string, Player> const &players) {
+                return players.find(id) != players.end();
+            });
+    }
+    bool eggExists(std::string id) {
+        return _eggs.access<bool>([id](std::map<std::string, Egg> const &eggs) {
+            return eggs.find(id) != eggs.end();
+        });
     }
 
     EventsManager _events;

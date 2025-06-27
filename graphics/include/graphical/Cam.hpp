@@ -37,8 +37,10 @@ class Cam {
   void setDestinationTarget(Math::Vector3D target) { this->destinationTarget_ = target; }
   void setMoving(bool moving) {this->moving_ = moving;}
   void setType(enum CamType type) {this->type_ = type;}
+  void gotoItem(Math::Vector3D pos);
 
   Camera getCamera(void) const {return this->cam3D;}
+  void updatePos(void);
   CameraMode getMode(void) const { return mode_; }
   Math::Vector3D getPos(void) const { return this->pos_; }
   Math::Vector3D getTarget(void) const { return this->target_; }

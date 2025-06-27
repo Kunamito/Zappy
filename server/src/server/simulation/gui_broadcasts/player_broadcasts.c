@@ -37,7 +37,7 @@ bool gui_player_connection(server_t *server, size_t i)
         server->client_infos[i].id, server->client_infos[i].game_info->pos.x,
         server->client_infos[i].game_info->pos.y,
         DIR_NAMES[server->client_infos[i].game_info->direction],
-        server->client_infos[i].game_info->level,
+        server->client_infos[i].game_info->level + 1,
         server->team_infos[server->client_infos[i].team_id].name);
     return send_to_gui(server, buffer);
 }
