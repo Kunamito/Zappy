@@ -5,12 +5,16 @@
 ## ResourceFinder
 ##
 
-from interfaces.IAI import IAI
+from interfaces.IAICore import IAICore
+from interfaces.IAIMap import IAIMap
 from game.Elevation import Resource
 from utils.Coord import Coord
 from game.Direction import Direction
 from collections import deque
 from game.Map import TileInfo
+
+class IAI(IAICore, IAIMap):
+    pass
 
 class ResourceFinder():
     def __init__(self, ai: IAI, targets: list[Resource]):
@@ -21,11 +25,11 @@ class ResourceFinder():
         self._recentTiles : deque[Coord] = deque(maxlen=3)
 
     @property
-    def ai(self) -> IAI:
+    def ai(self) -> IAICore | IAIMap:
         return self._ai
 
     @ai.setter
-    def ai(self, value: IAI) -> None:
+    def ai(self, value: IAICore | IAIMap) -> None:
         self._ai = value
 
     @property
@@ -69,12 +73,6 @@ class ResourceFinder():
         self._targets = targets
 
     def findBestTile(self) -> Coord:
-        # if self._currentTarget is not None:
-        #     if self._targetCounter < 5:
-        #         self._targetCounter += 1
-        #         return self._currentTarget
-        #     else:
-        #         self._currentTarget = None
         if self._ai.position == self._currentTarget:
             self._currentTarget = None
 
@@ -105,27 +103,8 @@ class ResourceFinder():
             return best_tile
 
         self._currentTarget = best_tile
-        # self._targetCounter = 0
         self._recentTiles.append(best_tile)
         return best_tile
-
-    # def getAction(self, targetCoord : Coord) -> str:
-    #     tile : TileInfo = self._ai.map.tiles[self._ai.position]
-    #     actions : str = ""
-    #     if tile is not None:
-    #         for res in self._targets  + [Resource.FOOD]:
-    #             if tile.resources[res] > 0:
-    #                 actions += "Take {}\n".format(res.value)
-    #         if len(actions) > 0:
-    #             return actions
-
-    #     if (self._ai.position == targetCoord):
-    #         return "Forward\n"
-
-    #     nextDir : Direction = self.__getDirection(self._ai.position, targetCoord)
-    #     if nextDir != self._ai.direction:
-    #         return self.__turnTowards(nextDir)
-    #     return "Forward\n"
 
     def __turnTowards(self, wanted: Direction) -> str:
         directions : list[Direction] = list(Direction)
@@ -138,16 +117,6 @@ class ResourceFinder():
             return "Left\n"
         else:
             return "Right\nRight\n"
-
-    # def __getDirection(self, src: Coord, dst: Coord) -> Direction:
-    #     if src.y < dst.y:
-    #         return Direction.DOWN
-    #     elif src.y > dst.y:
-    #         return Direction.UP
-    #     elif src.x < dst.x:
-    #         return Direction.RIGHT
-    #     else:
-    #         return Direction.LEFT
 
     def getAction(self, targetCoord: Coord) -> str:
         tile : TileInfo = self._ai.map.tiles[self._ai.position]

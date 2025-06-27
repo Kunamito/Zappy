@@ -5,11 +5,15 @@
 ## BroadcastFollower
 ##
 
-from interfaces.IAI import IAI
+from interfaces.IAICore import IAICore
+from interfaces.IAIMap import IAIMap
 from game.Direction import Direction, SOUND_DIRECTION_OFFSETS
 from utils.Coord import Coord
 from game.Map import TileInfo
 from game.Elevation import Resource
+
+class IAI(IAICore, IAIMap):
+    pass
 
 class BroadcastFollower():
     def __init__(self, ai: IAI):
@@ -17,7 +21,7 @@ class BroadcastFollower():
         self._direction : int = None
         self._wait : bool = True
         self._target: Coord = None
-        self._maxStep : int = 1
+        self._maxStep : int = 2
 
     @property
     def target(self) -> Coord:

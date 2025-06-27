@@ -5,41 +5,39 @@
 ## AIBase
 ##
 
-
 import logging
-from enum import Enum
-import random
 from collections import defaultdict
-import time
 import subprocess
 
+from interfaces.IAICore import IAICore
+from interfaces.IAIMap import IAIMap
+from interfaces.IAIBroadcast import IAIBroadcast
+from interfaces.IAIElevation import IAIElevation
+from interfaces.IAIInventory import IAIInventory
+from interfaces.IAIState import IAIState
+
+from game.State import AIState
 from network.NetworkManager import NetworkManager, NetworkError, ServerDisconnectedError
 from network.Protocol import PROTOCOL_TABLE
-from interfaces.IAI import IAI
 from AIInit import AIInit
 from game.Elevation import ELEVATION_TABLE, Resource
 from game.Map import Map
 from game.Direction import Direction
+from game.broadcast.BroadcastManager import BroadcastManager
+from game.broadcast.BroadcastProtocol import BROADCAST_PROTOCOL_TABLE
 from utils.Coord import Coord
 from utils.ResourceFinder import ResourceFinder
 from utils.BroadcastFollower import BroadcastFollower
 from utils.Binary import BinaryInfo
 
-class AIState(Enum):
-    SEARCH_FOOD = 0
-    SEARCH_STONES = 1
-    ELEVATION = 2
-    FOLLOW_ELEVATION = 3
-    INACTIVE = 4
-
-class AIBase(AIInit, IAI):
+class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, IAIState):
     def __init__(self, network : NetworkManager, teamName : str, logger : logging.Logger = None) -> None:
         super().__init__(network, teamName, logger)
 
         self._expectedResponses : int = 0
 
-        self._currentState = AIState.SEARCH_FOOD
-        self._previousState = None
+        self._currentState : AIState = AIState.SEARCH_FOOD
+        self._previousState : AIState = None
 
         self._level: int = 1
         self._inventory: dict[Resource, int] = defaultdict(int)
@@ -47,16 +45,15 @@ class AIBase(AIInit, IAI):
         self._direction: Direction = Direction.UP
         self._map: Map = None
 
-        self._timeLeftFork = 0
-        self._connectNbr: int = None
-
-        self._wantFood : int = 10
+        self._wantFood : int = 15
         self._finder : ResourceFinder = ResourceFinder(self, [Resource.FOOD])
         self._follower: BroadcastFollower = BroadcastFollower(self)
 
         self._launchElevation : bool = False
+        self._connectNbr: int = None
 
-        self._binaryinfo : BinaryInfo = BinaryInfo(network.sock.port, network.sock.host, self.teamName)
+        self._canFork : bool = True
+        self._neededFork : int = 7
 
         self.run()
 
@@ -140,14 +137,42 @@ class AIBase(AIInit, IAI):
     def launchElevation(self, value: bool) -> None:
         self._launchElevation = value
 
-    def _connectIA(self) -> None:
-        while self.connectNbr > 0 :
-            subprocess.run(str(self._binaryinfo))
-            self.connectNbr -= 1
+    @property
+    def follower(self) -> BroadcastFollower:
+        return self._follower
+
+    @follower.setter
+    def follower(self, value: BroadcastFollower) -> None:
+        self._follower = value
+    
+    @property
+    def canFork(self) -> bool:
+        return self._canFork
+
+    @canFork.setter
+    def canFork(self, value: bool) -> None:
+        self._canFork = value
+
+    def __connectIA(self) -> None:
+        binary : BinaryInfo = BinaryInfo(self.network.sock.port, self.network.sock.host, self.teamName)
+
+        if (self._connectNbr is None):
+            self._expectedResponses += 1
+            self.network.addToSendQueue("Connect_nbr\n")
+        elif self._connectNbr > 0:
+            subprocess.Popen(str(binary).split())
+            self._connectNbr -= 1
+            self._neededFork -= 1
+            manager = BroadcastManager(self.teamName)
+            message = manager.makeMessage("Forked:True")
+            self._expectedResponses += 1
+            self.network.addToSendQueue(f"Broadcast {message}\n")
+        else:
+            self._expectedResponses += 2
+            self.network.addToSendQueue("Fork\nConnect_nbr\n")
 
     def _start(self) -> None:
         try:
-            print(self._binaryinfo)
             self._map = Map(self.mapSize.x,self.mapSize.y)
             while (not self.stopProcess):
                 self.__handleRequest()
@@ -204,31 +229,24 @@ class AIBase(AIInit, IAI):
         if self._previousState is not None and self._expectedResponses == 0:
             self._currentState = self._previousState
             self._previousState = None
-
-            if (self._currentState is not AIState.FOLLOW_ELEVATION):
-                self._expectedResponses += 1
-                self.network.addToSendQueue("Look\n")
-            self._expectedResponses += 1
-            self.network.addToSendQueue("Inventory\n")
+            self._expectedResponses += 2
+            self.network.addToSendQueue("Look\nInventory\n")
             self._map.updateTrust()
-            self._timeLeftFork = max(self._timeLeftFork - 0.01, self._timeLeftFork)
 
     def __handleBroadcast(self, response : str) -> None:
         parts = response.split(",", 1)
-        if len(parts) == 2:
-            directionStr = parts[0].strip()
-            messageStr = parts[1].strip()
-            direction = int(directionStr.split()[1])
-            if messageStr.startswith("ElevationInProgress"):
-                level = int(messageStr.split(":")[1])
-                if level == self.level and self._currentState is not AIState.ELEVATION:
-                    if self._follower.wait:
-                        self._follower.setDirection(direction)
-                        self._follower.computeTarget()
-            if messageStr.startswith("ElevationCancelled"):
-                level = int(messageStr.split(":")[1])
-                if level == self.level:
-                    self._follower = BroadcastFollower(self)
+        if len(parts) != 2:
+            return
+        directionStr = parts[0].strip()
+        encryptedMessage = parts[1].strip()
+        direction = int(directionStr.split()[1])
+        manager : BroadcastManager = BroadcastManager(self.teamName)
+        message : str = manager.parseMessage(encryptedMessage)
+        if message is None:
+            return
+        for command, action in BROADCAST_PROTOCOL_TABLE.items():
+            if (message.split(":")[0] == command):
+                action(self, message, direction)
 
     def __handleState(self) -> None:
         if self._currentState == AIState.SEARCH_FOOD:
@@ -246,9 +264,12 @@ class AIBase(AIInit, IAI):
         self.__handleSetState()
 
         if (self._previousState == AIState.ELEVATION and self._currentState != AIState.ELEVATION):
-            text = "ElevationCancelled:{}".format(self._level)
+            manager : BroadcastManager = BroadcastManager(self.teamName)
+            message : str = manager.makeMessage("ElevationCancelled:{}".format(self._level))
             self._expectedResponses += 1
-            self.network.addToSendQueue("Broadcast " + text + "\n")
+            self.network.addToSendQueue(f"Broadcast {message}\n")
+        if self._canFork == True and self._neededFork > 0 and self._currentState is not AIState.SEARCH_FOOD:
+            self.__connectIA()
 
         self._previousState = self._currentState
         self._currentState = AIState.INACTIVE
@@ -338,12 +359,6 @@ class AIBase(AIInit, IAI):
         return True
 
     def __handleElevation(self) -> None:
-        if (self._timeLeftFork == 0):
-            self._expectedResponses += 1
-            self.network.addToSendQueue("Fork\n")
-            self._timeLeftFork = 1
-            return
-
         if (self._map.tiles[self._position].resources[Resource.PLAYER] >= ELEVATION_TABLE[self._level - 1].nbPlayer):
             if (self.__dropNeededStone()):
                 self._expectedResponses += 1
@@ -353,9 +368,10 @@ class AIBase(AIInit, IAI):
                 self._launchElevation = True
             return
 
-        text = "ElevationInProgress:{}".format(self._level)
+        manager : BroadcastManager = BroadcastManager(self.teamName)
+        message : str = manager.makeMessage("ElevationInProgress:{}".format(self._level))
         self._expectedResponses += 1
-        self.network.addToSendQueue("Broadcast " + text + "\n")
+        self.network.addToSendQueue(f"Broadcast {message}\n")
 
     def __followBroadcast(self) -> None:
         actions: str = self._follower.getActions()
@@ -378,6 +394,8 @@ class AIBase(AIInit, IAI):
                 return False
         return True
 
+# Améliorer la recherche de Broadcast
+
 # Condition supplémentaire: Envoyer un broadcast au player qui sont sur la tile pour voir si ils peuvent évoluer et si oui alors incantation
-# Crypter les messages de broadcast pour chaque team
-# Fork et se connecter avec un process enfant
+# A faire avant de jeter les pierres
+# Et en meme temps les bloquer se bloquer si on répond oui

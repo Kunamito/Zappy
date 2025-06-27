@@ -10,7 +10,13 @@ from collections import defaultdict
 from game.Direction import Direction
 from game.Elevation import Resource
 from utils.Coord import Coord
-from interfaces.IAI import IAI
+from interfaces.IAICore import IAICore
+from interfaces.IAIMap import IAIMap
+from interfaces.IAIElevation import IAIElevation
+from interfaces.IAIInventory import IAIInventory
+
+class IAI(IAICore, IAIMap, IAIElevation, IAIInventory):
+    pass
 
 class AIResponseHandler:
     @staticmethod
