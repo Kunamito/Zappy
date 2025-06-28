@@ -49,7 +49,7 @@ bool player_level(server_t *server, size_t index, char const *command)
     if (p == NULL) {
         return send_string(&client_infos(server, index)->to_send, "suc\n");
     }
-    snprintf(buffer, 127, "plv #%s %lu\n", n, p->game_info->level);
+    snprintf(buffer, 127, "plv #%s %lu\n", n, p->game_info->level + 1);
     return send_string(&client_infos(server, index)->to_send, buffer);
 }
 

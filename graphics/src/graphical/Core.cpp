@@ -428,7 +428,7 @@ void Core::handleEvents(void) {
                         Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
                 this->rotatePlayer(events.id);
                 std::cout << events.level << std::endl;
-                objects3D_.at(events.id)->setScale(1 + events.level / 10.);
+                objects3D_.at(events.id)->setScale(0.4 + 8 / 6.);
             }
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
@@ -441,7 +441,8 @@ void Core::handleEvents(void) {
             if (events.customEvent == Events::LAYED_EGG) {
             }
             if (events.customEvent == Events::LEVEL_UP) {
-                objects3D_.at(events.id)->setScale(events.level);
+                std::cout << "level up" << std::endl;
+                objects3D_.at(events.id)->setScale(0.4 + (events.level / 6.));
             }
         }
         if (events.type == Events::EGG) {
@@ -468,8 +469,9 @@ void Core::handleEvents(void) {
                          0.1)});
                 objects3D_.at(egg_id)->setColor(ORANGE);
             }
-            if (events.desc == Events::DESTUCTION ||
-                events.desc == Events::DEATH) {
+            if ((events.desc == Events::DESTUCTION ||
+                events.desc == Events::DEATH) &&
+                !gameInfos_.get().eggExists(events.tileY, events.tileX)) {
                 std::cout << egg_id << std::endl;
                 std::cout << (this->objects3D_.find(egg_id) == objects3D_.end())
                           << std::endl;
@@ -513,7 +515,7 @@ void Core::run(std::atomic<bool> &running) {
             this->cam_.update();
         SetWindowTitle(std::to_string(GetFPS()).c_str());
         this->window_.startDrawing();
-        this->window_.clear(WHITE);
+        this->window_.clear({120, 167, 255});
         this->cam_.startMode();
         this->updatePlayers();
         this->updateObjects();

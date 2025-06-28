@@ -140,6 +140,7 @@ void Handlers::PlayerLevel(GameInfo &info, Response &response) {
         if (players.find(n) == players.end()) {
             return;
         }
+    std::cout << players[n]._level << "   " << L << std::endl;
         if (players[n]._level != L) {
             info._events.pushEvent(Events::playerLevelUp(players[n]));
         }
