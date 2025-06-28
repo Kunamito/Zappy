@@ -77,7 +77,6 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
             players.insert({n, p});
         });
 
-        std::cout << p.getLevel() << std::endl;
         info._events.pushEvent(Events::playerBorn(p));
         info._events.pushEvent(Events::playerRotate(p, p._orientation));
         Logger::log(Logger::LogLevel::DEBUG, "New player: " + n);
@@ -140,7 +139,6 @@ void Handlers::PlayerLevel(GameInfo &info, Response &response) {
         if (players.find(n) == players.end()) {
             return;
         }
-    std::cout << players[n]._level << "   " << L << std::endl;
         if (players[n]._level != L) {
             info._events.pushEvent(Events::playerLevelUp(players[n]));
         }

@@ -124,7 +124,6 @@ void Core::updateRessource(size_t x, size_t y,
                     .getTilesLoc()[y][x]
                     .getRessources()[ressource] == 0 &&
             this->objects3D_.find(objectId) != this->objects3D_.end()) {
-            std::cout << "erase" << std::endl;
             this->objects3D_.erase(objectId);
         }
     }
@@ -325,7 +324,7 @@ void Core::handleMouse(void) {
 
     if (this->cam_.getType() == Cam::Cam2D) {
         for (const auto &[key, object] : objects2D_) {
-            object->setColor(WHITE);
+            object->setColor(object->getBaseColor());
             if (CheckCollisionRecs(
                     {mousePos.x, mousePos.y, 1, 1},
                     {(float)object->getPos().x, (float)object->getPos().y,
@@ -336,7 +335,7 @@ void Core::handleMouse(void) {
         }
     } else {
         for (const auto &[key, object] : objects3D_) {
-            object->setColor(WHITE);
+            object->setColor(object->getBaseColor());
             pickingRay = GetMouseRay(mousePos, cam_.getCamera());
             RayCollision temp = GetRayCollisionBox(
                 pickingRay,
@@ -360,7 +359,6 @@ void Core::handleMouse(void) {
     else
         objects3D_.at(hitObjectName)->setColor(LIGHTGRAY);
 
-    // WARNING: SUS
     objects3D_.at(hitObjectName)->setColor(LIGHTGRAY);
     if (hitObjectName.find("platform_") != std::string::npos) {
         selectedTile_.second =
@@ -406,11 +404,8 @@ void Core::handleEvents(void) {
 
     while (gameInfos_.get()._events.getEvents(events)) {
         if (events.type == Events::PLAYER) {
-            if (events.desc == Events::DESTUCTION) {
-                objects3D_.erase(events.id);
-            }
             if (events.desc == Events::CREATION) {
-                objects3D_.insert_or_assign(
+                objects3D_.insert(std::make_pair(
                     events.id,
                     std::make_unique<RayLibModel>(
                         Math::Vector3D(
@@ -425,10 +420,18 @@ void Core::handleEvents(void) {
                             events.tileX * TILE_MULTIPLICATOR),
                         std::ref(models_.at("1")),
                         std::ref(animations_.at("2").first), 10, 0,
-                        Math::Vector3D(TILE_MULTIPLICATOR / 10.)));
+                        Math::Vector3D(TILE_MULTIPLICATOR / 10.), WHITE,
+                        std::map<size_t,
+                                 std::function<void(RayLibModel &, size_t)>>{
+                            std::make_pair(1, [this, events](RayLibModel &model,
+                                                             size_t time) {
+                                if (time > 900) {
+                                    this->objects3D_.erase(events.id);
+                                }
+                            })})));
+
                 this->rotatePlayer(events.id);
-                std::cout << events.level << std::endl;
-                objects3D_.at(events.id)->setScale(0.4 + 8 / 6.);
+                objects3D_.at(events.id)->setScale(0.4 + (events.level / 6.));
             }
             if (events.desc == Events::ROTATION) {
                 rotatePlayer(events.id);
@@ -438,10 +441,15 @@ void Core::handleEvents(void) {
                 this->updateRessource(events.tileX, events.tileY,
                                       events.ressource);
             }
+            if (events.desc == Events::DEATH ||
+                events.desc == Events::DESTUCTION) {
+                RayLibModel &p = *dynamic_cast<RayLibModel *>(
+                    this->objects3D_.at(events.id).get());
+                p.setAnnimation(1);
+            }
             if (events.customEvent == Events::LAYED_EGG) {
             }
             if (events.customEvent == Events::LEVEL_UP) {
-                std::cout << "level up" << std::endl;
                 objects3D_.at(events.id)->setScale(0.4 + (events.level / 6.));
             }
         }
@@ -450,7 +458,6 @@ void Core::handleEvents(void) {
                 std::format("egg_{}_{}", events.tileY, events.tileX);
             if (events.desc == Events::CREATION &&
                 this->objects3D_.find(egg_id) == objects3D_.end()) {
-                std::cout << egg_id << std::endl;
                 objects3D_.insert(
                     {egg_id,
                      std::make_unique<RayLibModel>(
@@ -465,16 +472,12 @@ void Core::handleEvents(void) {
                                TILE_MULTIPLICATOR / 2.) +
                                   1.43,
                               (double)events.tileX * TILE_MULTIPLICATOR}),
-                         std::ref(models_.at("egg")), std::nullopt, 1, 0,
-                         0.1)});
-                objects3D_.at(egg_id)->setColor(ORANGE);
+                         std::ref(models_.at("egg")), std::nullopt, 1, 0, 0.1,
+                         ORANGE)});
             }
             if ((events.desc == Events::DESTUCTION ||
-                events.desc == Events::DEATH) &&
+                 events.desc == Events::DEATH) &&
                 !gameInfos_.get().eggExists(events.tileY, events.tileX)) {
-                std::cout << egg_id << std::endl;
-                std::cout << (this->objects3D_.find(egg_id) == objects3D_.end())
-                          << std::endl;
                 this->objects3D_.erase(egg_id);
             }
         }

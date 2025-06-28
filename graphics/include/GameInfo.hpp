@@ -135,7 +135,6 @@ class GameInfo {
     }
     bool eggExists(size_t y, size_t x) {
         for (const auto &[_, egg] : this->getEggsLoc()) {
-            std::cout << egg << std::endl;
             if (egg._Ypos == y && egg._Xpos == x) {
                 return true;
             }
