@@ -6,6 +6,8 @@
 */
 
 #include <cmath>
+#include <format>
+#include <string>
 
 #include "Data/Egg.hpp"
 #include "Data/Player.hpp"
@@ -13,6 +15,7 @@
 #include "GameInfo.hpp"
 #include "graphical/Core.hpp"
 #include "imgui.h"
+#include "raylib.h"
 #include "rlImGui.h"
 
 static void DisplayRessources(Ressources const &ressources) {
@@ -28,6 +31,27 @@ static void DisplayRessources(Ressources const &ressources) {
                 ressources.getRessourceAmmount(Ressources::phiras));
     ImGui::Text("Thystame: %i",
                 ressources.getRessourceAmmount(Ressources::thystame));
+}
+
+static void decodeBroadCasts(std::string &msg) {
+    char ch = 0;
+    int key = 10;
+    for (int i = 0; msg[i] != '\0'; ++i) {
+        ch = msg[i];
+        if (ch >= 'a' && ch <= 'z') {
+            ch = ch - key;
+            if (ch < 'a') {
+                ch = ch + 'z' - 'a' + 1;
+            }
+            msg[i] = ch;
+        } else if (ch >= 'A' && ch <= 'Z') {
+            ch = ch - key;
+            if (ch < 'A') {
+                ch = ch + 'Z' - 'A' + 1;
+            }
+            msg[i] = ch;
+        }
+    }
 }
 
 void Core::updateUI(void) {
@@ -93,6 +117,7 @@ void Core::updateUI(void) {
     if (selectedPlayer_ != "") {
         ImGui::Begin("Player Info", &is_player);
         Player p = gameInfos_.get().getPlayer(selectedPlayer_);
+        objects3D_.at(p.getId())->setColor(LIGHTGRAY);
         ImGui::Text("Id: %s", p.getId().c_str());
         ImGui::Text("Level: %d", p.getLevel());
         ImGui::Text("Team: %s", p.getTeamName().c_str());
@@ -114,6 +139,8 @@ void Core::updateUI(void) {
         ImGui::End();
     }
     if (!is_player) {
+        objects3D_.at(selectedPlayer_)
+            ->setColor(objects3D_.at(selectedPlayer_)->getBaseColor());
         selectedPlayer_ = "";
     }
 
@@ -144,6 +171,8 @@ void Core::updateUI(void) {
     if (selectedEgg_ != "") {
         ImGui::Begin("Egg Info", &is_egg);
         Egg t = gameInfos_.get().getEgg(selectedEgg_);
+        objects3D_.at(std::format("egg_{}_{}", t._Ypos, t._Xpos))
+            ->setColor(LIGHTGRAY);
         ImGui::Text("Team: %s", t.TeamName.c_str());
         ImGui::Text("X: %d", t._Xpos);
         ImGui::Text("Y: %d", t._Ypos);
@@ -156,6 +185,11 @@ void Core::updateUI(void) {
         ImGui::End();
     }
     if (!is_egg) {
+        Egg t = gameInfos_.get().getEgg(selectedEgg_);
+        objects3D_.at(std::format("egg_{}_{}", t._Ypos, t._Xpos))
+            ->setColor(
+                objects3D_.at(std::format("egg_{}_{}", t._Ypos, t._Xpos))
+                    ->getBaseColor());
         selectedEgg_ = "";
     }
     rlImGuiEnd();

@@ -133,6 +133,14 @@ class GameInfo {
             return eggs.find(id) != eggs.end();
         });
     }
+    bool eggExists(size_t y, size_t x) {
+        for (const auto &[_, egg] : this->getEggsLoc()) {
+            if (egg._Ypos == y && egg._Xpos == x) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     EventsManager _events;
 
