@@ -104,10 +104,15 @@ class Core {
                  gameInfos_.get().updatePlayerPos(key);
              }
          },
-         false, 10, 10},
+         false, 30, 30},
 
         {[this](void) { this->updateRessources(); }, false, 50, 50},
         {[this](void) { this->updateMapSize(); }, true, 3000, 3000},
+        {[this](void) {
+             if (selectedPlayer_ != "")
+                 this->gameInfos_.get().updatePlayerInventory(selectedPlayer_);
+         },
+         true, 50, 50},
     };
 };
 

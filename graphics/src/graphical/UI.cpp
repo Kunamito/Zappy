@@ -155,7 +155,7 @@ void Core::updateUI(void) {
                 selectedPlayer_ = i.getId();
             }
         }
-        ImGui::Text("Eggs: %lu", t.Players.size());
+        ImGui::Text("Eggs: %lu", t.Eggs.size());
         for (auto const &i : t.Eggs) {
             if (ImGui::Button(i.id.c_str())) {
                 selectedEgg_ = i.id;

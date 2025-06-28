@@ -72,7 +72,7 @@ SRC_TO_TEST	=	$(filter-out src/main.c, $(SRC))
 
 CPPFLAGS	=	-iquote./include
 
-CFLAGS	+=	-Wall -Wextra
+CFLAGS	+=	-Wall -Wextra -O3
 
 TEST_FLAGS	=	--coverage
 

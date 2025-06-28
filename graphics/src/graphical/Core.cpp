@@ -226,8 +226,10 @@ void Core::movePlayer(const std::string &key) {
         return;
     }
     objects3D_.at(key)->setMoving(true);
-    if (objects3D_.at(key)->getSpeed() == 0)
-        objects3D_.at(key)->setSpeed(offset / 50);
+    if (objects3D_.at(key)->getSpeed() == 0) {
+        float speedDivisor = 50 * (15.0f / gameInfos_.get().getSpeed());
+        objects3D_.at(key)->setSpeed(offset / speedDivisor);
+    }
     objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
                                objects3D_.at(key)->getSpeed());
 }
