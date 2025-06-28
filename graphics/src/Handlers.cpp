@@ -76,7 +76,6 @@ void Handlers::NewPlayer(GameInfo &info, Response &response) {
         info._players.modify([n, p](std::map<std::string, Player> &players) {
             players.insert({n, p});
         });
-
         info._events.pushEvent(Events::playerBorn(p));
         info._events.pushEvent(Events::playerRotate(p, p._orientation));
         Logger::log(Logger::LogLevel::DEBUG, "New player: " + n);

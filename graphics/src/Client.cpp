@@ -9,16 +9,15 @@
 
 #include <cerrno>
 #include <cstring>
-#include <iostream>
 #include <memory>
 #include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "ByteArray.hpp"
 #include "CustomError.hpp"
 #include "Handlers.hpp"
+#include "Logger.hpp"
 
 Cclient::Cclient(std::string address, int port) {
     this->_sock_fd_ = socket(AF_INET, SOCK_STREAM, 0);
@@ -132,7 +131,18 @@ void Client::doBroadcasts(GameInfo &state) {
     if (resp.has_value()) {
         for (auto res : resp.value()) {
             if (Handlers::MAP.find(res.code) != Handlers::MAP.end()) {
-                Handlers::MAP.find(res.code)->second(state, res);
+                Handlers::MAP.at(res.code)(state, res);
+
+                if (state.getLockers().find(res.code) !=
+                    state.getLockers().end()) {
+                    if (state.getLockers().at(res.code).first <= 1) {
+                        state.getLockers().at(res.code).first -= 1;
+                        state.getLockers().at(res.code).second(state);
+                        state.getLockers().erase(res.code);
+                    } else {
+                        state.getLockers().at(res.code).first -= 1;
+                    }
+                }
             }
         }
     }

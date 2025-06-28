@@ -20,6 +20,9 @@ void CallServ(ClientArgs args, GameInfo &game, std::atomic<bool> &running) {
                 Logger::log(Logger::LogLevel::DEBUG, ex.what());
                 running = false;
             }
+            if (!game.fullyRunning && game.updateLockers()) {
+                game.GameLock.unlock();
+            }
         }
     } catch (Exception &exc) {
         running = false;
@@ -33,7 +36,7 @@ static std::optional<ClientArgs> parseArgs(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         std::string arg(argv[i]);
         if (arg == "--help") {
-            std::cout << "./jetpack_client -h <ip> -p <port> [-d]" << std::endl;
+            std::cout << "./zappy_client -h <ip> -p <port> [-d]" << std::endl;
             return std::nullopt;
         }
         if (arg == "-d") {
@@ -85,6 +88,8 @@ void RunGame(GameInfo &game, std::atomic<bool> &running) {
 int main(int argc, char **argv) {
     std::srand(time(nullptr));
     GameInfo game;
+    game.GameLock.lock();
+
     std::optional<ClientArgs> args = parseArgs(argc, argv);
     if (!args.has_value()) {
         std::cerr << "./zappy_client -h <ip> -p <port> [-d]" << std::endl;
@@ -94,6 +99,7 @@ int main(int argc, char **argv) {
     std::thread servThread(CallServ, args.value(), std::ref(game),
                            std::ref(running));
 
+    game.GameLock.lock();
     RunGame(game, running);
     servThread.join();
     return 0;

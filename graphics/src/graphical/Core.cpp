@@ -63,10 +63,6 @@ Core::Core(double width, double height, Math::Vector3D camPos, size_t framerate,
     : window_(width, height, "", framerate),
       cam_(camPos, CAMERA_PERSPECTIVE, {0}),
       gameInfos_(infos) {
-    infos.updateMapSize();
-    infos.updateTimeUnit();
-    infos.updateAllTiles();
-    infos.updateTeamNames();
     models_.insert_or_assign("1", LoadModel("graphics/assets/3D/robot.glb"));
     models_.insert_or_assign("egg", LoadModel("graphics/assets/3D/egg.glb"));
     for (const auto &[_, name] : Ressources::names) {

@@ -3,9 +3,12 @@
 #include <unistd.h>
 
 #include <atomic>
+#include <functional>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <string>
+#include <utility>
 
 #include "Cclient.hpp"
 #include "CircularBuffer.hpp"
@@ -142,9 +145,44 @@ class GameInfo {
         return false;
     }
 
+    std::map<std::string, std::pair<int, std::function<void(GameInfo &info)>>> &
+    getLockers() {
+        return lockers_;
+    }
+    void sendLockers() {
+        updateMapSize();
+        updateTimeUnit();
+        updateAllTiles();
+        updateTeamNames();
+    }
+
+    bool updateLockers() {
+        for (auto const &[key, value] : lockers_) {
+            if (value.first > 0) {
+                return false;
+            }
+        }
+        fullyRunning = true;
+        return true;
+    }
+
+    std::mutex GameLock;
+    bool fullyRunning = false;
     EventsManager _events;
 
    private:
+    std::map<std::string, std::pair<int, std::function<void(GameInfo &info)>>>
+        lockers_ = {
+            {"WELCOME", {1, [](GameInfo &info) { info.sendLockers(); }}},
+            {"msz",
+             {1,
+              [](GameInfo &info) {
+                  info.lockers_.insert(
+                      {"bct",
+                       {info._mapX * info._mapY, [](GameInfo &info) {}}});
+              }}}
+
+    };
     std::atomic<int> _mapX;
     std::atomic<int> _mapY;
     MutexWrapper<std::vector<std::vector<Tile>>> _tiles;
