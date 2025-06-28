@@ -15,6 +15,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -93,6 +94,8 @@ class Core {
         size_t cooldown;
         size_t current;
     };
+
+    std::queue<std::string> toErase;
 
     std::vector<DeltaTimeFunctions> deltaTimeFunctions_{
         {[this](void) { this->gameInfos_.get().updateAllTiles(); }, true, 1000,
