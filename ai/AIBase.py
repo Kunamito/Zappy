@@ -163,7 +163,7 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
             subprocess.Popen(str(binary).split())
             self._connectNbr -= 1
             self._neededFork -= 1
-            manager = BroadcastManager(self.teamName)
+            manager = BroadcastManager(self.clientId, self.teamName)
             message = manager.makeMessage("Forked:True")
             self._expectedResponses += 1
             self.network.addToSendQueue(f"Broadcast {message}\n")
@@ -199,13 +199,14 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
 
             if response.startswith("Elevation"):
                 if (self._launchElevation == False):
-                    self._previousState = self._currentState
+                    self._previousState = AIState.INACTIVE
                     self._currentState = AIState.INACTIVE
                 continue
 
             if response.startswith("Current") and self._launchElevation == False:
+                self._follower = BroadcastFollower(self)
                 self._previousState = AIState.SEARCH_FOOD
-                self.level += 1
+                self._level += 1
                 self.logger.debug(" - %s -\n\tAI - Elevation suffered: %d -> %d", self.clientId, self.level - 1, self.level)
                 continue
 
@@ -240,12 +241,12 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
         directionStr = parts[0].strip()
         encryptedMessage = parts[1].strip()
         direction = int(directionStr.split()[1])
-        manager : BroadcastManager = BroadcastManager(self.teamName)
+        manager : BroadcastManager = BroadcastManager(self.clientId, self.teamName)
         message : str = manager.parseMessage(encryptedMessage)
         if message is None:
             return
         for command, action in BROADCAST_PROTOCOL_TABLE.items():
-            if (message.split(":")[0] == command):
+            if (message.split(":")[1] == command):
                 action(self, message, direction)
 
     def __handleState(self) -> None:
@@ -264,8 +265,8 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
         self.__handleSetState()
 
         if (self._previousState == AIState.ELEVATION and self._currentState != AIState.ELEVATION):
-            manager : BroadcastManager = BroadcastManager(self.teamName)
-            message : str = manager.makeMessage("ElevationCancelled:{}".format(self._level))
+            manager : BroadcastManager = BroadcastManager(self.clientId, self.teamName)
+            message : str = manager.makeMessage(f"ElevationCancelled:{self._level}")
             self._expectedResponses += 1
             self.network.addToSendQueue(f"Broadcast {message}\n")
         if self._canFork == True and self._neededFork > 0 and self._currentState is not AIState.SEARCH_FOOD:
@@ -368,8 +369,8 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
                 self._launchElevation = True
             return
 
-        manager : BroadcastManager = BroadcastManager(self.teamName)
-        message : str = manager.makeMessage("ElevationInProgress:{}".format(self._level))
+        manager : BroadcastManager = BroadcastManager(self.clientId, self.teamName)
+        message : str = manager.makeMessage(f"ElevationInProgress:{self._level}")
         self._expectedResponses += 1
         self.network.addToSendQueue(f"Broadcast {message}\n")
 

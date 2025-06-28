@@ -121,8 +121,8 @@ class ResourceFinder():
     def getAction(self, targetCoord: Coord) -> str:
         tile : TileInfo = self._ai.map.tiles[self._ai.position]
         actions : str = ""
-        for res in self._targets + [Resource.FOOD]:
-            print("RESOURCE:", res)
+        allTargets : list[Resource] = self._targets + [Resource.FOOD] if Resource.FOOD not in self._targets else self._targets
+        for res in allTargets:
             if tile.resources[res] > 0:
                 actions += f"Take {res.value}\n"
         if len(actions) > 0:

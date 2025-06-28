@@ -21,7 +21,7 @@ class BroadcastFollower():
         self._direction : int = None
         self._wait : bool = True
         self._target: Coord = None
-        self._maxStep : int = 2
+        self._maxStep : int = 1
 
     @property
     def target(self) -> Coord:
@@ -47,15 +47,20 @@ class BroadcastFollower():
     def direction(self, value: int) -> None:
         self._direction = value
 
-    def setDirection(self, direction: int):
+    def setDirection(self, direction: int) -> None:
         self._direction = direction
         self._wait = (self._target == None)
 
-    def reset(self):
+    def reset(self) -> None:
         self._target = None
         self._wait = True
+    
+    def isArrive(self) -> bool:
+        if self._target is None:
+            return False
+        return (self._ai.position == self._target)
 
-    def computeTarget(self):
+    def computeTarget(self) -> None:
         if (self._direction is None):
             return
         if self._direction == 0:
