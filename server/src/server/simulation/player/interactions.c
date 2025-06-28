@@ -24,16 +24,12 @@ bool dup_player(server_t *server, size_t index, char const *)
     team_infos_t *team =
         &server->team_infos[client_infos(server, index)->team_id];
 
-    if ((team->max_clients
-            - (team->current_clients + vector_size(team->egg_vector)))
-        > 0) {
-        generate_uuid(egg.id);
-        team->egg_vector = push_back_vector(team->egg_vector, &egg);
-        gui_player_lay_egg(server, index);
-        gui_player_egg_layed(server, index, &egg);
-        if (!team->egg_vector) {
-            return false;
-        }
+    generate_uuid(egg.id);
+    team->egg_vector = push_back_vector(team->egg_vector, &egg);
+    gui_player_lay_egg(server, index);
+    gui_player_egg_layed(server, index, &egg);
+    if (!team->egg_vector) {
+        return false;
     }
     return send_ok(server, index);
 }
