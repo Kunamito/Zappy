@@ -5,17 +5,30 @@
 ## MessageCipher
 ##
 
-from cryptography.fernet import Fernet
-
 class MessageCipher:
-    def __init__(self, key: bytes):
-        self._fernet = Fernet(key)
+    def __init__(self, key : int):
+        self._key = key
 
     def encrypt(self, message: str) -> str:
-        return self._fernet.encrypt(message.encode()).decode()
-
-    def decrypt(self, encrypted_message: str) -> str:
-        try:
-            return self._fernet.decrypt(encrypted_message.encode()).decode()
-        except Exception:
+        if message is None:
             return None
+        encryptionMessage : str = ""
+        for char in message:
+            if char.isalpha() and char.isascii():
+                base = ord('A') if char.isupper() else ord('a')
+                encryptionMessage += chr((ord(char) - base + self._key) % 26 + base)
+            else:
+                encryptionMessage += char
+        return encryptionMessage
+
+    def decrypt(self, encryptedMessage: str) -> str:
+        if encryptedMessage is None:
+            return None
+        decryptedMessage : str = ""
+        for char in encryptedMessage:
+            if char.isalpha() and char.isascii():
+                base = ord('A') if char.isupper() else ord('a')
+                decryptedMessage += chr((ord(char) - base - self._key) % 26 + base)
+            else:
+                decryptedMessage += char
+        return decryptedMessage
