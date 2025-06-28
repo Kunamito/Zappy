@@ -94,9 +94,12 @@ class AIResponseHandler:
 
     @staticmethod
     def takeObject(ai: IAI, respond: str, request : str) -> None:
-        if respond == "ko":
-            return
         object: Resource = Resource(request.split()[1])
+
+        if respond == "ko":
+            if ai.map.tiles[ai.position].resources[object] > 0:
+                ai.map.tiles[ai.position].resources[object] -= 1
+            return
         ai.inventory[object] += 1
         ai.map.tiles[ai.position].resources[object] -= 1
 

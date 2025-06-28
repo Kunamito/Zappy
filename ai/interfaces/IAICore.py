@@ -14,6 +14,16 @@ from game.Direction import Direction
 class IAICore(ABC):
     @property
     @abstractmethod
+    def clientId(self) -> str:
+        pass
+
+    @clientId.setter
+    @abstractmethod
+    def clientId(self, value: str):
+        pass
+
+    @property
+    @abstractmethod
     def level(self) -> int:
         pass
 
