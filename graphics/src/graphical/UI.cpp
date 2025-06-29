@@ -7,6 +7,7 @@
 
 #include <cmath>
 #include <format>
+#include <optional>
 #include <string>
 
 #include "Data/Egg.hpp"
@@ -115,28 +116,32 @@ void Core::updateUI(void) {
 
     bool is_player = true;
     if (selectedPlayer_ != "") {
-        ImGui::Begin("Player Info", &is_player);
-        Player p = gameInfos_.get().getPlayer(selectedPlayer_);
-        objects3D_.at(p.getId())->setColor(LIGHTGRAY);
-        ImGui::Text("Id: %s", p.getId().c_str());
-        ImGui::Text("Level: %d", p.getLevel());
-        ImGui::Text("Team: %s", p.getTeamName().c_str());
-        ImGui::Text("X: %d", p.getPosX());
-        ImGui::Text("Y: %d", p.getPosY());
-        ImGui::Text("Orientation: %s", p.getOrientationStr().c_str());
-        if (p.isEncanting()) {
-            ImGui::Text("Is encanting !");
-        }
-        DisplayRessources(p.getInventory());
-        if (ImGui::Button("Goto Player")) {
-            cam_.gotoItem(objects3D_
-                              .at("platform_" +
-                                  std::to_string((int)p.getPosY()) + "_" +
-                                  std::to_string((int)p.getPosX()))
-                              ->getPos());
-        }
+        std::optional<Player> pOpt =
+            gameInfos_.get().getPlayer(selectedPlayer_);
+        if (pOpt.has_value()) {
+            Player p = pOpt.value();
+            objects3D_.at(p.getId())->setColor(LIGHTGRAY);
+            ImGui::Begin("Player Info", &is_player);
+            ImGui::Text("Id: %s", p.getId().c_str());
+            ImGui::Text("Level: %d", p.getLevel());
+            ImGui::Text("Team: %s", p.getTeamName().c_str());
+            ImGui::Text("X: %d", p.getPosX());
+            ImGui::Text("Y: %d", p.getPosY());
+            ImGui::Text("Orientation: %s", p.getOrientationStr().c_str());
+            if (p.isEncanting()) {
+                ImGui::Text("Is encanting !");
+            }
+            DisplayRessources(p.getInventory());
+            if (ImGui::Button("Goto Player")) {
+                cam_.gotoItem(objects3D_
+                                  .at("platform_" +
+                                      std::to_string((int)p.getPosY()) + "_" +
+                                      std::to_string((int)p.getPosX()))
+                                  ->getPos());
+            }
 
-        ImGui::End();
+            ImGui::End();
+        }
     }
     if (!is_player) {
         objects3D_.at(selectedPlayer_)
