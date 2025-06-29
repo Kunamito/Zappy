@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 ##
 ## EPITECH PROJECT, 2025
 ## B-YEP-400-PAR-4-1-zappy-abel.daverio
@@ -9,21 +9,21 @@
 
 import logging
 import argparse
-from AI import AI
+from AIBase import AIBase
 
 from network.NetworkManager import NetworkManager, ServerDisconnectedError, NetworkError
 from network.Socket import Socket
 
 def setupLogger() -> logging.Logger:
-    logger = logging.getLogger("NetworkLogger")
+    logger : logging.Logger = logging.getLogger("NetworkLogger")
     logger.setLevel(logging.DEBUG)
-    fileHandler = logging.FileHandler("network.log")
+    fileHandler : logging.FileHandler = logging.FileHandler("network.log")
     fileHandler.setFormatter(logging.Formatter('[%(asctime)s] [%(levelname)s] %(message)s'))
     logger.addHandler(fileHandler)
     return logger
 
-def parseArgument():
-        parser = argparse.ArgumentParser(add_help=False)
+def parseArgument() -> argparse.Namespace:
+        parser : argparse.ArgumentParser = argparse.ArgumentParser(add_help=False)
         parser.add_argument("-p", dest="port", required=True, type=int,
                             help="port number")
         parser.add_argument("-n", dest="name", required=True,
@@ -34,15 +34,15 @@ def parseArgument():
                             help="help message")
         return parser.parse_args()
 
-def main():
+def main() -> None:
     try:
         logger : logging.Logger = setupLogger()
-        args = parseArgument()
-        s = Socket(logger)
+        args : argparse.Namespace = parseArgument()
+        s : Socket = Socket(logger)
         s.connect(args.machine, args.port)
-        network = NetworkManager(s, logger)
+        network : NetworkManager = NetworkManager(s, logger)
 
-        ai = AI(network, args.name, logger)
+        ai :AIBase = AIBase(network, args.name, logger)
 
     except ServerDisconnectedError:
         print("Server close connection.")

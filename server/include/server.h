@@ -48,10 +48,15 @@ typedef struct client_infos_s {
     command_queue_t *to_execute;
 }client_infos_t;
 
+typedef struct egg_s {
+    pos_t pos;
+    char id[UUID_STR_LEN];
+} egg_t;
+
 typedef struct team_infos_s {
     char *name;
     size_t current_clients;
-    pos_t *egg_vector;
+    egg_t *egg_vector;
     size_t max_clients;
 }team_infos_t;
 
@@ -82,6 +87,8 @@ void free_client_infos(client_infos_t *s);
 void free_team_infos(team_infos_t *s);
 void exterminate_client_from_universer_surface_and_beyond(
     server_t *server, size_t index);
+
+bool sigint_handler(bool set);
 
 void close_server(server_t *server);
 

@@ -5,7 +5,9 @@
 ** infos
 */
 
+#include "incantation.h"
 #include "game_infos.h"
+#include "inventory.h"
 #include "linked_lists.h"
 #include "map.h"
 #include "server.h"
@@ -36,7 +38,8 @@ static client_infos_t **get_incantation_clients(
         return NULL;
     }
     for (size_t i = 0; i < vector_size(server->client_infos); i++) {
-        if (server->client_infos[i].game_info->evo_id != evo_id) {
+        if (client_infos(server, i)->type != PLAYER ||
+            game_infos(server, i)->evo_id != evo_id) {
             continue;
         }
         tmp = &server->client_infos[i];
@@ -58,7 +61,7 @@ static bool send_level(client_infos_t *client)
         return false;
     }
     if (asprintf(&tmp->command, "Current level: %ld\n",
-        client->game_info->level) == -1) {
+        client->game_info->level + 1) == -1) {
         perror("asprintf");
         free(tmp);
         return false;
@@ -78,6 +81,13 @@ static bool update_clients(client_infos_t **player_vector)
     return true;
 }
 
+void consume_ingredients(server_t *server, pos_t const *pos, size_t level)
+{
+    for (size_t i = 1; i < NB_RESSOURCE; i++) {
+        set_ressource(&server->map, i, pos, -EVO_TAB[level].infos[i]);
+    }
+}
+
 bool finish_incantation(server_t *server, size_t index, char const *)
 {
     client_infos_t **player_vector = get_incantation_clients(server,
@@ -90,9 +100,14 @@ bool finish_incantation(server_t *server, size_t index, char const *)
     }
     if (!check_ingredients(&server->map.map[pos->y][pos->x],
         game_infos(server, index)->level)) {
+        gui_player_incantation_end(server,
+            index, &game_infos(server, index)->pos, true);
         return send_kos(player_vector);
     }
     r_value = update_clients(player_vector);
+    consume_ingredients(server, pos, game_infos(server, index)->level);
     free_vector(player_vector, NULL);
+    gui_player_incantation_end(server,
+        index, &game_infos(server, index)->pos, true);
     return r_value;
 }

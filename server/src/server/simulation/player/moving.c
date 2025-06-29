@@ -18,7 +18,6 @@ bool move_forward(server_t *server, size_t index, char const *)
 
     pos->x = (server->map.size.x + pos->x + dir->x) % server->map.size.x;
     pos->y = (server->map.size.y + pos->y + dir->y) % server->map.size.y;
-    printf("x: %ld, y:%ld\n", pos->x, pos->y);
     return send_ok(server, index);
 }
 

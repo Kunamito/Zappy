@@ -10,8 +10,10 @@ NAME	=	zappy_ai
 all: $(NAME)
 
 $(NAME):
-	cp main.py $(NAME)
-	chmod +x $(NAME)
+	python -m venv .venv
+	./.venv/bin/pip install -r ./requirements.txt
+	./.venv/bin/pyinstaller ./main.py -F -n $(NAME)
+	mv ./dist/$(NAME) ./
 
 clean:
 	find . -type f -name '*.pyc' -delete

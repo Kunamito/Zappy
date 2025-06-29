@@ -10,6 +10,7 @@ SRC	=	$(addprefix src/,\
 			zappy.c	\
 			$(addprefix utils/,\
 				integer_conversion.c	\
+				uuid.c	\
 			)	\
 			$(addprefix argument_manager/,\
 				fill_args.c	\
@@ -50,10 +51,17 @@ SRC	=	$(addprefix src/,\
 						other_requests.c	\
 						player_requests.c	\
 					)	\
+					$(addprefix gui_broadcasts/,\
+						egg_broadcasts.c	\
+						misc_broadcasts.c	\
+						player_broadcasts.c	\
+						incantation_broadcasts.c	\
+					)	\
 				)	\
 				client_handling.c	\
 				clock.c	\
 				getters.c	\
+				sigint_handler.c	\
 				start.c	\
 			)	\
 		)	\
@@ -64,7 +72,7 @@ SRC_TO_TEST	=	$(filter-out src/main.c, $(SRC))
 
 CPPFLAGS	=	-iquote./include
 
-CFLAGS	+=	-Wall -Wextra
+CFLAGS	+=	-Wall -Wextra -O3
 
 TEST_FLAGS	=	--coverage
 
@@ -114,13 +122,7 @@ debug: re
 asan: CC = clang -fsanitize=address
 asan: re
 
-$(TEST_NAME): libs $(OBJ_TEST)
-	$(CC) -o $(TEST_NAME) $(CFLAGS) $(CPPFLAGS)	\
-	$(OBJ_TEST) $(SRC_TO_TEST) $(LDFLAGS) $(LDLIB)	\
-	$(TEST_FLAGS) $(TEST_LIB)
-
-tests_run:	$(TEST_NAME)
-	./$(TEST_NAME)
+tests_run: all
 	make $@ -C lib/lib_vector
 	make $@ -C lib/lib_linked_lists
 

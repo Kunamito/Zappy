@@ -8,16 +8,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "arguments.h"
-#include "game_infos.h"
 #include "inventory.h"
 #include "map.h"
 #include "server.h"
+#include "game_infos.h"
 
-void set_ressource(map_t *map,
-    ressource_t ressource, pos_t const *pos, int change)
+void set_ressource(
+    map_t *map, ressource_t ressource, pos_t const *pos, int change)
 {
-    if (((int)(map->map[pos->y][pos->x].inventory[ressource]) +
-        change) >= 0) {
+    if (((int) (map->map[pos->y][pos->x].inventory[ressource]) + change)
+        >= 0) {
         map->map[pos->y][pos->x].inventory[ressource] += change;
         map->global_map_inventory[ressource] += change;
     }
@@ -25,20 +25,17 @@ void set_ressource(map_t *map,
 
 static void place_ressource(map_t *map, size_t ressource_index)
 {
+    int needed = (map->size.x * map->size.y * DENSITY_TAB[ressource_index])
+        - map->global_map_inventory[ressource_index];
     pos_t poses = {
-        .x = rand() % map->size.x,
-        .y = rand() % map->size.y,
+        .x = 0,
+        .y = 0,
     };
 
-    for (size_t index = 0;
-        map->global_map_inventory[ressource_index] <
-        (map->size.x * map->size.y * DENSITY_TAB[ressource_index]);
-        index++) {
-        poses.y = (index / map->size.x) % map->size.y;
-        poses.x = index % map->size.x;
-        if ((rand() % 100) <= (DENSITY_TAB[ressource_index] * 100)) {
-            set_ressource(map, ressource_index, &poses, 1);
-        }
+    for (int i = 0; needed > 0 && i < needed; i++) {
+        poses.y = rand() % map->size.y;
+        poses.x = rand() % map->size.x;
+        set_ressource(map, ressource_index, &poses, 1);
     }
 }
 
