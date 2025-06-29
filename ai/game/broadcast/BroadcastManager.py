@@ -9,7 +9,7 @@
 from utils.MessageCipher import MessageCipher
 
 class BroadcastManager():
-    def __init__(self, uuid : str, teamName : str, key : int = 0):
+    def __init__(self, uuid : str, teamName : str, key : int = 10):
         self._uuid : str = uuid
         self._teamName : str = teamName
         self._cipher : MessageCipher = MessageCipher(key)

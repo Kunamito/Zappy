@@ -10,6 +10,7 @@
 import logging
 import argparse
 from AIBase import AIBase
+import sys
 
 from network.NetworkManager import NetworkManager, ServerDisconnectedError, NetworkError
 from network.Socket import Socket
@@ -36,8 +37,11 @@ def parseArgument() -> argparse.Namespace:
 
 def main() -> None:
     try:
+        try:
+            args : argparse.Namespace = parseArgument()
+        except SystemExit:
+            sys.exit(84)
         logger : logging.Logger = setupLogger()
-        args : argparse.Namespace = parseArgument()
         s : Socket = Socket(logger)
         s.connect(args.machine, args.port)
         network : NetworkManager = NetworkManager(s, logger)
@@ -48,8 +52,10 @@ def main() -> None:
         print("Server close connection.")
     except NetworkError as e:
         print("Network error :", e)
+        sys.exit(84)
     except Exception as e:
         print("Error occurred:", e)
+        sys.exit(84)
 
 if __name__ == '__main__':
     main()

@@ -49,16 +49,16 @@ class BroadcastFollower():
 
     def setDirection(self, direction: int) -> None:
         self._direction = direction
-        self._wait = (self._target == None)
+        self._wait = False
 
     def reset(self) -> None:
         self._target = None
         self._wait = True
     
     def isArrive(self) -> bool:
-        if self._target is None:
+        if self._direction is None:
             return False
-        return (self._ai.position == self._target)
+        return (self._direction == 0)
 
     def computeTarget(self) -> None:
         if (self._direction is None):
@@ -82,16 +82,16 @@ class BroadcastFollower():
 
     def getActions(self) -> str:
         if self._target is None:
-            return "Look\n"
+            return "Look\nInventory\n"
 
         if self._ai.position == self._target:
             self.reset()
-            return "Look\n"
-
-        currentTile : TileInfo = self._ai.map.tiles[self._ai.position]
-        if currentTile.resources[Resource.PLAYER] > 1:
-            self.reset()
             return "Look\nInventory\n"
+
+        # currentTile : TileInfo = self._ai.map.tiles[self._ai.position]
+        # if currentTile.resources[Resource.PLAYER] > 1:
+        #     self.reset()
+        #     return "Look\nInventory\n"
 
         nextDir : Direction = self.__getDirection(self._ai.position, self._target)
         if nextDir != self._ai.direction:
