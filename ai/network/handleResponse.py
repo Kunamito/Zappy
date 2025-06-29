@@ -14,8 +14,10 @@ from interfaces.IAICore import IAICore
 from interfaces.IAIMap import IAIMap
 from interfaces.IAIElevation import IAIElevation
 from interfaces.IAIInventory import IAIInventory
+from game.State import AIState
+from interfaces.IAIState import IAIState
 
-class IAI(IAICore, IAIMap, IAIElevation, IAIInventory):
+class IAI(IAICore, IAIMap, IAIElevation, IAIInventory, IAIState):
     pass
 
 class AIResponseHandler:
@@ -24,6 +26,8 @@ class AIResponseHandler:
         stones: list[str] = [stone.strip() for stone in respond[1:-1].split(",")]
         for elem in stones:
             items: list[str] = elem.split(" ")
+            if (len(items) < 2):
+                return
             ai.inventory[Resource(items[0])] = int(items[1])
 
     @staticmethod
@@ -49,7 +53,10 @@ class AIResponseHandler:
         for pos, tile in zip(vision, elements):
             resources: dict[Resource, int] = defaultdict(int)
             for item in tile.strip().split():
-                resources[Resource(item)] += 1
+                try:
+                    resources[Resource(item)] += 1
+                except ValueError:
+                    return
             ai.map.updateTiles(pos, resources)
 
     @staticmethod
@@ -113,9 +120,9 @@ class AIResponseHandler:
 
     @staticmethod
     def makeIncantation(ai: IAI, respond: str, request : str) -> None:
+        ai.launchElevation = False
         if respond == "ko":
             return
         ai.level += 1
-        ai.launchElevation = False
         print("AI - Elevation: {} -> {}".format(ai.level - 1, ai.level))
         ai.logger.debug("AI - Elevation: %d -> %d", ai.level - 1, ai.level)

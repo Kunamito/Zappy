@@ -16,6 +16,7 @@ class IAI(IAICore, IAIBroadcast, IAIState, IAIFork):
     pass
 
 class BroadcastMessageHandler():
+
     @staticmethod
     def elevationInProgress(ai: IAI, message: str, direction : int) -> None:
         otherId = message.split(":")[0]
@@ -24,7 +25,8 @@ class BroadcastMessageHandler():
         if level != ai.level:
             return
         if (ai.previousState is not AIState.SEARCH_FOOD):
-            if (ai.previousState is AIState.ELEVATION and ai.clientId >= otherId):
+            if (ai.previousState is AIState.ELEVATION and ai.clientId > otherId):
+                ai.follower = BroadcastFollower(ai)
                 return
             if ai.follower.wait:
                 ai.follower.setDirection(direction)
@@ -35,6 +37,13 @@ class BroadcastMessageHandler():
         level = int(message.split(":")[2])
         if level == ai.level:
             ai.follower = BroadcastFollower(ai)
+
+    @staticmethod
+    def elevationStarting(ai: IAI, message: str,  direction : int) -> None:
+        level = int(message.split(":")[2])
+        if level == ai.level:
+            if (ai.follower.isArrive() == False):
+                ai.follower = BroadcastFollower(ai)
 
     @staticmethod
     def forked(ai: IAI, message: str,  direction : int) -> None:

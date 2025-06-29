@@ -50,10 +50,13 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
         self._follower: BroadcastFollower = BroadcastFollower(self)
 
         self._launchElevation : bool = False
+        self._waitElevationResult : bool = False
+
         self._connectNbr: int = None
 
         self._canFork : bool = True
-        self._neededFork : int = 7
+        self._neededFork : int = 15
+        self._children : list[subprocess.Popen] = []
 
         self.run()
 
@@ -153,24 +156,6 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
     def canFork(self, value: bool) -> None:
         self._canFork = value
 
-    def __connectIA(self) -> None:
-        binary : BinaryInfo = BinaryInfo(self.network.sock.port, self.network.sock.host, self.teamName)
-
-        if (self._connectNbr is None):
-            self._expectedResponses += 1
-            self.network.addToSendQueue("Connect_nbr\n")
-        elif self._connectNbr > 0:
-            subprocess.Popen(str(binary).split())
-            self._connectNbr -= 1
-            self._neededFork -= 1
-            manager = BroadcastManager(self.clientId, self.teamName)
-            message = manager.makeMessage("Forked:True")
-            self._expectedResponses += 1
-            self.network.addToSendQueue(f"Broadcast {message}\n")
-        else:
-            self._expectedResponses += 2
-            self.network.addToSendQueue("Fork\nConnect_nbr\n")
-
     def _start(self) -> None:
         try:
             self._map = Map(self.mapSize.x,self.mapSize.y)
@@ -180,10 +165,13 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
                 self._sendCommand()
         except ServerDisconnectedError:
             print("Server close connection.")
+            self.stopProcess = True
         except NetworkError as e:
             print("Network error :", e)
+            self.stopProcess = True
         except Exception as e:
             print("Error occurred:", e)
+        self._killChild()
 
     def __handleRequest(self) -> None:
         while (not self.respondQueue.empty()):
@@ -199,15 +187,20 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
 
             if response.startswith("Elevation"):
                 if (self._launchElevation == False):
-                    self._previousState = AIState.INACTIVE
-                    self._currentState = AIState.INACTIVE
+                    self._waitElevationResult = True
                 continue
 
             if response.startswith("Current") and self._launchElevation == False:
-                self._follower = BroadcastFollower(self)
-                self._previousState = AIState.SEARCH_FOOD
                 self._level += 1
+                self._waitElevationResult = False
+                self._follower = BroadcastFollower(self)
+                print("AI - Elevation: {} -> {}".format(self._level - 1, self._level))
                 self.logger.debug(" - %s -\n\tAI - Elevation suffered: %d -> %d", self.clientId, self.level - 1, self.level)
+                continue
+
+            if (self._waitElevationResult == True and self._launchElevation == False and response.startswith("ko")):
+                self._follower = BroadcastFollower(self)
+                self._waitElevationResult = False
                 continue
 
             if (self._expectedResponses == 0):
@@ -217,21 +210,24 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
 
     def __handleServerResponse(self, response : str) -> None:
         request : str = self.requestQueue.get()
-        print("\nrequest: {}\nresponse: {}".format(request, response))
+        # print("\nrequest: {}\nresponse: {}".format(request, response))
 
         for command, action in PROTOCOL_TABLE.items():
             if (request.split()[0] == command):
                 try:
                     action(self, response, request)
                 except Exception as e:
-                    self.logger.warning(" - %s -\n\tAI - Error occurred: %s", e, self.clientId, command)
+                    self.logger.warning(" - %s -\n\tAI - Error occurred: %s", self.clientId, e)
                 self.logger.debug(" - %s -\n\tAI - handle command: %s", self.clientId, command)
 
         if self._previousState is not None and self._expectedResponses == 0:
             self._currentState = self._previousState
             self._previousState = None
-            self._expectedResponses += 2
-            self.network.addToSendQueue("Look\nInventory\n")
+            self._expectedResponses += 1
+            self.network.addToSendQueue("Inventory\n")
+            if (self._currentState is not AIState.FOLLOW_ELEVATION):
+                self._expectedResponses += 1
+                self.network.addToSendQueue("Look\n")
             self._map.updateTrust()
 
     def __handleBroadcast(self, response : str) -> None:
@@ -250,6 +246,9 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
                 action(self, message, direction)
 
     def __handleState(self) -> None:
+        if (self._level == 8):
+            self._currentState = AIState.INACTIVE
+
         if self._currentState == AIState.SEARCH_FOOD:
             self.__handleSearchFood()
         elif self._currentState == AIState.SEARCH_STONES:
@@ -258,10 +257,12 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
             self.__handleElevation()
         elif self._currentState == AIState.FOLLOW_ELEVATION:
             self.__followBroadcast()
+        elif self.currentState == AIState.FORK:
+            self.__handleFork()
         elif self._currentState == AIState.INACTIVE:
             return
 
-        print(self._currentState)
+        # print(self._currentState)
         self.__handleSetState()
 
         if (self._previousState == AIState.ELEVATION and self._currentState != AIState.ELEVATION):
@@ -269,11 +270,28 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
             message : str = manager.makeMessage(f"ElevationCancelled:{self._level}")
             self._expectedResponses += 1
             self.network.addToSendQueue(f"Broadcast {message}\n")
-        if self._canFork == True and self._neededFork > 0 and self._currentState is not AIState.SEARCH_FOOD:
-            self.__connectIA()
+        if (self._previousState == AIState.FORK and self._currentState != AIState.FORK):
+            manager : BroadcastManager = BroadcastManager(self.clientId, self.teamName)
+            message = manager.makeMessage("Forked:True")
+            self._expectedResponses += 1
+            self.network.addToSendQueue(f"Broadcast {message}\n")
 
         self._previousState = self._currentState
         self._currentState = AIState.INACTIVE
+    
+    def __checkElevation(self) -> bool:
+        for index, elevation in enumerate(ELEVATION_TABLE):
+            elevInfo : dict[Resource, int] = elevation.getInfo()
+            if (elevation.elevation == self._level + 1):
+                for stone, quantity in elevInfo.items():
+                    if (quantity <= 0):
+                        continue
+                    if (stone not in self._inventory or self._inventory[stone] < quantity):
+                        return False
+
+            if (len(ELEVATION_TABLE) == index - 1):
+                return False
+        return True
 
     def __handleSetState(self) -> None:
         self._previousState = self._currentState
@@ -282,25 +300,26 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
             if (self._currentState is AIState.SEARCH_FOOD):
                 return
             self._currentState = AIState.SEARCH_FOOD
-            self._wantFood = 10
+            self._wantFood = ELEVATION_TABLE[self._level - 1].wantedFood
             self._follower = BroadcastFollower(self)
-            return
+
+        elif self._canFork == True and self._neededFork > 0:
+            self._currentState = AIState.FORK
+            self._wantFood = ELEVATION_TABLE[self._level - 1].wantedFood
 
         elif self._follower.direction is not None:
             self._currentState = AIState.FOLLOW_ELEVATION
-            self._wantFood = 4
+            self._wantFood = 5
 
         elif not self.__checkElevation() and self._currentState is not AIState.ELEVATION:
             if (self._currentState is AIState.SEARCH_STONES):
                 return
             self._currentState = AIState.SEARCH_STONES
             self._wantFood = 7
-            return
 
         else:
             self._currentState = AIState.ELEVATION
-            self._wantFood = 4
-            return
+            self._wantFood = 5
 
     def __handleSearchFood(self) -> None:
         self._finder.updateResource([Resource.FOOD])
@@ -362,9 +381,14 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
     def __handleElevation(self) -> None:
         if (self._map.tiles[self._position].resources[Resource.PLAYER] >= ELEVATION_TABLE[self._level - 1].nbPlayer):
             if (self.__dropNeededStone()):
+                if (ELEVATION_TABLE[self._level - 1].nbPlayer > 1):
+                    manager : BroadcastManager = BroadcastManager(self.clientId, self.teamName)
+                    message : str = manager.makeMessage(f"ElevationStarting:{self._level}")
+                    self._expectedResponses += 1
+                    self.network.addToSendQueue(f"Broadcast {message}\n")
                 self._expectedResponses += 1
                 self.network.addToSendQueue("Incantation\n")
-                self._currentState = AIState.INACTIVE
+                self._currentState = AIState.SEARCH_FOOD
                 self._previousState = None
                 self._launchElevation = True
             return
@@ -381,22 +405,39 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
         self._expectedResponses += nbActions
         self.network.addToSendQueue(actions)
 
-    def __checkElevation(self) -> bool:
-        for index, elevation in enumerate(ELEVATION_TABLE):
+    def __dropNeededStone(self) -> bool:
+        for elevation in ELEVATION_TABLE:
             elevInfo : dict[Resource, int] = elevation.getInfo()
             if (elevation.elevation == self._level + 1):
-                for stone, quantity in elevInfo.items():
-                    if (quantity <= 0):
+                for index, info in enumerate(elevInfo.items()):
+                    if (self.inventory[info[0]] == 0):
                         continue
-                    if (stone not in self._inventory or self._inventory[stone] < quantity):
+                    for i in range(info[1]):
+                        self._expectedResponses += 1
+                        self.network.addToSendQueue("Set {}\n".format(info[0].value))
+
+                    if (index != len(elevInfo) - 1):
                         return False
-
-            if (len(ELEVATION_TABLE) == index - 1):
-                return False
         return True
+    
+    def __handleFork(self):
+        binary : BinaryInfo = BinaryInfo(self.network.sock.port, self.network.sock.host, self.teamName)
 
-# Améliorer la recherche de Broadcast
-
-# Condition supplémentaire: Envoyer un broadcast au player qui sont sur la tile pour voir si ils peuvent évoluer et si oui alors incantation
-# A faire avant de jeter les pierres
-# Et en meme temps les bloquer se bloquer si on répond oui
+        if (self._connectNbr is None):
+            self._expectedResponses += 1
+            self.network.addToSendQueue("Connect_nbr\n")
+        elif self._connectNbr > 0:
+            self._children.append(subprocess.Popen(str(binary).split()))
+            self._connectNbr -= 1
+            self._neededFork -= 1
+            manager = BroadcastManager(self.clientId, self.teamName)
+            message = manager.makeMessage("Forked:True")
+            self._expectedResponses += 1
+            self.network.addToSendQueue(f"Broadcast {message}\n")
+        else:
+            self._expectedResponses += 2
+            self.network.addToSendQueue("Fork\nConnect_nbr\n")
+    
+    def _killChild(self):
+        for child in self._children:
+            child.terminate()
