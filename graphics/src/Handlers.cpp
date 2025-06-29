@@ -208,7 +208,6 @@ void Handlers::PlayerBroadCast(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     std::string n;
     stream >> n;
-    std::cout << n << std::endl;
     if (stream.fail()) {
         throw SerializeException("id");
     }

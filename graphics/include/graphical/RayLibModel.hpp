@@ -29,8 +29,11 @@ class RayLibModel : public ARayLibObject {
 
     void update(void) override;
     void setAnnimation(size_t i) {
-        currentAnim_ = i;
-        currentFrame_ = 0;
+        if (i != currentAnim_) {
+            std::cout << "reset" << std::endl;
+            currentAnim_ = i;
+            currentFrame_ = 0;
+        }
         this->_deltaAnnimation = std::chrono::high_resolution_clock::now();
     };
     void draw(void) override;

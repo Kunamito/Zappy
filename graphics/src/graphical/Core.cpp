@@ -226,20 +226,9 @@ void Core::movePlayer(const std::string &key) {
         return;
     }
     objects3D_.at(key)->setMoving(true);
-<<<<<<< HEAD
-    if (objects3D_.at(key)->getSpeed() == 0) {
-        float speedDivisor = 50 * (15.0f / gameInfos_.get().getSpeed());
-        objects3D_.at(key)->setSpeed(offset / speedDivisor);
-    }
-=======
     if (objects3D_.at(key)->getSpeed() == 0)
-<<<<<<< HEAD
-        objects3D_.at(key)->setSpeed((offset / 1000) * this->gameInfos_.get().getSpeed());
->>>>>>> 1fae63a856019226e15885e2c561e9c60d77947b
-=======
         objects3D_.at(key)->setSpeed((offset / 400) *
                                      this->gameInfos_.get().getSpeed());
->>>>>>> 5c229557b7b8bd0ab50f4e83c5b9c157ffd46526
     objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
                                objects3D_.at(key)->getSpeed());
 }
@@ -296,7 +285,6 @@ void Core::disableCrossair(void) {
 }
 
 void Core::tacticMode(void) {
-    std::cout << this->cam_.getType() << std::endl;
     if (this->cam_.getType() == Cam::Cam2D) {
         this->cam_.setType(Cam::Cam3D);
         return;
@@ -442,7 +430,7 @@ void Core::handleEvents(void) {
                                            [this, events](RayLibModel &model,
                                                           size_t time) {
                                                if (time >
-                                                   7000 / this->gameInfos_.get()
+                                                   15000 / this->gameInfos_.get()
                                                               .getSpeed()) {
                                                    model.setAnnimation(2);
                                                }
@@ -474,14 +462,11 @@ void Core::handleEvents(void) {
                 objects3D_.at(events.id)->setScale(0.4 + (events.level / 6.));
             }
             if (events.desc == Events::BROADCAST) {
-                std::cout << "HEY" << std::endl;
                 RayLibModel &p = *dynamic_cast<RayLibModel *>(
                     this->objects3D_.at(events.id).get());
                 p.setAnnimation(12);
             }
             if (events.customEvent == Events::INCANTATION) {
-                std::cout << "putain de fdp de merde: " << events.isIncanting
-                          << std::endl;
                 RayLibModel &p = *dynamic_cast<RayLibModel *>(
                     this->objects3D_.at(events.id).get());
                 p.setAnnimation(events.isIncanting ? 3 : 2);
