@@ -231,7 +231,11 @@ void Core::movePlayer(const std::string &key) {
     }
     objects3D_.at(key)->setMoving(true);
     if (objects3D_.at(key)->getSpeed() == 0)
+<<<<<<< Updated upstream
         objects3D_.at(key)->setSpeed((offset / 1000) * this->gameInfos_.get().getSpeed());
+=======
+        objects3D_.at(key)->setSpeed((offset / 400) * this->gameInfos_.get().getSpeed());
+>>>>>>> Stashed changes
     objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
                                objects3D_.at(key)->getSpeed());
 }
@@ -528,7 +532,6 @@ void Core::run(std::atomic<bool> &running) {
         this->window_.startDrawing();
         this->window_.clear({120, 167, 255});
         this->cam_.startMode();
-        this->updatePlayers();
         this->updateObjects();
         this->updateMapRessources();
         this->handleMouse();

@@ -100,6 +100,7 @@ class Core {
     std::vector<DeltaTimeFunctions> deltaTimeFunctions_{
         {[this](void) { this->gameInfos_.get().updateAllTiles(); }, true, 1000,
          1000},
+        {[this](void) { this->updatePlayers(); }, false, 33, 33},
         {[this](void) {
              for (auto const &[key, player] :
                   this->gameInfos_.get().getPlayersLoc()) {

@@ -26,11 +26,11 @@ void set_ressource(map_t *map,
 static void place_ressource(map_t *map, size_t ressource_index)
 {
     pos_t poses = {
-        .x = rand() % map->size.x,
-        .y = rand() % map->size.y,
+        .x = 0,
+        .y = 0,
     };
 
-    for (size_t index = 0;
+    for (size_t index = rand();
         map->global_map_inventory[ressource_index] <
         (map->size.x * map->size.y * DENSITY_TAB[ressource_index]);
         index++) {
