@@ -119,9 +119,9 @@ class AIResponseHandler:
 
     @staticmethod
     def makeIncantation(ai: IAI, respond: str, request : str) -> None:
+        ai.launchElevation = False
         if respond == "ko":
             return
         ai.level += 1
-        ai.launchElevation = False
         print("AI - Elevation: {} -> {}".format(ai.level - 1, ai.level))
         ai.logger.debug("AI - Elevation: %d -> %d", ai.level - 1, ai.level)
