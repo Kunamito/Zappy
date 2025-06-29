@@ -10,5 +10,7 @@ from game.broadcast.HandleBroadcast import BroadcastMessageHandler
 BROADCAST_PROTOCOL_TABLE = {
     "ElevationInProgress": BroadcastMessageHandler.elevationInProgress,
     "ElevationCancelled": BroadcastMessageHandler.elevationCancel,
+    "ElevationStarting": BroadcastMessageHandler.elevationStarting,
+
     "Forked": BroadcastMessageHandler.forked,
 }
