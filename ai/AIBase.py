@@ -189,7 +189,6 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
                 continue
 
             if response.startswith("Current") and self._launchElevation == False:
-                self._follower = BroadcastFollower(self)
                 self._level += 1
                 self._waitElevationResult = False
                 self._follower = BroadcastFollower(self)

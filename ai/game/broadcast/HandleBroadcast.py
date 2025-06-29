@@ -25,7 +25,8 @@ class BroadcastMessageHandler():
         if level != ai.level:
             return
         if (ai.previousState is not AIState.SEARCH_FOOD):
-            if (ai.previousState is AIState.ELEVATION and ai.clientId >= otherId):
+            if (ai.previousState is AIState.ELEVATION and ai.clientId > otherId):
+                ai.follower = BroadcastFollower(ai)
                 return
             if ai.follower.wait:
                 ai.follower.setDirection(direction)
