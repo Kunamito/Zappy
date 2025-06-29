@@ -91,10 +91,13 @@ class GameInfo {
     std::map<std::string, Egg> getEggsLoc() {
         return _eggs.getter();
     }
-    Player getPlayer(std::string id) {
-        return _players.accesscpy<Player>(
+    std::optional<Player> getPlayer(std::string id) {
+        return _players.accesscpy<std::optional<Player>>(
             [id](std::map<std::string, Player> &p) {
-                return p.find(id)->second;
+                if (p.find(id) == p.end()) {
+                    return std::optional<Player>(std::nullopt);
+                }
+                return std::optional<Player>(p.at(id));
             });
     }
     double getSpeed() {
