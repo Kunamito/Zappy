@@ -33,6 +33,7 @@ class Events {
         DROP_RESSOURCE = 2,
         TAKE_RESSOURCE = 3,
         LEVEL_UP = 4,
+        INCANTATION = 5,
     };
 
     EventsType type = NOEVENT;
@@ -178,6 +179,7 @@ class Events {
         return {
             .type = PLAYER,
             .desc = STATE_CHANGE,
+            .customEvent = INCANTATION,
             .id = id,
             .tileX = x,
             .tileY = y,
@@ -188,11 +190,19 @@ class Events {
         return {
             .type = PLAYER,
             .desc = STATE_CHANGE,
+            .customEvent = INCANTATION,
             .id = id,
             .tileX = x,
             .tileY = y,
             .isIncanting = false,
             .success = success,
+        };
+    }
+    static Events playerBroadcast(std::string id) {
+        return {
+            .type = PLAYER,
+            .desc = BROADCAST,
+            .id = id,
         };
     }
 };

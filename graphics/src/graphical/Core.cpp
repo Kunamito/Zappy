@@ -231,11 +231,8 @@ void Core::movePlayer(const std::string &key) {
     }
     objects3D_.at(key)->setMoving(true);
     if (objects3D_.at(key)->getSpeed() == 0)
-<<<<<<< Updated upstream
-        objects3D_.at(key)->setSpeed((offset / 1000) * this->gameInfos_.get().getSpeed());
-=======
-        objects3D_.at(key)->setSpeed((offset / 400) * this->gameInfos_.get().getSpeed());
->>>>>>> Stashed changes
+        objects3D_.at(key)->setSpeed((offset / 400) *
+                                     this->gameInfos_.get().getSpeed());
     objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
                                objects3D_.at(key)->getSpeed());
 }
@@ -251,7 +248,6 @@ void Core::updatePlayers(void) {
 }
 
 void Core::rotatePlayer(const std::string &key) {
-    std::cout << "what" << std::endl;
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
     Math::Vector3D rotation = objects3D_.at(key)->getRotation();
@@ -270,7 +266,7 @@ void Core::updateObjects(void) {
     if (objects3D_.empty() && objects2D_.empty()) return;
 
     for (auto const &[key, object] :
-        this->cam_.getType() == Cam::Cam3D ? objects3D_ : objects2D_) {
+         this->cam_.getType() == Cam::Cam3D ? objects3D_ : objects2D_) {
         if ((this->cam_.getPos() - object->getPos()).length() >
                 this->renderDistance_ &&
             this->cam_.getType() == Cam::Cam3D)
@@ -293,7 +289,6 @@ void Core::disableCrossair(void) {
 }
 
 void Core::tacticMode(void) {
-    std::cout << "ici" << std::endl;
     std::cout << this->cam_.getType() << std::endl;
     if (this->cam_.getType() == Cam::Cam2D) {
         this->cam_.setType(Cam::Cam3D);
@@ -428,12 +423,25 @@ void Core::handleEvents(void) {
                         Math::Vector3D(TILE_MULTIPLICATOR / 10.), WHITE,
                         std::map<size_t,
                                  std::function<void(RayLibModel &, size_t)>>{
-                            std::make_pair(1, [this, events](RayLibModel &model,
-                                                             size_t time) {
-                                if (time > 900) {
-                                    this->toErase.push(events.id);
-                                }
-                            })})));
+                            std::make_pair(1,
+                                           [this, events](RayLibModel &model,
+                                                          size_t time) {
+                                               if (time > 900) {
+                                                   this->toErase.push(
+                                                       events.id);
+                                               }
+                                           }),
+                            std::make_pair(12,
+                                           [this, events](RayLibModel &model,
+                                                          size_t time) {
+                                               if (time >
+                                                   7000 / this->gameInfos_.get()
+                                                              .getSpeed()) {
+                                                   model.setAnnimation(2);
+                                               }
+                                           }),
+                            std::make_pair(3, [](RayLibModel &, size_t) {}),
+                        })));
 
                 this->rotatePlayer(events.id);
                 objects3D_.at(events.id)->setScale(0.4 + (events.level / 6.));
@@ -455,10 +463,21 @@ void Core::handleEvents(void) {
                     this->objects3D_.at(events.id).get());
                 p.setAnnimation(1);
             }
-            if (events.customEvent == Events::LAYED_EGG) {
-            }
             if (events.customEvent == Events::LEVEL_UP) {
                 objects3D_.at(events.id)->setScale(0.4 + (events.level / 6.));
+            }
+            if (events.desc == Events::BROADCAST) {
+                std::cout << "HEY" << std::endl;
+                RayLibModel &p = *dynamic_cast<RayLibModel *>(
+                    this->objects3D_.at(events.id).get());
+                p.setAnnimation(12);
+            }
+            if (events.customEvent == Events::INCANTATION) {
+                std::cout << "putain de fdp de merde: " << events.isIncanting
+                          << std::endl;
+                RayLibModel &p = *dynamic_cast<RayLibModel *>(
+                    this->objects3D_.at(events.id).get());
+                p.setAnnimation(events.isIncanting ? 3 : 2);
             }
         }
         if (events.type == Events::EGG) {
