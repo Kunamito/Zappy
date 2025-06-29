@@ -8,7 +8,6 @@
 import logging
 from collections import defaultdict
 import subprocess
-import time
 
 from interfaces.IAICore import IAICore
 from interfaces.IAIMap import IAIMap
@@ -57,6 +56,7 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
 
         self._canFork : bool = True
         self._neededFork : int = 15
+        self._children : list[subprocess.Popen] = []
 
         self.run()
 
@@ -157,7 +157,6 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
         self._canFork = value
 
     def _start(self) -> None:
-        time.sleep(1)
         try:
             self._map = Map(self.mapSize.x,self.mapSize.y)
             while (not self.stopProcess):
@@ -166,10 +165,13 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
                 self._sendCommand()
         except ServerDisconnectedError:
             print("Server close connection.")
+            self.stopProcess = True
         except NetworkError as e:
             print("Network error :", e)
+            self.stopProcess = True
         except Exception as e:
             print("Error occurred:", e)
+        self._killChild()
 
     def __handleRequest(self) -> None:
         while (not self.respondQueue.empty()):
@@ -265,6 +267,11 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
             message : str = manager.makeMessage(f"ElevationCancelled:{self._level}")
             self._expectedResponses += 1
             self.network.addToSendQueue(f"Broadcast {message}\n")
+        if (self._previousState == AIState.FORK and self._currentState != AIState.FORK):
+            manager : BroadcastManager = BroadcastManager(self.clientId, self.teamName)
+            message = manager.makeMessage("Forked:True")
+            self._expectedResponses += 1
+            self.network.addToSendQueue(f"Broadcast {message}\n")
 
         self._previousState = self._currentState
         self._currentState = AIState.INACTIVE
@@ -299,7 +306,7 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
 
         elif self._follower.direction is not None:
             self._currentState = AIState.FOLLOW_ELEVATION
-            self._wantFood = 4
+            self._wantFood = 5
 
         elif not self.__checkElevation() and self._currentState is not AIState.ELEVATION:
             if (self._currentState is AIState.SEARCH_STONES):
@@ -309,7 +316,7 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
 
         else:
             self._currentState = AIState.ELEVATION
-            self._wantFood = 4
+            self._wantFood = 5
 
     def __handleSearchFood(self) -> None:
         self._finder.updateResource([Resource.FOOD])
@@ -417,7 +424,7 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
             self._expectedResponses += 1
             self.network.addToSendQueue("Connect_nbr\n")
         elif self._connectNbr > 0:
-            subprocess.Popen(str(binary).split())
+            self._children.append(subprocess.Popen(str(binary).split()))
             self._connectNbr -= 1
             self._neededFork -= 1
             manager = BroadcastManager(self.clientId, self.teamName)
@@ -427,3 +434,7 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
         else:
             self._expectedResponses += 2
             self.network.addToSendQueue("Fork\nConnect_nbr\n")
+    
+    def _killChild(self):
+        for child in self._children:
+            child.terminate()
