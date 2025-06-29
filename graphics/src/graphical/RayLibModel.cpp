@@ -46,7 +46,7 @@ void RayLibModel::update(void) {
         this->_lastUpdate = currentTime;
         this->currentFrame_ = (this->currentFrame_ + 1) % this->frameCount_;
         UpdateModelAnimation(
-            this->model_.get(),
+            this->model_,
             this->animations_.value().get().at(this->currentAnim_),
             this->currentFrame_);
         if (this->moving_) {
@@ -57,7 +57,7 @@ void RayLibModel::update(void) {
             this->currentAnim_ = 0;
         }
     }
-    this->model_.get().transform = MatrixRotateXYZ(
+    this->model_.transform = MatrixRotateXYZ(
         Vector3(this->rotation_.x, this->rotation_.y, this->rotation_.z));
 }
 

@@ -120,7 +120,7 @@ void Core::updateRessource(size_t x, size_t y,
                     .getTilesLoc()[y][x]
                     .getRessources()[ressource] == 0 &&
             this->objects3D_.find(objectId) != this->objects3D_.end()) {
-            this->objects3D_.erase(objectId);
+            this->toErase.push(objectId);
         }
     }
 }
@@ -226,10 +226,15 @@ void Core::movePlayer(const std::string &key) {
         return;
     }
     objects3D_.at(key)->setMoving(true);
+<<<<<<< HEAD
     if (objects3D_.at(key)->getSpeed() == 0) {
         float speedDivisor = 50 * (15.0f / gameInfos_.get().getSpeed());
         objects3D_.at(key)->setSpeed(offset / speedDivisor);
     }
+=======
+    if (objects3D_.at(key)->getSpeed() == 0)
+        objects3D_.at(key)->setSpeed((offset / 1000) * this->gameInfos_.get().getSpeed());
+>>>>>>> 1fae63a856019226e15885e2c561e9c60d77947b
     objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
                                objects3D_.at(key)->getSpeed());
 }
@@ -245,6 +250,7 @@ void Core::updatePlayers(void) {
 }
 
 void Core::rotatePlayer(const std::string &key) {
+    std::cout << "what" << std::endl;
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
     Math::Vector3D rotation = objects3D_.at(key)->getRotation();
@@ -263,13 +269,13 @@ void Core::updateObjects(void) {
     if (objects3D_.empty() && objects2D_.empty()) return;
 
     for (auto const &[key, object] :
-         this->cam_.getType() == Cam::Cam3D ? objects3D_ : objects2D_) {
+        this->cam_.getType() == Cam::Cam3D ? objects3D_ : objects2D_) {
         if ((this->cam_.getPos() - object->getPos()).length() >
                 this->renderDistance_ &&
             this->cam_.getType() == Cam::Cam3D)
             continue;
-        object->draw();
         object->update();
+        object->draw();
     }
 }
 
@@ -424,7 +430,7 @@ void Core::handleEvents(void) {
                             std::make_pair(1, [this, events](RayLibModel &model,
                                                              size_t time) {
                                 if (time > 900) {
-                                    this->objects3D_.erase(events.id);
+                                    this->toErase.push(events.id);
                                 }
                             })})));
 
@@ -441,6 +447,9 @@ void Core::handleEvents(void) {
             }
             if (events.desc == Events::DEATH ||
                 events.desc == Events::DESTUCTION) {
+                if (this->selectedPlayer_ == events.id) {
+                    this->selectedPlayer_ = "";
+                }
                 RayLibModel &p = *dynamic_cast<RayLibModel *>(
                     this->objects3D_.at(events.id).get());
                 p.setAnnimation(1);
@@ -474,9 +483,13 @@ void Core::handleEvents(void) {
                          ORANGE)});
             }
             if ((events.desc == Events::DESTUCTION ||
-                 events.desc == Events::DEATH) &&
-                !gameInfos_.get().eggExists(events.tileY, events.tileX)) {
-                this->objects3D_.erase(egg_id);
+                 events.desc == Events::DEATH)) {
+                if (this->selectedEgg_ == events.id) {
+                    this->selectedEgg_ = "";
+                }
+                if (!gameInfos_.get().eggExists(events.tileY, events.tileX)) {
+                    this->toErase.push(egg_id);
+                }
             }
         }
     }
@@ -529,6 +542,10 @@ void Core::run(std::atomic<bool> &running) {
         this->handleKeyboard();
         this->handleEvents();
         this->serverCalls();
+        while (!this->toErase.empty()) {
+            this->objects3D_.erase(this->toErase.front());
+            this->toErase.pop();
+        }
     }
 }
 

@@ -69,13 +69,11 @@ void print_side(look_infos_t *look_infos, int way, char **buffer, char *origin)
         .y = ((abs(look_infos->dir->y) - 1) * (look_infos->dir->x)) * way,
     };
 
-    printf("dir: %d   %d\n", dir.x, dir.y);
     for (size_t i = 0; i < look_infos->depth; i++) {
         pos.x = (look_infos->server->map.size.x + (look_infos->current_pos->x +
             ((i + 1) * dir.x))) % look_infos->server->map.size.x;
         pos.y = (look_infos->server->map.size.y + (look_infos->current_pos->y +
             ((i + 1) * dir.y))) % look_infos->server->map.size.y;
-        printf("pos: %ld   %ld\n", pos.x, pos.y);
         print_tile(buffer, look_infos->server, &pos, origin);
     }
 }
