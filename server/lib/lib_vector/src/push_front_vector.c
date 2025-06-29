@@ -9,7 +9,7 @@
 #include <string.h>
 #include "vector.h"
 
-void *push_front_vector(void *vector, void *data)
+void *push_front_vector(void *vector, void const *data)
 {
     vector_t *vect = get_vector_struct(vector);
 

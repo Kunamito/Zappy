@@ -36,8 +36,7 @@ static bool handle_clients_events(int nb_activity, server_t *server)
             continue;
         }
         nb_activity -= 1;
-        if (server->client_infos[i].type == UNKNOW &&
-            !handle_client(server, i)) {
+        if (!handle_client(server, i)) {
             return false;
         }
     }
@@ -46,7 +45,7 @@ static bool handle_clients_events(int nb_activity, server_t *server)
 
 void watch_events(server_t *server)
 {
-    for (size_t i = 0; i < (vector_size(server->server) - 1); i++) {
+    for (size_t i = 0; i < (vector_size(server->client_infos)); i++) {
         if (ll_size(server->client_infos[i].to_send) == 0) {
             server->clients[i].events &= ~POLLOUT;
         } else {

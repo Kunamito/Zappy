@@ -7,7 +7,8 @@
 
 #include "server.h"
 
-bool remove_client(server_t *_)
+bool remove_client(server_t *s)
 {
+    (void)s;
     return false;
 }

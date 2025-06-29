@@ -5,32 +5,45 @@
 ** server
 */
 
-#include <sys/poll.h>
-#include <unistd.h>
-#include <sys/socket.h>
 #include <netinet/in.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/poll.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #include <uuid/uuid.h>
 #include "server.h"
+#include "utils.h"
 #include "vector.h"
+#include "linked_lists.h"
 
 static int get_client_fd(int socket_fd)
 {
     struct sockaddr_in peer_addr;
     socklen_t peer_addr_size = sizeof(peer_addr);
-    int client_fd = accept(socket_fd,
-        (struct sockaddr *)&peer_addr, &peer_addr_size);
+    int client_fd =
+        accept(socket_fd, (struct sockaddr *) &peer_addr, &peer_addr_size);
 
     if (client_fd == -1)
         perror("accept");
     return client_fd;
 }
 
-static void generate_uuid(char *buffer)
+static bool say_welcome(client_infos_t *client)
 {
-    uuid_t uuid_int;
+    command_queue_t *tmp = calloc(1, sizeof(command_queue_t));
 
-    uuid_generate_random(uuid_int);
-    uuid_unparse(uuid_int, buffer);
+    if (!tmp) {
+        perror("calloc");
+        return false;
+    }
+    tmp->command = strdup("WELCOME\n");
+    if (!tmp->command) {
+        perror("strdup");
+        return false;
+    }
+    ll_push_back(&client->to_send, tmp);
+    return true;
 }
 
 static bool create_infos(server_t *server)
@@ -40,10 +53,15 @@ static bool create_infos(server_t *server)
         .id = {},
         .buffer_handler = {},
         .type = UNKNOW,
+        .game_info = NULL,
+        .to_execute = NULL,
+        .to_send = NULL,
     };
 
-    server->client_infos = push_back_vector(server->client_infos, &tmp);
+    if (!say_welcome(&tmp))
+        return false;
     generate_uuid(tmp.id);
+    server->client_infos = push_back_vector(server->client_infos, &tmp);
     if (!server->client_infos) {
         perror("push_back_vector");
         return false;
@@ -53,13 +71,12 @@ static bool create_infos(server_t *server)
 
 static bool accept_client(server_t *server, int client_fd)
 {
-    struct pollfd tmp = {
-        .events = POLLIN | POLLOUT | POLLERR | POLLHUP,
+    struct pollfd tmp = {.events = POLLIN | POLLOUT | POLLERR | POLLHUP,
         .fd = client_fd,
-        .revents = 0
-    };
+        .revents = 0};
 
     server->server = push_back_vector(server->server, &tmp);
+    server->clients = server->server + 1;
     return create_infos(server);
 }
 

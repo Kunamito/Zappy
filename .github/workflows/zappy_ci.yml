@@ -1,0 +1,51 @@
+
+name: ZAPPY CI
+
+on:
+  push:
+  pull_request:
+
+
+jobs:
+  # coding-style:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Python Style Checker
+  #       uses: andymckay/pycodestyle-action@0.1.3
+  #     - name: Run style checks
+  #       uses: coleaeason/actions-uncrustify@v1
+  #       with:
+  #         configPath: 'myConfig.cfg'
+
+  # coding-style-epitech:
+  #   container:
+  #     image: ghcr.io/epitech/coding-style-checker:latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Run coding style
+  #       run: check.sh $(pwd) $(pwd)
+  #     - name: print errors
+  #       run: |
+  #         while IFS= read -r line
+  #         do
+  #           IFS=':' read -ra error_code <<< "${line[0]}"
+  #           echo "::error file=${error_code[0]},line=${error_code[1]},title=${error_code[2]} coding style error $error::${error_code[3]}"
+  #         done < coding-style-reports.log
+  #         if [[ -s coding-style-reports.log ]]; then
+  #           exit 1
+  #         fi
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build project
+        run: make
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and run tests
+        run: make tests_run

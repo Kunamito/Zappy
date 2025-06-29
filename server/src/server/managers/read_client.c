@@ -11,22 +11,23 @@
 #include <unistd.h>
 #include "linked_lists.h"
 #include "server.h"
+#include "getters.h"
 
 static ssize_t read_client_buffer(server_t *server, size_t index)
 {
     ssize_t size = read(
         server->clients[index].fd,
-        server->client_infos[index].buffer_handler.buffer +
-        server->client_infos[index].buffer_handler.write,
-        BUFFER_SIZE - server->client_infos[index].buffer_handler.write
+        client_infos(server, index)->buffer_handler.buffer +
+        client_infos(server, index)->buffer_handler.write,
+        BUFFER_SIZE - client_infos(server, index)->buffer_handler.write
     );
 
     if (size == -1) {
         return -1;
     }
-    server->client_infos[index].buffer_handler.write += size;
-    if (server->client_infos[index].buffer_handler.write >= BUFFER_SIZE) {
-        server->client_infos[index].buffer_handler.write -= BUFFER_SIZE;
+    client_infos(server, index)->buffer_handler.write += size;
+    if (client_infos(server, index)->buffer_handler.write >= BUFFER_SIZE) {
+        client_infos(server, index)->buffer_handler.write -= BUFFER_SIZE;
     }
     return size;
 }
@@ -57,7 +58,7 @@ static int dup_command(char **str, buffer_t *buffer)
     for (size_t i = 0; i < (size_t)lenght; i++) {
         (*str)[i] = *(buffer->buffer + ((buffer->read + i) % BUFFER_SIZE));
     }
-    (*str)[lenght] = '\n';
+    (*str)[lenght] = '\0';
     buffer->buffer[(buffer->read + lenght) % BUFFER_SIZE] = '\0';
     buffer->read = (buffer->read + lenght + 1) % BUFFER_SIZE;
     return 1;
@@ -69,11 +70,11 @@ static bool extract_command(server_t *server, size_t index)
     command_queue_t *node = NULL;
 
     if (dup_command(&command,
-        &server->client_infos[index].buffer_handler) == -1)
+        &client_infos(server, index)->buffer_handler) == -1)
         return false;
     if (!command)
         return true;
-    if (ll_size(server->client_infos[index].to_execute) >= 10) {
+    if (ll_size(client_infos(server, index)->to_execute) >= 10) {
         free(command);
         return true;
     }
@@ -81,7 +82,7 @@ static bool extract_command(server_t *server, size_t index)
     if (!node)
         return -1;
     node->command = command;
-    ll_push_back(&server->client_infos[index].to_execute, node);
+    ll_push_back(&client_infos(server, index)->to_execute, node);
     return extract_command(server, index);
 }
 

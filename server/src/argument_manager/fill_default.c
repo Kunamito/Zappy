@@ -17,7 +17,7 @@ bool fill_default(arguments_t *args)
         return false;
     }
     args->client_number = -1;
-    args->frequency = 1;
+    args->frequency = 100;
     args->height = 10;
     args->width = 10;
     args->port = 4242;
