@@ -38,6 +38,7 @@ class Cam {
   void setMoving(bool moving) {this->moving_ = moving;}
   void setType(enum CamType type) {this->type_ = type;}
   void gotoItem(Math::Vector3D pos);
+  void setCamSpeed(int speed) { this->camSpeed = speed; }
 
   Camera getCamera(void) const {return this->cam3D;}
   void updatePos(void);
@@ -48,6 +49,7 @@ class Cam {
   Math::Vector3D getDestinationTarget(void) const { return this->destinationTarget_; }
   bool getMoving(void) const {return this->moving_;}
   enum CamType getType(void) const {return this->type_;}
+  int getCamSpeed(void) const { return this->camSpeed; }
   
 
   private:
@@ -62,6 +64,7 @@ class Cam {
  CameraMode mode_;
  float fov_ = 45.;
  bool moving_ = false;
+ int camSpeed = CAM_SPEED;
 };
 
 #endif /* !CAM_HPP_ */

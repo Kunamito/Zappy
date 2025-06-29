@@ -10,7 +10,7 @@ NAME	=	zappy_ai
 all: $(NAME)
 
 $(NAME):
-	python -m venv .venv
+	python3 -m venv .venv
 	./.venv/bin/pip install -r ./requirements.txt
 	./.venv/bin/pyinstaller ./main.py -F -n $(NAME)
 	mv ./dist/$(NAME) ./
