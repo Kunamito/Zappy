@@ -14,6 +14,7 @@ from interfaces.IAICore import IAICore
 from interfaces.IAIMap import IAIMap
 from interfaces.IAIElevation import IAIElevation
 from interfaces.IAIInventory import IAIInventory
+from game.State import AIState
 from interfaces.IAIState import IAIState
 
 class IAI(IAICore, IAIMap, IAIElevation, IAIInventory, IAIState):
@@ -26,7 +27,7 @@ class AIResponseHandler:
         for elem in stones:
             items: list[str] = elem.split(" ")
             if (len(items) < 2):
-                continue
+                return
             ai.inventory[Resource(items[0])] = int(items[1])
 
     @staticmethod
@@ -55,7 +56,7 @@ class AIResponseHandler:
                 try:
                     resources[Resource(item)] += 1
                 except ValueError:
-                    continue
+                    return
             ai.map.updateTiles(pos, resources)
 
     @staticmethod

@@ -12,6 +12,5 @@ class AIState(Enum):
     SEARCH_STONES = 1
     ELEVATION = 2
     FOLLOW_ELEVATION = 3
-    SUICIDE = 4
-    FORK = 5
-    INACTIVE = 6
+    FORK = 4
+    INACTIVE = 5

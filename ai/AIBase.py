@@ -246,6 +246,9 @@ class AIBase(AIInit, IAICore, IAIMap, IAIBroadcast, IAIElevation, IAIInventory, 
                 action(self, message, direction)
 
     def __handleState(self) -> None:
+        if (self._level == 8):
+            self._currentState = AIState.INACTIVE
+
         if self._currentState == AIState.SEARCH_FOOD:
             self.__handleSearchFood()
         elif self._currentState == AIState.SEARCH_STONES:
