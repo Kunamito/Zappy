@@ -19,7 +19,7 @@ bool gui_player_incantation(
 
     len += snprintf(buffer + len, 4095 - len, "pic %ld %ld", pos->x, pos->y);
     for (size_t i = 0; i < vector_size(players); i++) {
-        len += snprintf(buffer + len, 4095 - len, " %s", players[i]->id);
+        len += snprintf(buffer + len, 4095 - len, " #%s", players[i]->id);
     }
     len += snprintf(buffer + len, 4095 - len, "\n");
     return send_to_gui(server, buffer);

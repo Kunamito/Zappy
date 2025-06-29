@@ -208,6 +208,7 @@ void Handlers::PlayerBroadCast(GameInfo &info, Response &response) {
     std::stringstream stream(response.content);
     std::string n;
     stream >> n;
+    std::cout << n << std::endl;
     if (stream.fail()) {
         throw SerializeException("id");
     }
@@ -216,6 +217,7 @@ void Handlers::PlayerBroadCast(GameInfo &info, Response &response) {
         stream >> s;
         bd.push(s);
     });
+    info._events.pushEvent(Events::playerBroadcast(n));
 }
 
 void Handlers::PlayerIncantation(GameInfo &info, Response &response) {
