@@ -19,41 +19,35 @@ class ElevationInfo:
         mendiane: int,
         phiras: int,
         thystame: int,
+        wantedFood: int,
     ) -> None:
-        self._elevation = elevation
-        self._nbPlayer = nbPlayer
-        self._linemate = linemate
-        self._deraumere = deraumere
-        self._sibur = sibur
-        self._mendiane = mendiane
-        self._phiras = phiras
-        self._thystame = thystame
-
-    @property
-    def elevation(self) -> int:
-        return self._elevation
-
-    @property
-    def nbPlayer(self) -> int:
-        return self._nbPlayer
+        self.elevation = elevation
+        self.nbPlayer = nbPlayer
+        self.linemate = linemate
+        self.deraumere = deraumere
+        self.sibur = sibur
+        self.mendiane = mendiane
+        self.phiras = phiras
+        self.thystame = thystame
+        self.wantedFood = wantedFood
 
     def getInfo(self) -> dict[Resource, int]:
         return {
-            Resource.LINEMATE: self._linemate,
-            Resource.DERAUMERE: self._deraumere,
-            Resource.SIBUR: self._sibur,
-            Resource.MENDIANE: self._mendiane,
-            Resource.PHIRAS: self._phiras,
-            Resource.THYSTAME: self._thystame,
+            Resource.LINEMATE: self.linemate,
+            Resource.DERAUMERE: self.deraumere,
+            Resource.SIBUR: self.sibur,
+            Resource.MENDIANE: self.mendiane,
+            Resource.PHIRAS: self.phiras,
+            Resource.THYSTAME: self.thystame
         }
 
 
 ELEVATION_TABLE: list[ElevationInfo] = [
-    ElevationInfo(2, 1, 1, 0, 0, 0, 0, 0),
-    ElevationInfo(3, 2, 1, 1, 1, 0, 0, 0),
-    ElevationInfo(4, 2, 2, 0, 1, 0, 2, 0),
-    ElevationInfo(5, 4, 1, 1, 2, 0, 1, 0),
-    ElevationInfo(6, 4, 1, 2, 1, 3, 0, 0),
-    ElevationInfo(7, 6, 1, 2, 3, 0, 1, 0),
-    ElevationInfo(8, 6, 2, 2, 2, 2, 2, 1),
+    ElevationInfo(2, 1, 1, 0, 0, 0, 0, 0, 10),
+    ElevationInfo(3, 2, 1, 1, 1, 0, 0, 0, 15),
+    ElevationInfo(4, 2, 2, 0, 1, 0, 2, 0, 20),
+    ElevationInfo(5, 4, 1, 1, 2, 0, 1, 0, 20),
+    ElevationInfo(6, 4, 1, 2, 1, 3, 0, 0, 25),
+    ElevationInfo(7, 6, 1, 2, 3, 0, 1, 0, 30),
+    ElevationInfo(8, 6, 2, 2, 2, 2, 2, 1, 30),
 ]
