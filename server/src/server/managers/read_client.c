@@ -90,7 +90,6 @@ bool read_client_socket(server_t *server, size_t index)
 {
     ssize_t size = read_client_buffer(server, index);
 
-    printf("read\n");
     if (size == -1) {
         perror("read");
         return false;
@@ -98,6 +97,5 @@ bool read_client_socket(server_t *server, size_t index)
     if (size == 0) {
         return false;
     }
-    printf("extract\n");
     return extract_command(server, index);
 }

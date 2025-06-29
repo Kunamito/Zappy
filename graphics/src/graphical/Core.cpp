@@ -231,7 +231,7 @@ void Core::movePlayer(const std::string &key) {
     }
     objects3D_.at(key)->setMoving(true);
     if (objects3D_.at(key)->getSpeed() == 0)
-        objects3D_.at(key)->setSpeed(offset / 50);
+        objects3D_.at(key)->setSpeed((offset / 1000) * this->gameInfos_.get().getSpeed());
     objects3D_.at(key)->setPos(objects3D_.at(key)->getPos() +
                                objects3D_.at(key)->getSpeed());
 }
@@ -247,6 +247,7 @@ void Core::updatePlayers(void) {
 }
 
 void Core::rotatePlayer(const std::string &key) {
+    std::cout << "what" << std::endl;
     std::optional<Player> player = gameInfos_.get().getPlayer(key);
     if (!player.has_value()) return;
     Math::Vector3D rotation = objects3D_.at(key)->getRotation();
@@ -270,8 +271,8 @@ void Core::updateObjects(void) {
                 this->renderDistance_ &&
             this->cam_.getType() == Cam::Cam3D)
             continue;
-        object->draw();
         object->update();
+        object->draw();
     }
 }
 
@@ -443,7 +444,6 @@ void Core::handleEvents(void) {
             }
             if (events.desc == Events::DEATH ||
                 events.desc == Events::DESTUCTION) {
-                std::cout << "pipi" << std::endl;
                 if (this->selectedPlayer_ == events.id) {
                     this->selectedPlayer_ = "";
                 }

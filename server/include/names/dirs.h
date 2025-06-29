@@ -12,8 +12,8 @@
 
 static const char DIR_NAMES[] = {
     [UP] = 'N',
-    [LEFT] = 'E',
-    [RIGHT] = 'W',
+    [LEFT] = 'W',
+    [RIGHT] = 'E',
     [DOWN] = 'S',
 };
 

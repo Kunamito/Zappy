@@ -35,7 +35,7 @@ class RayLibModel : public ARayLibObject {
     };
     void draw(void) override;
 
-    std::reference_wrapper<Model> model_;
+    Model model_;
     std::optional<std::reference_wrapper<std::vector<ModelAnimation>>>
         animations_;
 

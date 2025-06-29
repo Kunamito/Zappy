@@ -91,8 +91,6 @@ static bool update_clients(
     server->evolution_counter += 1;
     client_infos(server, index)->awaiting_command.command =
         (bool (*)(void *, size_t, const char *)) finish_incantation;
-    printf("now: %ld timer: %ld\n", server->now,
-        client_infos(server, index)->awaiting_command.timer);
     gui_player_incantation(server,
         player_vector, &game_infos(server, index)->pos);
     return true;
