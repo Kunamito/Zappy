@@ -88,6 +88,13 @@ void Core::updateUI(void) {
         selectedTile_.second = -1;
     }
 
+    ImGui::Begin("Window Options");
+    ImGui::SliderInt("Render Distance", &this->renderDistance_, 10, 300);
+    int camSpeed = this->cam_.getCamSpeed();
+    ImGui::SliderInt("Cam speed", &camSpeed, 1, 100);
+    this->cam_.setCamSpeed(camSpeed);
+    ImGui::End();
+
     ImGui::Begin("Game Info");
     ImGui::Text("Teams:");
     for (auto const &[name, _] : gameInfos_.get().getTeamsLoc()) {
@@ -95,7 +102,12 @@ void Core::updateUI(void) {
             selectedTeam_ = name;
         }
     }
-
+    ImGui::Text("Levels:");
+    for (const auto &[key, player] : gameInfos_.get().getPlayersLoc()) {
+        ImGui::Text("%d", player.getLevel());
+        ImGui::SameLine();
+    }
+    ImGui::NewLine();
     ImGui::Text("Broadcasts:");
     for (auto const &i : gameInfos_.get().getBroadcastsLoc()) {
         ImGui::Text("%s", i.c_str());
@@ -111,8 +123,8 @@ void Core::updateUI(void) {
         gameInfos_.get().setTimeUnit(std::round(speed));
         gameInfos_.get().updateTimeUnit();
     }
-    ImGui::SliderInt("Render Distance", &this->renderDistance_, 10, 300);
     ImGui::End();
+
 
     bool is_player = true;
     if (selectedPlayer_ != "") {

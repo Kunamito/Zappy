@@ -53,22 +53,22 @@ void Cam::update(void) {
 
     UpdateCamera(&this->cam3D, this->mode_);
     if (IsKeyDown(KEY_W)) {
-        forward.x += CAM_SPEED;
+        forward.x += this->camSpeed;
     }
     if (IsKeyDown(KEY_S)) {
-        forward.x -= CAM_SPEED;
+        forward.x -= this->camSpeed;
     }
     if (IsKeyDown(KEY_A)) {
-        forward.y -= CAM_SPEED;
+        forward.y -= this->camSpeed;
     }
     if (IsKeyDown(KEY_D)) {
-        forward.y += CAM_SPEED;
+        forward.y += this->camSpeed;
     }
     if (IsKeyDown(KEY_LEFT_CONTROL)) {
-        forward.z -= CAM_SPEED;
+        forward.z -= this->camSpeed;
     }
     if (IsKeyDown(KEY_SPACE)) {
-        forward.z += CAM_SPEED;
+        forward.z += this->camSpeed;
     }
     if (IsKeyDown(KEY_LEFT)) {
     }
