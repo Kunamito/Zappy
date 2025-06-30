@@ -78,6 +78,7 @@ static bool welcome_team(server_t *server, size_t index, size_t i)
             return false;
         }
     }
+    return true;
 }
 
 bool welcome_bundle(server_t *server, size_t index)

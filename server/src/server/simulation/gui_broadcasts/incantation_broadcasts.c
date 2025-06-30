@@ -26,7 +26,7 @@ bool gui_player_incantation(
 }
 
 bool gui_player_incantation_end(
-    server_t *server, size_t i, pos_t *tile, bool result)
+    server_t *server, size_t, pos_t *tile, bool result)
 {
     char buffer[4096] = {0};
 
