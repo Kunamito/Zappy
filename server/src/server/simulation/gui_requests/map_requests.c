@@ -51,13 +51,21 @@ bool tile_content(server_t *server, size_t index, char const *command)
     return send_tile_content(server, index, x, y);
 }
 
+static bool send_row(server_t *server, size_t index, size_t y)
+{
+    for (size_t x = 0; x < server->map.size.x; ++x) {
+        if (!send_tile_content(server, index, x, y)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool all_tile_content(server_t *server, size_t index, char const *)
 {
     for (size_t y = 0; y < server->map.size.y; ++y) {
-        for (size_t x = 0; x < server->map.size.x; ++x) {
-            if (!send_tile_content(server, index, x, y)) {
-                return false;
-            }
+        if (!send_row(server, index, y)) {
+            return false;
         }
     }
     return true;

@@ -69,6 +69,17 @@ static bool egg(
     return send_to_gui(server, buffer);
 }
 
+static bool welcome_team(server_t *server, size_t index, size_t i)
+{
+    for (size_t e = 0; e < vector_size(server->team_infos[i].egg_vector);
+        e++) {
+        if (!egg(server, index, &server->team_infos[i].egg_vector[e],
+                server->team_infos[i].name)) {
+            return false;
+        }
+    }
+}
+
 bool welcome_bundle(server_t *server, size_t index)
 {
     for (size_t i = 0; i < vector_size(server->client_infos); i++) {
@@ -78,12 +89,8 @@ bool welcome_bundle(server_t *server, size_t index)
         }
     }
     for (size_t i = 0; i < vector_size(server->team_infos); i++) {
-        for (size_t e = 0; e < vector_size(server->team_infos[i].egg_vector);
-            e++) {
-            if (!egg(server, index, &server->team_infos[i].egg_vector[e],
-                    server->team_infos[i].name)) {
-                return false;
-            }
+        if (!welcome_team(server, index, i)) {
+            return false;
         }
     }
     return true;

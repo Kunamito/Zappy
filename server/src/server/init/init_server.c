@@ -115,7 +115,8 @@ static void handler(int)
     sigint_handler(true);
 }
 
-void sig_pipe_handler(int) {
+void sig_pipe_handler(int)
+{
     printf("Caught SIGPIPE\n");
 }
 
